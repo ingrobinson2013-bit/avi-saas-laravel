@@ -100,6 +100,10 @@ Route::post('/biolab/telemetry', [App\Http\Controllers\BioLabController::class, 
 Route::post('/dermo-gut-superboost/order', [App\Http\Controllers\BioLabController::class, 'storeOrder']);
 Route::post('/producto/dermo-gut-superboost/order', [App\Http\Controllers\BioLabController::class, 'storeOrder']);
 Route::get('/biolab/pedidos', [App\Http\Controllers\BioLabController::class, 'listOrders'])->name('biolab.orders.list');
+Route::get('/biolab/costos', [App\Http\Controllers\BioLabController::class, 'costosPanel'])->name('biolab.finance.panel');
+Route::get('/biolab/finance-config', [App\Http\Controllers\BioLabController::class, 'getFinanceConfig'])->name('biolab.finance.get');
+Route::post('/biolab/finance-config', [App\Http\Controllers\BioLabController::class, 'saveFinanceConfig'])->name('biolab.finance.save');
+Route::post('/biolab/finance-config/reset', [App\Http\Controllers\BioLabController::class, 'resetFinanceConfig'])->name('biolab.finance.reset');
 Route::get('/biolab/manifest.webmanifest', [App\Http\Controllers\BioLabController::class, 'manifest'])->name('biolab.manifest');
 Route::post('/biolab/push/subscribe', [App\Http\Controllers\BioLabController::class, 'subscribePush'])->name('biolab.push.subscribe');
 Route::post('/biolab/push/test', [App\Http\Controllers\BioLabController::class, 'testPush'])->name('biolab.push.test');

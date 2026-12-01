@@ -18,7 +18,7 @@
 <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
     @if(!$authorized)
         <div class="min-h-screen flex items-center justify-center p-4">
-            <form method="GET" action="/biolab/pedidos" class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+            <form method="GET" action="{{ $panelActionPath ?? '/biolab/pedidos' }}" class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
                 <div class="mx-auto h-14 w-14 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-2xl">
                     🔬
                 </div>
@@ -142,9 +142,9 @@
         </header>
 
         <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-            <!-- TAB CONTROLLER (HOY vs HISTÓRICO) -->
+            <!-- TAB CONTROLLER (HOY vs HISTÓRICO vs COSTOS & EQUILIBRIO) -->
             <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-2.5 rounded-2xl shadow-lg">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <button
                         type="button"
                         onclick="switchTab('today')"
@@ -166,6 +166,14 @@
                         <span class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-bold">
                             {{ count($allOrders) }} pedidos
                         </span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="switchTab('costos')"
+                        id="tab-btn-costos"
+                        class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-amber-300 hover:text-white border border-amber-500/30 cursor-pointer"
+                    >
+                        <span>💰 Costos &amp; Equilibrio</span>
                     </button>
                 </div>
                 <div class="text-xs text-slate-400 font-semibold px-2">
@@ -223,8 +231,9 @@
                         <div class="text-3xl font-black text-emerald-400 mt-1">
                             ${{ number_format($todayRevenue, 0, ',', '.') }} COP
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Total a cobrar al entregar en casa.
+                        <p class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2">
+                            <span>Ganancia neta est.: <strong id="today-net-profit-inline" class="text-emerald-400 font-black">$0</strong></span>
+                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">Costos →</button>
                         </p>
                     </div>
                 </div>
@@ -369,6 +378,10 @@
                         <div class="text-3xl font-black text-emerald-400 mt-1">
                             ${{ number_format($allRevenue, 0, ',', '.') }} COP
                         </div>
+                        <p class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2">
+                            <span>Ganancia neta est.: <strong id="all-net-profit-inline" class="text-emerald-400 font-black">$0</strong></span>
+                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">Costos →</button>
+                        </p>
                     </div>
                 </div>
 
@@ -453,30 +466,52 @@
                     </div>
                 </section>
             </div>
+
+            @include('partials.biolab_finance_panel')
         </main>
 
         <script>
+            let currentActiveTab = 'today';
+
             function switchTab(mode) {
                 const todayView = document.getElementById('view-today');
                 const allView = document.getElementById('view-all');
+                const costosView = document.getElementById('view-costos');
                 const btnToday = document.getElementById('tab-btn-today');
                 const btnAll = document.getElementById('tab-btn-all');
+                const btnCostos = document.getElementById('tab-btn-costos');
                 const indicator = document.getElementById('tab-indicator-text');
 
+                const inactiveCls = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
+                const activeCls = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg cursor-pointer';
+                const inactiveCostosCls = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-amber-300 hover:text-white border border-amber-500/30 cursor-pointer';
+                const activeCostosCls = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-lg cursor-pointer';
+
+                todayView?.classList.add('hidden');
+                allView?.classList.add('hidden');
+                costosView?.classList.add('hidden');
+
+                if (btnToday) btnToday.className = inactiveCls;
+                if (btnAll) btnAll.className = inactiveCls;
+                if (btnCostos) btnCostos.className = inactiveCostosCls;
+
+                currentActiveTab = mode;
+
                 if (mode === 'today') {
-                    todayView.classList.remove('hidden');
-                    allView.classList.add('hidden');
-                    btnToday.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg cursor-pointer';
-                    btnAll.className = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
-                    indicator.textContent = 'Mostrando métricas y pedidos de las últimas 24 horas';
+                    todayView?.classList.remove('hidden');
+                    if (btnToday) btnToday.className = activeCls;
+                    if (indicator) indicator.textContent = 'Mostrando métricas y pedidos de las últimas 24 horas';
                     localStorage.setItem('biolab_panel_tab', 'today');
-                } else {
-                    todayView.classList.add('hidden');
-                    allView.classList.remove('hidden');
-                    btnAll.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg cursor-pointer';
-                    btnToday.className = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
-                    indicator.textContent = 'Mostrando histórico acumulado completo de todas las campañas';
+                } else if (mode === 'all') {
+                    allView?.classList.remove('hidden');
+                    if (btnAll) btnAll.className = activeCls;
+                    if (indicator) indicator.textContent = 'Mostrando histórico acumulado completo de todas las campañas';
                     localStorage.setItem('biolab_panel_tab', 'all');
+                } else {
+                    costosView?.classList.remove('hidden');
+                    if (btnCostos) btnCostos.className = activeCostosCls;
+                    if (indicator) indicator.textContent = 'Calculadora de costos de producción, ganancia neta y punto de equilibrio';
+                    localStorage.setItem('biolab_panel_tab', 'costos');
                 }
             }
 
@@ -761,17 +796,43 @@
                     const hasNewLead = newLeadCount > knownLeadCount || (newTopLeadKey && newTopLeadKey !== knownTopLeadKey);
 
                     if (hasNewOrder || hasNewLead) {
+                        knownOrderCount = newOrderCount;
+                        knownTopOrderCode = newTopOrderCode;
+                        knownLeadCount = newLeadCount;
+                        knownTopLeadKey = newTopLeadKey;
                         playAlertChime();
-                        setTimeout(() => window.location.reload(), 900);
+                        if (currentActiveTab === 'costos' || (typeof hasUnsavedFinanceChanges !== 'undefined' && hasUnsavedFinanceChanges)) {
+                            showPwaBanner('🛒 ¡Entró un nuevo pedido o carrito! Guarda tus precios si hiciste cambios y toca "🔄 Actualizar" para verlo.');
+                        } else {
+                            setTimeout(() => window.location.reload(), 900);
+                        }
                     }
                 } catch (e) {}
             }
 
-            // Restore last active tab & initialize PWA Service Worker on load
+            window.addEventListener('beforeunload', (e) => {
+                if (typeof hasUnsavedFinanceChanges !== 'undefined' && hasUnsavedFinanceChanges) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            // Restore last active tab, init finance panel & initialize PWA Service Worker on load
             document.addEventListener('DOMContentLoaded', async function() {
+                if (typeof renderFinanceInputsFromState === 'function') {
+                    renderFinanceInputsFromState();
+                }
+
+                const forcedDefaultTab = @json($defaultTab ?? 'today');
                 const saved = localStorage.getItem('biolab_panel_tab');
-                if (saved === 'all') {
+                if (forcedDefaultTab === 'costos') {
+                    switchTab('costos');
+                } else if (forcedDefaultTab === 'all') {
                     switchTab('all');
+                } else if (saved === 'all' || saved === 'costos') {
+                    switchTab(saved);
+                } else {
+                    switchTab('today');
                 }
 
                 const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;

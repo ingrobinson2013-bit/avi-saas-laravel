@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -439,11 +441,13 @@ class BioLabController extends Controller
     }
 
     /**
-     * Panel visual en vivo de pedidos registrados, carritos iniciados y mapa de calor (protegido por PIN)
+     * Panel visual en vivo de pedidos registrados, carritos iniciados, mapa de calor y costos/equilibrio (protegido por PIN)
      */
-    public function listOrders(Request $request)
+    public function listOrders(Request $request, ?string $forcedTab = null)
     {
         $authorized = $request->query('pin') === '2026';
+        $requestedTab = (string) $request->query('tab', '');
+        $defaultTab = $forcedTab ?: (in_array($requestedTab, ['today', 'all', 'costos'], true) ? $requestedTab : 'today');
 
         $orders = [];
         $leads = [];
@@ -567,12 +571,14 @@ class BioLabController extends Controller
         }
 
         $vapidPublicKey = null;
+        $financeConfig = $this->defaultFinanceConfig();
         if ($authorized) {
             try {
                 $vapidPublicKey = WebPushService::getVapidKeys()['publicKey'] ?? null;
             } catch (\Throwable $e) {
                 Log::warning('VAPID key init error: ' . $e->getMessage());
             }
+            $financeConfig = $this->loadFinanceConfig();
         }
 
         return view('biolab_orders_panel', [
@@ -585,6 +591,381 @@ class BioLabController extends Controller
             'allHeatmap' => $allHeatmap ?? [],
             'todayDate' => isset($bogotaNow) ? $bogotaNow->format('d/m/Y') : now()->format('d/m/Y'),
             'vapidPublicKey' => $vapidPublicKey,
+            'financeConfig' => $financeConfig,
+            'defaultTab' => $defaultTab,
+            'panelActionPath' => $forcedTab === 'costos' ? '/biolab/costos' : '/biolab/pedidos',
+        ]);
+    }
+
+    /**
+     * Acceso directo al Panel Financiero (Costos de Producción, Ganancia Neta y Punto de Equilibrio)
+     */
+    public function costosPanel(Request $request)
+    {
+        return $this->listOrders($request, 'costos');
+    }
+
+    /**
+     * Configuración financiera por defecto para AVIPET BioLab® — Dermo & Gut Superboost (250g)
+     */
+    private function defaultFinanceConfig(): array
+    {
+        return [
+            'product_name' => 'Dermo & Gut Superboost (250g)',
+            'target_bag_grams' => 250.0,
+            'waste_pct' => 3.0,
+            'ingredients' => [
+                [
+                    'name' => 'Proteína Novel Molida (Bulto 25kg)',
+                    'supplier' => 'Regenera Colombia',
+                    'purchase_kg' => 25.0,
+                    'purchase_price' => 650000,
+                    'inbound_shipping' => 47500,
+                    'grams_per_bag' => 178.0,
+                    'is_main_batch' => true,
+                ],
+                [
+                    'name' => 'Linaza Dorada Molida',
+                    'supplier' => 'Proveedor local',
+                    'purchase_kg' => 5.0,
+                    'purchase_price' => 45000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 25.0,
+                    'is_main_batch' => false,
+                ],
+                [
+                    'name' => 'Ahuyama Deshidratada en Polvo',
+                    'supplier' => 'Proveedor local',
+                    'purchase_kg' => 1.0,
+                    'purchase_price' => 42000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 20.0,
+                    'is_main_batch' => false,
+                ],
+                [
+                    'name' => 'Levadura / Prebióticos (MOS y Beta-glucanos)',
+                    'supplier' => 'Proveedor local',
+                    'purchase_kg' => 1.0,
+                    'purchase_price' => 55000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 12.0,
+                    'is_main_batch' => false,
+                ],
+                [
+                    'name' => 'Cúrcuma en Polvo',
+                    'supplier' => 'Proveedor local',
+                    'purchase_kg' => 1.0,
+                    'purchase_price' => 28000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 10.0,
+                    'is_main_batch' => false,
+                ],
+                [
+                    'name' => 'Perejil Deshidratado (Clorofila)',
+                    'supplier' => 'Proveedor local',
+                    'purchase_kg' => 1.0,
+                    'purchase_price' => 35000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 5.0,
+                    'is_main_batch' => false,
+                ],
+            ],
+            'packaging' => [
+                'doypack_bag' => 950,
+                'labels' => 650,
+                'scoop' => 250,
+                'labor_per_bag' => 1000,
+                'other_per_bag' => 0,
+            ],
+            'prices' => [
+                '1_bolsa' => 69900,
+                '2_bolsas' => 124900,
+                '3_bolsas' => 169900,
+            ],
+            'logistics' => [
+                'shipping_per_order' => 14500,
+                'dispatch_packaging' => 800,
+                'cod_fee_pct' => 3.5,
+                'cod_fee_fixed' => 0,
+                'return_rate_pct' => 10.0,
+                'return_shipping_multiplier' => 1.8,
+                'gateway_or_tax_pct' => 0.0,
+            ],
+            'marketing' => [
+                'cpa_per_order' => 18000,
+                'ad_spend_today' => 0,
+                'ad_spend_total' => 0,
+            ],
+            'sales_mix' => [
+                'pct_1_bolsa' => 55,
+                'pct_2_bolsas' => 30,
+                'pct_3_bolsas' => 15,
+            ],
+            'fixed_costs' => [
+                ['name' => 'Hosting, dominio y software', 'monthly_cop' => 120000],
+                ['name' => 'Herramientas IA / diseño / contenidos', 'monthly_cop' => 150000],
+                ['name' => 'Servicios / operación taller Zipaquirá', 'monthly_cop' => 250000],
+                ['name' => 'Trámites / contabilidad / imprevistos', 'monthly_cop' => 180000],
+            ],
+            'batch' => [
+                'use_auto_main_batch' => true,
+                'custom_batch_investment' => 697500,
+                'target_monthly_profit' => 5000000,
+            ],
+            'updated_at' => null,
+        ];
+    }
+
+    /**
+     * Carga la configuración financiera persistida (PostgreSQL -> Cache -> JSON local -> defaults)
+     */
+    private function loadFinanceConfig(): array
+    {
+        $defaults = $this->defaultFinanceConfig();
+        $loaded = null;
+
+        try {
+            if (Schema::hasTable('biolab_finance_settings')) {
+                $rawPayload = DB::table('biolab_finance_settings')
+                    ->where('setting_key', 'dermo_gut_250g')
+                    ->value('payload');
+                if (is_string($rawPayload) && $rawPayload !== '') {
+                    $decoded = json_decode($rawPayload, true);
+                    if (is_array($decoded)) {
+                        $loaded = $decoded;
+                    }
+                } elseif (is_array($rawPayload)) {
+                    $loaded = $rawPayload;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('BioLab finance DB load fallback: ' . $e->getMessage());
+        }
+
+        if (!is_array($loaded)) {
+            $cached = Cache::get('biolab_finance_config_v1');
+            if (is_array($cached)) {
+                $loaded = $cached;
+            }
+        }
+
+        if (!is_array($loaded)) {
+            try {
+                if (Storage::disk('local')->exists('biolab_finance_config.json')) {
+                    $decoded = json_decode(Storage::disk('local')->get('biolab_finance_config.json'), true);
+                    if (is_array($decoded)) {
+                        $loaded = $decoded;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // ignore
+            }
+        }
+
+        if (!is_array($loaded)) {
+            return $defaults;
+        }
+
+        return $this->sanitizeFinanceConfig($loaded);
+    }
+
+    /**
+     * Normaliza y valida los valores de costos, fórmula y punto de equilibrio
+     */
+    private function sanitizeFinanceConfig(array $raw): array
+    {
+        $defaults = $this->defaultFinanceConfig();
+        $num = fn ($val, float $fallback = 0.0, float $min = 0.0, float $max = 999999999.0): float =>
+            is_numeric($val) ? max($min, min($max, (float) $val)) : $fallback;
+
+        $ingredients = [];
+        if (isset($raw['ingredients']) && is_array($raw['ingredients'])) {
+            foreach (array_slice($raw['ingredients'], 0, 40) as $idx => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $name = trim(mb_substr((string) ($item['name'] ?? ''), 0, 120));
+                if ($name === '') {
+                    $name = 'Ingrediente ' . ($idx + 1);
+                }
+                $ingredients[] = [
+                    'name' => $name,
+                    'supplier' => trim(mb_substr((string) ($item['supplier'] ?? ''), 0, 100)),
+                    'purchase_kg' => $num($item['purchase_kg'] ?? 1, 1.0, 0.001, 100000.0),
+                    'purchase_price' => round($num($item['purchase_price'] ?? 0, 0.0, 0.0, 999999999.0)),
+                    'inbound_shipping' => round($num($item['inbound_shipping'] ?? 0, 0.0, 0.0, 999999999.0)),
+                    'grams_per_bag' => round($num($item['grams_per_bag'] ?? 0, 0.0, 0.0, 10000.0), 2),
+                    'is_main_batch' => (bool) ($item['is_main_batch'] ?? false),
+                ];
+            }
+        }
+        if (empty($ingredients)) {
+            $ingredients = $defaults['ingredients'];
+        }
+
+        $fixedCosts = [];
+        if (isset($raw['fixed_costs']) && is_array($raw['fixed_costs'])) {
+            foreach (array_slice($raw['fixed_costs'], 0, 30) as $idx => $fc) {
+                if (!is_array($fc)) {
+                    continue;
+                }
+                $fcName = trim(mb_substr((string) ($fc['name'] ?? ''), 0, 120));
+                if ($fcName === '') {
+                    $fcName = 'Gasto fijo ' . ($idx + 1);
+                }
+                $fixedCosts[] = [
+                    'name' => $fcName,
+                    'monthly_cop' => round($num($fc['monthly_cop'] ?? 0, 0.0, 0.0, 999999999.0)),
+                ];
+            }
+        } else {
+            $fixedCosts = $defaults['fixed_costs'];
+        }
+
+        $pkg = is_array($raw['packaging'] ?? null) ? $raw['packaging'] : [];
+        $prices = is_array($raw['prices'] ?? null) ? $raw['prices'] : [];
+        $logi = is_array($raw['logistics'] ?? null) ? $raw['logistics'] : [];
+        $mkt = is_array($raw['marketing'] ?? null) ? $raw['marketing'] : [];
+        $mix = is_array($raw['sales_mix'] ?? null) ? $raw['sales_mix'] : [];
+        $batch = is_array($raw['batch'] ?? null) ? $raw['batch'] : [];
+
+        return [
+            'product_name' => trim(mb_substr((string) ($raw['product_name'] ?? $defaults['product_name']), 0, 120)) ?: $defaults['product_name'],
+            'target_bag_grams' => round($num($raw['target_bag_grams'] ?? $defaults['target_bag_grams'], 250.0, 1.0, 10000.0), 2),
+            'waste_pct' => round($num($raw['waste_pct'] ?? $defaults['waste_pct'], 3.0, 0.0, 50.0), 2),
+            'ingredients' => $ingredients,
+            'packaging' => [
+                'doypack_bag' => round($num($pkg['doypack_bag'] ?? $defaults['packaging']['doypack_bag'], 950)),
+                'labels' => round($num($pkg['labels'] ?? $defaults['packaging']['labels'], 650)),
+                'scoop' => round($num($pkg['scoop'] ?? $defaults['packaging']['scoop'], 250)),
+                'labor_per_bag' => round($num($pkg['labor_per_bag'] ?? $defaults['packaging']['labor_per_bag'], 1000)),
+                'other_per_bag' => round($num($pkg['other_per_bag'] ?? $defaults['packaging']['other_per_bag'], 0)),
+            ],
+            'prices' => [
+                '1_bolsa' => round($num($prices['1_bolsa'] ?? $defaults['prices']['1_bolsa'], 69900, 1000)),
+                '2_bolsas' => round($num($prices['2_bolsas'] ?? $defaults['prices']['2_bolsas'], 124900, 1000)),
+                '3_bolsas' => round($num($prices['3_bolsas'] ?? $defaults['prices']['3_bolsas'], 169900, 1000)),
+            ],
+            'logistics' => [
+                'shipping_per_order' => round($num($logi['shipping_per_order'] ?? $defaults['logistics']['shipping_per_order'], 14500)),
+                'dispatch_packaging' => round($num($logi['dispatch_packaging'] ?? $defaults['logistics']['dispatch_packaging'], 800)),
+                'cod_fee_pct' => round($num($logi['cod_fee_pct'] ?? $defaults['logistics']['cod_fee_pct'], 3.5, 0.0, 30.0), 2),
+                'cod_fee_fixed' => round($num($logi['cod_fee_fixed'] ?? $defaults['logistics']['cod_fee_fixed'], 0)),
+                'return_rate_pct' => round($num($logi['return_rate_pct'] ?? $defaults['logistics']['return_rate_pct'], 10.0, 0.0, 80.0), 2),
+                'return_shipping_multiplier' => round($num($logi['return_shipping_multiplier'] ?? $defaults['logistics']['return_shipping_multiplier'], 1.8, 0.0, 4.0), 2),
+                'gateway_or_tax_pct' => round($num($logi['gateway_or_tax_pct'] ?? $defaults['logistics']['gateway_or_tax_pct'], 0.0, 0.0, 40.0), 2),
+            ],
+            'marketing' => [
+                'cpa_per_order' => round($num($mkt['cpa_per_order'] ?? $defaults['marketing']['cpa_per_order'], 18000)),
+                'ad_spend_today' => round($num($mkt['ad_spend_today'] ?? $defaults['marketing']['ad_spend_today'], 0)),
+                'ad_spend_total' => round($num($mkt['ad_spend_total'] ?? $defaults['marketing']['ad_spend_total'], 0)),
+            ],
+            'sales_mix' => [
+                'pct_1_bolsa' => round($num($mix['pct_1_bolsa'] ?? $defaults['sales_mix']['pct_1_bolsa'], 55, 0, 100), 1),
+                'pct_2_bolsas' => round($num($mix['pct_2_bolsas'] ?? $defaults['sales_mix']['pct_2_bolsas'], 30, 0, 100), 1),
+                'pct_3_bolsas' => round($num($mix['pct_3_bolsas'] ?? $defaults['sales_mix']['pct_3_bolsas'], 15, 0, 100), 1),
+            ],
+            'fixed_costs' => $fixedCosts,
+            'batch' => [
+                'use_auto_main_batch' => (bool) ($batch['use_auto_main_batch'] ?? $defaults['batch']['use_auto_main_batch']),
+                'custom_batch_investment' => round($num($batch['custom_batch_investment'] ?? $defaults['batch']['custom_batch_investment'], 697500)),
+                'target_monthly_profit' => round($num($batch['target_monthly_profit'] ?? $defaults['batch']['target_monthly_profit'], 5000000)),
+            ],
+            'updated_at' => $raw['updated_at'] ?? null,
+        ];
+    }
+
+    /**
+     * Persiste la configuración financiera en PostgreSQL, Cache y JSON local
+     */
+    private function persistFinanceConfig(array $config): bool
+    {
+        $config['updated_at'] = now('America/Bogota')->toIso8601String();
+        $savedToDb = false;
+
+        try {
+            if (Schema::hasTable('biolab_finance_settings')) {
+                DB::table('biolab_finance_settings')->updateOrInsert(
+                    ['setting_key' => 'dermo_gut_250g'],
+                    [
+                        'payload' => json_encode($config, JSON_UNESCAPED_UNICODE),
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ]
+                );
+                $savedToDb = true;
+            }
+        } catch (\Throwable $e) {
+            Log::warning('BioLab finance DB save error: ' . $e->getMessage());
+        }
+
+        try {
+            Cache::forever('biolab_finance_config_v1', $config);
+            Storage::disk('local')->put('biolab_finance_config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        } catch (\Throwable $e) {
+            Log::warning('BioLab finance cache/file save error: ' . $e->getMessage());
+        }
+
+        return $savedToDb;
+    }
+
+    /**
+     * API JSON para consultar la configuración financiera actual
+     */
+    public function getFinanceConfig(Request $request)
+    {
+        if ((string) $request->query('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'config' => $this->loadFinanceConfig(),
+        ]);
+    }
+
+    /**
+     * API JSON para guardar precios de producción, logística, pauta y gastos fijos
+     */
+    public function saveFinanceConfig(Request $request)
+    {
+        if ((string) $request->input('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        $incoming = $request->input('config');
+        if (!is_array($incoming)) {
+            return response()->json(['ok' => false, 'error' => 'Formato de configuración inválido'], 422);
+        }
+
+        $sanitized = $this->sanitizeFinanceConfig($incoming);
+        $savedToDb = $this->persistFinanceConfig($sanitized);
+        $sanitized['updated_at'] = now('America/Bogota')->toIso8601String();
+
+        return response()->json([
+            'ok' => true,
+            'saved_to_db' => $savedToDb,
+            'config' => $sanitized,
+        ]);
+    }
+
+    /**
+     * Restaura la configuración financiera a los valores base de fábrica
+     */
+    public function resetFinanceConfig(Request $request)
+    {
+        if ((string) $request->input('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        $defaults = $this->defaultFinanceConfig();
+        $savedToDb = $this->persistFinanceConfig($defaults);
+        $defaults['updated_at'] = now('America/Bogota')->toIso8601String();
+
+        return response()->json([
+            'ok' => true,
+            'saved_to_db' => $savedToDb,
+            'config' => $defaults,
         ]);
     }
 
