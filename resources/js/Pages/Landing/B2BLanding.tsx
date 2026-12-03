@@ -2863,6 +2863,15 @@ export default function B2BLanding() {
                                         <span>Guía del Eje Intestino-Piel: Alergia, Dermatitis y Suplementación</span>
                                     </a>
                                 </li>
+                                <li>
+                                    <a
+                                        href="/salud-mascotas"
+                                        className="hover:text-[#35DDF5] transition-colors inline-flex items-center gap-1.5 text-emerald-300"
+                                    >
+                                        <ArrowRight className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2} />
+                                        <span>Directorio de Salud por Raza y Ciudad (100+ Guías BioLab®)</span>
+                                    </a>
+                                </li>
                             </ul>
                         </div>
 
@@ -2948,6 +2957,37 @@ export default function B2BLanding() {
                                     </a>
                                 </li>
                             </ul>
+                        </div>
+                    </div>
+
+                    <div className="border-t border-white/10 pt-6 pb-6 space-y-3">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Cobertura Software Veterinario en Colombia · Guías por Raza y Ciudad
+                        </p>
+                        <div className="flex flex-wrap gap-2 text-[11px]">
+                            {[
+                                ['Bogotá', '/software-veterinario/bogota'],
+                                ['Medellín', '/software-veterinario/medellin'],
+                                ['Cali', '/software-veterinario/cali'],
+                                ['Barranquilla', '/software-veterinario/barranquilla'],
+                                ['Bucaramanga', '/software-veterinario/bucaramanga'],
+                                ['Cartagena', '/software-veterinario/cartagena'],
+                                ['Pereira', '/software-veterinario/pereira'],
+                                ['Chía', '/software-veterinario/chia'],
+                                ['Cajicá', '/software-veterinario/cajica'],
+                                ['Manizales', '/software-veterinario/manizales'],
+                                ['Cúcuta', '/software-veterinario/cucuta'],
+                                ['Villavicencio', '/software-veterinario/villavicencio'],
+                                ['Guías por Raza (BioLab®)', '/salud-mascotas'],
+                            ].map(([label, href]) => (
+                                <a
+                                    key={href}
+                                    href={href}
+                                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-[#35DDF5] border border-white/10 transition-colors"
+                                >
+                                    {label}
+                                </a>
+                            ))}
                         </div>
                     </div>
 

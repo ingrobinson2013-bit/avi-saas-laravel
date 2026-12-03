@@ -184,4 +184,21 @@
             <li>Humedad (Máx.): 7.5%</li>
         </ul>
     </section>
+
+    <nav aria-label="Guías clínicas AVIPET BioLab por síntoma, raza y ciudad en Colombia">
+        <h2>Guías Clínicas de Dosis por Raza y Ciudad en Colombia</h2>
+        <ul>
+            <li><a href="https://avipetapp.com/salud-mascotas">Directorio Completo de Guías de Salud para Perros y Gatos (100+ Guías)</a></li>
+            <li><a href="https://avipetapp.com/blog/perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion">Mi Perro Se Lame Mucho las Patas Rojas: Causas y Alivio</a></li>
+            <li><a href="https://avipetapp.com/blog/alergia-al-pollo-en-perros-sintomas-piel-que-darle">Alergia al Pollo en Perros: Síntomas y Qué Darle</a></li>
+            <li><a href="https://avipetapp.com/blog/caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia">Caída de Pelo y Caspa en Perros: Qué Vitaminas Darle</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/lamido-de-patas-en-bulldog-frances">Lamido de Patas y Patas Rojas en Bulldog Francés</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/lamido-de-patas-en-shih-tzu">Lamido de Patas y Patas Rojas en Shih Tzu</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/alergia-al-pollo-en-poodle">Alergia al Pollo en Poodle</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/caida-de-pelo-y-caspa-en-golden-retriever">Caída de Pelo y Caspa en Golden Retriever</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/colombia/solucion-lamido-de-patas-bogota">Solución para Perro que se Lame las Patas en Bogotá</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/colombia/suplemento-alergia-picazon-medellin">Suplemento para Alergia y Picazón en Perros en Medellín</a></li>
+            <li><a href="https://avipetapp.com/salud-mascotas/colombia/suplemento-alergia-picazon-chia-y-cajica">Suplemento para Alergia y Picazón en Chía y Cajicá</a></li>
+        </ul>
+    </nav>
 </article>

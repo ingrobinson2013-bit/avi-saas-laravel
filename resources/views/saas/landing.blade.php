@@ -548,13 +548,27 @@
             </div>
 
             <h2 class="text-xl font-bold text-[#15213B] mb-4">Guías recomendadas de rentabilidad veterinaria</h2>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
                 @foreach($blogPosts as $post)
                 <a href="/blog/{{ $post['slug'] }}" class="bg-white p-5 rounded-2xl border border-[#D9E2F2] hover:border-[#6D28D9] transition block">
                     <span class="text-[11px] font-semibold text-[#0E7490]">{{ $post['category'] }}</span>
                     <h3 class="text-sm font-bold text-[#15213B] mt-1 line-clamp-2">{{ $post['title'] }}</h3>
                 </a>
                 @endforeach
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9E2F2] p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-bold text-[#15213B]">Software Veterinario AviPetApp por Ciudad en Colombia</h2>
+                    <a href="/salud-mascotas" class="text-xs font-bold text-[#6D28D9] hover:underline">Ver todas las guías por ciudad y raza →</a>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach(\App\Services\ProgrammaticSeoService::getSaasCities() as $city)
+                    <a href="/software-veterinario/{{ $city['slug'] }}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4F7FC] border border-[#D9E2F2] text-[#15213B] hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                        {{ $city['name'] }}
+                    </a>
+                    @endforeach
+                </div>
             </div>
         </section>
     </main>
@@ -572,6 +586,7 @@
                 <a href="/carnet-vacunacion-digital-mascotas-qr" class="hover:text-[#35DDF5]">Carnet Digital QR</a>
                 <a href="/crear-clinica-veterinaria-gratis" class="hover:text-[#35DDF5]">Prueba Gratis 15 Días</a>
                 <a href="/blog" class="hover:text-[#35DDF5]">Blog Veterinario</a>
+                <a href="/salud-mascotas" class="hover:text-[#35DDF5]">Guías por Raza y Ciudad</a>
                 <a href="/biolab/dermo-gut-superboost" class="hover:text-[#35DDF5]">AVIPET BioLab® ($69.900)</a>
             </div>
         </div>

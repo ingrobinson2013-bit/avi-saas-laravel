@@ -348,6 +348,64 @@
             </div>
         </section>
         @endif
+
+        <!-- Enlazado Dinámico al SEO Programático (Razas / Ciudades BioLab® o Software Veterinario por Ciudad) -->
+        @if($isBioLabPost)
+            @php
+                $progSymptomMap = [
+                    'perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion' => ['symptom' => 'lamido-de-patas', 'city_problem' => 'solucion-lamido-de-patas', 'label' => 'Lamido de Patas y Patas Rojas'],
+                    'alergia-al-pollo-en-perros-sintomas-piel-que-darle' => ['symptom' => 'alergia-al-pollo', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Alergia al Pollo'],
+                    'caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia' => ['symptom' => 'caida-de-pelo-y-caspa', 'city_problem' => 'vitaminas-caida-de-pelo', 'label' => 'Caída de Pelo y Caspa'],
+                    'alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia' => ['symptom' => 'picazon-y-dermatitis', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Picazón y Dermatitis'],
+                ];
+                $progCtx = $progSymptomMap[$post['slug']] ?? ['symptom' => 'picazon-y-dermatitis', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Piel y Alergias'];
+                $progBreeds = \App\Services\ProgrammaticSeoService::getBreeds();
+                $progBioLabCities = \App\Services\ProgrammaticSeoService::getBioLabCities();
+            @endphp
+            <section class="mt-10 bg-white border border-emerald-200 rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-700">Guías de Dosis Exacta · AVIPET BioLab®</span>
+                        <h3 class="text-lg font-extrabold text-[#15213B]">Consulta {{ $progCtx['label'] }} Según la Raza de tu Mascota</h3>
+                    </div>
+                    <a href="/salud-mascotas" class="text-xs font-bold text-emerald-700 hover:underline">Ver las 100+ guías →</a>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($progBreeds as $breed)
+                    <a href="/salud-mascotas/{{ $progCtx['symptom'] }}-en-{{ $breed['slug'] }}" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 transition">
+                        🐾 {{ $breed['name'] }}
+                    </a>
+                    @endforeach
+                </div>
+                <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                    <p class="text-xs font-bold text-[#5C6B85]">🚚 Envío Gratis y Pago Contraentrega por Ciudad en Colombia:</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach($progBioLabCities as $bCity)
+                        <a href="/salud-mascotas/colombia/{{ $progCtx['city_problem'] }}-{{ $bCity['slug'] }}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-100 hover:text-emerald-900 transition">
+                            {{ $bCity['name'] }}
+                        </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @else
+            <section class="mt-10 bg-white border border-[#D9E2F2] rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-[#6D28D9]">Cobertura Nacional · AviPetApp Colombia</span>
+                        <h3 class="text-lg font-extrabold text-[#15213B]">Software Veterinario y Planes de Salud por Ciudad</h3>
+                    </div>
+                    <a href="/salud-mascotas" class="text-xs font-bold text-[#6D28D9] hover:underline">Ver directorio completo →</a>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach(\App\Services\ProgrammaticSeoService::getSaasCities() as $sCity)
+                    <a href="/software-veterinario/{{ $sCity['slug'] }}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4F7FC] border border-[#D9E2F2] text-[#15213B] hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                        Software Veterinario {{ $sCity['name'] }}
+                    </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </main>
 
     <!-- Footer Oficial -->
@@ -360,6 +418,7 @@
                 <a href="/software-planes-salud-veterinaria" class="hover:text-[#35DDF5]">Software Planes de Salud Veterinarios</a>
                 <a href="/carnet-vacunacion-digital-mascotas-qr" class="hover:text-[#35DDF5]">Carnet Digital Mascotas QR</a>
                 <a href="/crear-clinica-veterinaria-gratis" class="hover:text-[#35DDF5]">Prueba Gratis 15 Días</a>
+                <a href="/salud-mascotas" class="hover:text-[#35DDF5]">Guías por Raza y Ciudad</a>
                 <a href="/biolab/dermo-gut-superboost" class="hover:text-[#35DDF5]">AVIPET BioLab® ($69.900)</a>
             </div>
         </div>

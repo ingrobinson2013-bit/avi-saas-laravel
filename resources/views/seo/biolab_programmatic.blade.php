@@ -1,13 +1,14 @@
 @php
+    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
     $isBreed = ($mode ?? 'breed') === 'breed';
     if ($isBreed) {
-        $pageTitle = "{$symptom['title_prefix']} en {$breed['name']}: Causas, Dosis y Solución | AVIPET BioLab® Colombia";
-        $metaDesc = "{$symptom['short']} en {$breed['name']} ({$breed['weight_range']}): {$symptom['meta_hook']} Envío gratis y pago contraentrega en Colombia.";
+        $pageTitle = "{$symptom['short']} en {$breed['name']}: Causas y Dosis";
+        $metaDesc = "{$symptom['short']} en {$breed['name']} ({$breed['weight_range']}): dosis exacta ({$breed['scoop_label']}), causas y solución hipoalergénica. \$69.900 envío gratis contraentrega.";
         $h1 = "{$symptom['title_prefix']} en {$breed['name']}";
         $subjectName = $breed['name'];
     } else {
-        $pageTitle = "{$problem['title']} en {$city['name']} ({$city['department']}) — Envío Gratis | AVIPET BioLab®";
-        $metaDesc = "Compra Dermo & Gut Superboost en {$city['name']} con envío gratis y pago contraentrega ({$city['delivery_eta']}). {$symptom['meta_hook']}";
+        $pageTitle = "{$symptom['short']} en {$city['name']} | Envío Gratis";
+        $metaDesc = "Compra AVIPET BioLab® Dermo & Gut Superboost en {$city['name']} (\$69.900 envío gratis contraentrega, {$city['delivery_eta']}). {$symptom['meta_hook']}";
         $h1 = "{$problem['title']} en {$city['name']}";
         $subjectName = $city['name'];
     }
@@ -100,6 +101,16 @@
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
+
+    @if($gaId)
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ $gaId }}');
+    </script>
+    @endif
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased pb-24">
     <div class="bg-[#1E1446] text-white text-center py-2 px-3 text-xs font-bold">
@@ -246,8 +257,26 @@
             </section>
         </article>
 
-        {{-- Enlazado interno programático --}}
+        {{-- Enlazado interno programático + Artículo Pilar del Blog --}}
+        @php
+            $pillarBlogMap = [
+                'lamido-de-patas' => ['/blog/perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion', 'Guía completa: Mi perro se lame mucho las patas rojas'],
+                'alergia-al-pollo' => ['/blog/alergia-al-pollo-en-perros-sintomas-piel-que-darle', 'Guía completa: Alergia al pollo en perros (síntomas y qué darle)'],
+                'caida-de-pelo-y-caspa' => ['/blog/caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia', 'Guía completa: Caída de pelo y caspa en perros'],
+                'picazon-y-dermatitis' => ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa: Dermatitis, picazón y eje intestino-piel'],
+                'heces-blandas-y-gastritis' => ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa: Eje intestino-piel y salud digestiva'],
+            ];
+            [$pillarUrl, $pillarLabel] = $pillarBlogMap[$symptom['slug']] ?? ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa de salud dermo-digestiva'];
+        @endphp
         <section class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <a href="{{ $pillarUrl }}" class="text-xs sm:text-sm font-black text-emerald-700 hover:underline">
+                    📖 {{ $pillarLabel }} →
+                </a>
+                <a href="/salud-mascotas" class="text-xs font-bold text-indigo-700 hover:underline">
+                    Ver todas las razas y ciudades →
+                </a>
+            </div>
             <h2 class="text-base font-black text-[#1E1446]">Guías Relacionadas en AVIPET BioLab®</h2>
             <div class="flex flex-wrap gap-2">
                 @if($isBreed)

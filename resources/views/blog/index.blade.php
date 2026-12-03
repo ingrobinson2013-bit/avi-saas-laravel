@@ -214,6 +214,44 @@
                 </div>
             </div>
         </div>
+
+        <!-- Directorio Programático: 100+ Guías por Raza, Síntoma y Ciudad -->
+        <section class="mt-12 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-700">Directorio Clínico Colombia (100+ Guías)</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-[#15213B] mt-0.5">Guías por Raza, Síntoma y Software Veterinario por Ciudad</h2>
+                </div>
+                <a href="/salud-mascotas" class="px-4 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5b21b6] text-white font-bold text-xs transition">
+                    Ver Directorio Completo →
+                </a>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🐾 Dosis y Alivio BioLab® por Raza</h3>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach(['bulldog-frances' => 'Bulldog Francés', 'shih-tzu' => 'Shih Tzu', 'poodle' => 'Poodle', 'golden-retriever' => 'Golden Retriever', 'pug' => 'Pug', 'schnauzer' => 'Schnauzer', 'yorkshire-terrier' => 'Yorkshire', 'gatos' => 'Gatos'] as $bSlug => $bName)
+                        <a href="/salud-mascotas/lamido-de-patas-en-{{ $bSlug }}" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 transition">
+                            {{ $bName }}
+                        </a>
+                        @endforeach
+                        <a href="/salud-mascotas" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-[#15213B] hover:bg-slate-200 transition">
+                            + Ver 12 razas y 5 síntomas →
+                        </a>
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#6D28D9]">🏥 Software Veterinario por Ciudad (Colombia)</h3>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach(\App\Services\ProgrammaticSeoService::getSaasCities() as $city)
+                        <a href="/software-veterinario/{{ $city['slug'] }}" class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#F4F7FC] border border-[#D9E2F2] text-[#15213B] hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                            {{ $city['name'] }}
+                        </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer Oficial -->
@@ -226,6 +264,7 @@
                 <a href="/software-planes-salud-veterinaria" class="hover:text-[#35DDF5]">Software Planes de Salud Veterinarios</a>
                 <a href="/carnet-vacunacion-digital-mascotas-qr" class="hover:text-[#35DDF5]">Carnet Digital Mascotas QR</a>
                 <a href="/crear-clinica-veterinaria-gratis" class="hover:text-[#35DDF5]">Prueba Gratis 15 Días</a>
+                <a href="/salud-mascotas" class="hover:text-[#35DDF5]">Guías por Raza y Ciudad</a>
                 <a href="/biolab/dermo-gut-superboost" class="hover:text-[#35DDF5]">AVIPET BioLab® ($69.900)</a>
             </div>
         </div>

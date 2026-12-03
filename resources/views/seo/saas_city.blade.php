@@ -1,6 +1,7 @@
 @php
-    $pageTitle = "Software Veterinario en {$city['name']} ({$city['department']}) — Planes de Salud y Carnet QR | AviPetApp";
-    $metaDesc = "Programa para clínicas veterinarias en {$city['name']}: aumenta la retención de clientes con planes de salud preventivos, carnet de vacunación digital QR y página web propia.";
+    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+    $pageTitle = "Software Veterinario en {$city['name']}: Planes y Carnet QR";
+    $metaDesc = "Programa para clínicas veterinarias en {$city['name']}: aumenta la retención de clientes con planes de salud preventivos, carnet digital QR y prueba gratis 15 días.";
     $faqs = [
         [
             'q' => "¿Cómo ayuda AviPetApp a mejorar la retención de clientes en clínicas veterinarias de {$city['name']}?",
@@ -49,6 +50,28 @@
         ], $faqs),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
+
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'AviPetApp', 'item' => 'https://avipetapp.com/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Software Veterinario Colombia', 'item' => 'https://avipetapp.com/salud-mascotas'],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => "Software Veterinario en {$city['name']}", 'item' => $canonicalUrl],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+
+    @if($gaId)
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ $gaId }}');
+    </script>
+    @endif
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
     <header class="border-b border-white/10 bg-slate-900/90 sticky top-0 z-30">
@@ -111,7 +134,24 @@
             </div>
         </section>
 
-        <section class="bg-slate-900/60 border border-white/10 rounded-3xl p-6 space-y-3">
+        <section class="bg-slate-900/60 border border-white/10 rounded-3xl p-6 space-y-4">
+            <div class="space-y-2 pb-4 border-b border-white/10">
+                <h2 class="text-sm font-black text-emerald-300 uppercase">Recursos Estratégicos para Veterinarias en {{ $city['name'] }}</h2>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <a href="/blog/fidelizacion-clientes-veterinaria-retencion-mascotas" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/25">
+                        Guía de retención de clientes en clínica veterinaria →
+                    </a>
+                    <a href="/carnet-vacunacion-digital-mascotas-qr" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200">
+                        Carnet de Vacunación Digital QR
+                    </a>
+                    <a href="/blog/como-calcular-precio-planes-salud-veterinaria-plantilla-costos" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200">
+                        Calculadora de Precios y Costos
+                    </a>
+                    <a href="/salud-mascotas" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200">
+                        Directorio de Guías Colombia
+                    </a>
+                </div>
+            </div>
             <h2 class="text-sm font-black text-slate-300 uppercase">Otras Ciudades de Colombia</h2>
             <div class="flex flex-wrap gap-2">
                 @foreach($other_cities as $oc)

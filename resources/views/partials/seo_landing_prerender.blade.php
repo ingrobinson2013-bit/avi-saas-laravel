@@ -203,6 +203,43 @@
                 @endforeach
             </div>
         </section>
+
+        <!-- Cobertura Nacional: Software Veterinario por Ciudad & Guías de Salud por Raza (SEO Programático) -->
+        <section class="py-10 bg-white border-t border-[#D9E2F2]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#15213B]">Software Veterinario y Planes de Salud por Ciudad en Colombia</h2>
+                        <a href="/salud-mascotas" class="text-xs font-bold text-[#6D28D9] hover:underline">Ver directorio completo (100+ guías) →</a>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach(\App\Services\ProgrammaticSeoService::getSaasCities() as $city)
+                        <a href="/software-veterinario/{{ $city['slug'] }}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4F7FC] border border-[#D9E2F2] text-[#15213B] hover:border-[#6D28D9] hover:text-[#6D28D9]">
+                            Software Veterinario {{ $city['name'] }}
+                        </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#15213B]">Guías de Salud para Perros y Gatos por Raza (AVIPET BioLab®)</h2>
+                        <a href="/salud-mascotas" class="text-xs font-bold text-emerald-700 hover:underline">Explorar todas las razas y ciudades →</a>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="/salud-mascotas/lamido-de-patas-en-bulldog-frances" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Patas Rojas en Bulldog Francés</a>
+                        <a href="/salud-mascotas/lamido-de-patas-en-shih-tzu" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Lamido de Patas en Shih Tzu</a>
+                        <a href="/salud-mascotas/alergia-al-pollo-en-poodle" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Alergia al Pollo en Poodle</a>
+                        <a href="/salud-mascotas/caida-de-pelo-y-caspa-en-golden-retriever" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Caída de Pelo en Golden Retriever</a>
+                        <a href="/salud-mascotas/picazon-y-dermatitis-en-pug" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Dermatitis en Pug</a>
+                        <a href="/salud-mascotas/alergia-al-pollo-en-schnauzer" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Alergia en Schnauzer</a>
+                        <a href="/salud-mascotas/colombia/solucion-lamido-de-patas-bogota" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Suplemento Patas Rojas Bogotá</a>
+                        <a href="/salud-mascotas/colombia/suplemento-alergia-picazon-medellin" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Alergia Perros Medellín</a>
+                        <a href="/salud-mascotas/colombia/suplemento-alergia-picazon-chia-y-cajica" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100">BioLab® Chía y Cajicá</a>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer Oficial AviPetApp -->
@@ -218,6 +255,7 @@
                 <a href="https://avipetapp.com/carnet-vacunacion-digital-mascotas-qr" class="hover:text-white">Carnet de Vacunación Digital QR</a>
                 <a href="https://avipetapp.com/crear-clinica-veterinaria-gratis" class="hover:text-white">Prueba Gratis 15 Días</a>
                 <a href="https://avipetapp.com/blog" class="hover:text-white">Blog Veterinario</a>
+                <a href="https://avipetapp.com/salud-mascotas" class="hover:text-white">Guías por Raza y Ciudad</a>
                 <a href="https://avipetapp.com/biolab/dermo-gut-superboost" class="hover:text-white">AVIPET BioLab® Dermo &amp; Gut Superboost</a>
                 <a href="https://avipetapp.com/registro-clinica" class="hover:text-white">Registrar Clínica</a>
                 <a href="https://avipetapp.com/admin/login" class="hover:text-white">Acceso Clínicas</a>

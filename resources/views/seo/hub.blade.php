@@ -1,13 +1,47 @@
+@php
+    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+@endphp
 <!DOCTYPE html>
 <html lang="es-CO">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Guías de Salud para Perros y Gatos en Colombia | AVIPET BioLab® &amp; AviPetApp</title>
-    <meta name="description" content="Directorio veterinario de guías por raza y ciudad en Colombia: lamido de patas, alergia al pollo, caída de pelo, dermatitis y software veterinario.">
+    <title>Guías de Salud por Raza y Ciudad | AVIPET BioLab® Colombia</title>
+    <meta name="description" content="100+ guías veterinarias por raza y ciudad en Colombia: lamido de patas, alergia al pollo, caída de pelo, dosis AVIPET BioLab® ($69.900) y software veterinario.">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => 'Guías de Salud por Raza y Ciudad | AVIPET BioLab® Colombia',
+        'url' => $canonicalUrl,
+        'description' => 'Directorio de guías veterinarias por raza, síntoma y ciudad en Colombia con dosis exactas AVIPET BioLab® y software veterinario AviPetApp.',
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'AviPetApp', 'item' => 'https://avipetapp.com/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Guías de Salud por Raza y Ciudad', 'item' => $canonicalUrl],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+
+    @if($gaId)
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ $gaId }}');
+    </script>
+    @endif
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <header class="bg-[#1E1446] text-white py-6 px-4">
@@ -69,6 +103,18 @@
                         Software Veterinario en {{ $city['name'] }}
                     </a>
                 @endforeach
+            </div>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3 shadow-sm">
+            <h2 class="text-lg font-black text-[#1E1446]">Artículos Pilares del Blog Veterinario</h2>
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <a href="/blog/perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Mi Perro Se Lame las Patas Rojas</a>
+                <a href="/blog/alergia-al-pollo-en-perros-sintomas-piel-que-darle" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Alergia al Pollo en Perros</a>
+                <a href="/blog/caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Caída de Pelo y Caspa en Perros</a>
+                <a href="/blog/fidelizacion-clientes-veterinaria-retencion-mascotas" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-900 hover:bg-indigo-100">Retención de Clientes en Clínica Veterinaria</a>
+                <a href="/blog/como-calcular-precio-planes-salud-veterinaria-plantilla-costos" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-900 hover:bg-indigo-100">Calculadora de Precios Veterinaria</a>
+                <a href="/blog/planes-de-salud-preventiva-veterinaria-ingresos-recurrentes" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-900 hover:bg-indigo-100">Planes de Salud Veterinarios</a>
             </div>
         </section>
     </main>
