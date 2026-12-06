@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     @php
-        $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+        $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
         $canonicalUrl = 'https://avipetapp.com/blog';
     @endphp
 

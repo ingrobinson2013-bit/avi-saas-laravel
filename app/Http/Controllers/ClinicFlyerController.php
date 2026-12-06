@@ -25,7 +25,7 @@ class ClinicFlyerController extends Controller
         $phone = $tenant->branding['phone'] ?? '3235813942';
 
         // URL pública limpia del Storefront para el Afiche y Código QR (Sin duplicar subdominio y ruta)
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
         if (!empty($tenant->domain)) {
             $cleanDomain = str_replace(['https://', 'http://', '/'], '', $tenant->domain);
             $enrollmentUrl = "https://{$cleanDomain}";
@@ -74,7 +74,7 @@ class ClinicFlyerController extends Controller
             $address = $tenant->branding['address'] ?? 'Calle 7 # 4-73 Este';
             $phone = $tenant->branding['phone'] ?? '3235813942';
 
-            $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+            $baseDomain = config('app.base_domain', 'avipetapp.com');
             if (!empty($tenant->domain)) {
                 $cleanDomain = str_replace(['https://', 'http://', '/'], '', $tenant->domain);
                 $enrollmentUrl = "https://{$cleanDomain}";

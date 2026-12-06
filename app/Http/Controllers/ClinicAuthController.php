@@ -25,7 +25,7 @@ class ClinicAuthController extends Controller
                 return redirect($isTenantHost ? "/admin" : ($tenant ? "/admin/{$tenant->slug}" : "/admin"));
             }
             if ($user->tenant) {
-                $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+                $baseDomain = config('app.base_domain', 'avipetapp.com');
                 return redirect("https://{$user->tenant->slug}.{$baseDomain}/admin");
             }
         }
@@ -90,7 +90,7 @@ class ClinicAuthController extends Controller
 
             // Si el usuario pertenece a otra clínica diferente a la que intenta ingresar
             if ($user->tenant) {
-                $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+                $baseDomain = config('app.base_domain', 'avipetapp.com');
                 return redirect("https://{$user->tenant->slug}.{$baseDomain}/admin")->with('info', "Has iniciado sesión en tu clínica: {$user->tenant->name}.");
             }
 
@@ -135,10 +135,10 @@ class ClinicAuthController extends Controller
     protected function isTenantHost(Request $request): bool
     {
         $host = strtolower(trim($request->getHost()));
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
         $hostWithoutWww = preg_replace('/^www\./', '', $host);
 
-        if (in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($host, 'easypanel.host')) {
+        if (in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($host, 'easypanel.host') || str_ends_with($host, '.run.app')) {
             return false;
         }
 
@@ -152,10 +152,10 @@ class ClinicAuthController extends Controller
     {
         // 1. Si viene por Host (subdominio o dominio propio de la clínica)
         $host = strtolower(trim($request->getHost()));
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
         $hostWithoutWww = preg_replace('/^www\./', '', $host);
 
-        if (!in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) && !str_contains($host, 'easypanel.host')) {
+        if (!in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) && !str_contains($host, 'easypanel.host') && !str_ends_with($host, '.run.app')) {
             $tenant = Tenant::where(function ($query) use ($host, $hostWithoutWww) {
                 $query->where('domain', $host)
                       ->orWhere('domain', $hostWithoutWww)

@@ -17,12 +17,24 @@ return [
         'default_chat_id' => env('TELEGRAM_CHAT_ID'),
     ],
     'ai_service' => [
-        'url' => env('FASTAPI_AI_URL', env('AI_SERVICE_URL', 'http://avi-ai:8001')),
+        'url' => env('FASTAPI_AI_URL', env('AI_SERVICE_URL')),
         'timeout' => (float) env('AI_SERVICE_TIMEOUT', 4.0),
     ],
     'meta' => [
         'pixel_id' => env('META_PIXEL_ID', '1655560125395952'),
         'capi_token' => env('META_CAPI_ACCESS_TOKEN'),
         'test_event_code' => env('META_TEST_EVENT_CODE'),
+    ],
+    'google_search' => [
+        'api_key' => env('GOOGLE_SEARCH_API_KEY'),
+        'engine_id' => env('GOOGLE_SEARCH_ENGINE_ID', 'd423366d7396c45e5'),
+    ],
+    'n8n' => [
+        'enrollment_webhook_url' => env('N8N_ENROLLMENT_WEBHOOK_URL'),
+    ],
+    'analytics' => [
+        'google_tag_id' => env('GOOGLE_TAG_ID') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T'),
+        'gtm_id' => env('GOOGLE_TAG_MANAGER_ID'),
+        'cloudflare_token' => env('CLOUDFLARE_ANALYTICS_TOKEN'),
     ],
 ];

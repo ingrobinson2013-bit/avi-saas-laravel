@@ -661,8 +661,8 @@
         setVal('fin-target-grams', s.target_bag_grams ?? 250);
         setVal('fin-waste-pct', s.waste_pct ?? 3);
 
-        setVal('fin-pkg-doypack', s.packaging?.doypack_bag ?? 950);
-        setVal('fin-pkg-labels', s.packaging?.labels ?? 650);
+        setVal('fin-pkg-doypack', s.packaging?.doypack_bag ?? 1127);
+        setVal('fin-pkg-labels', s.packaging?.labels ?? 2550);
         setVal('fin-pkg-scoop', s.packaging?.scoop ?? 250);
         setVal('fin-pkg-labor', s.packaging?.labor_per_bag ?? 1000);
         setVal('fin-pkg-other', s.packaging?.other_per_bag ?? 0);
@@ -689,7 +689,7 @@
 
         const autoEl = document.getElementById('fin-batch-auto');
         if (autoEl) autoEl.checked = Boolean(s.batch?.use_auto_main_batch ?? true);
-        setVal('fin-batch-custom', s.batch?.custom_batch_investment ?? 697500);
+        setVal('fin-batch-custom', s.batch?.custom_batch_investment ?? 700000);
         setVal('fin-target-profit', s.batch?.target_monthly_profit ?? 5000000);
 
         renderIngredientsTable();
@@ -717,7 +717,7 @@
                         oninput="updateIngredientField(${idx}, 'supplier', this.value)">
                 </td>
                 <td class="py-2 px-1.5">
-                    <input type="number" min="0.01" step="0.1" value="${Number(ing.purchase_kg) || 0}"
+                    <input type="number" min="0.01" step="0.05" value="${Number(ing.purchase_kg) || 0}"
                         class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-right font-bold text-white text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'purchase_kg', this.value)">
                 </td>
@@ -733,7 +733,7 @@
                 </td>
                 <td id="ing-kg-cost-${idx}" class="py-2 px-2 text-right font-bold text-slate-300 tabular-nums whitespace-nowrap">$0</td>
                 <td class="py-2 px-1.5">
-                    <input type="number" min="0" step="0.5" value="${Number(ing.grams_per_bag) || 0}"
+                    <input type="number" min="0" step="0.25" value="${Number(ing.grams_per_bag) || 0}"
                         class="w-20 bg-slate-950 border border-cyan-500/40 rounded-lg px-2 py-1.5 text-right font-black text-cyan-300 text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'grams_per_bag', this.value)">
                 </td>
@@ -903,7 +903,7 @@
         const autoBatch = Boolean(document.getElementById('fin-batch-auto')?.checked);
         financeState.batch = {
             use_auto_main_batch: autoBatch,
-            custom_batch_investment: num('fin-batch-custom', 697500),
+            custom_batch_investment: num('fin-batch-custom', 700000),
             target_monthly_profit: num('fin-target-profit', 5000000),
         };
     }

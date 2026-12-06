@@ -3,6 +3,36 @@
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 
+// Health checks stateless para Cloud Run / Cloud Monitoring (sin abrir sesión ni escribir en BD en /health)
+Route::withoutMiddleware('web')->get('/health', function () {
+    return response()->json([
+        'status' => 'healthy',
+        'service' => 'avipetapp',
+        'runtime' => (function_exists('frankenphp_handle_request') || isset($_SERVER['FRANKENPHP_VERSION'])) ? 'frankenphp' : PHP_SAPI,
+        'timestamp' => now()->toIso8601String(),
+    ]);
+});
+
+Route::withoutMiddleware('web')->get('/health/deep', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('SELECT 1');
+        $stateReady = \Illuminate\Support\Facades\Schema::hasTable('app_json_stores');
+        return response()->json([
+            'status' => 'healthy',
+            'database' => 'connected',
+            'state_store' => $stateReady ? 'ready' : 'pending_migration',
+            'host_resolved' => request()->getHost(),
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => 'degraded',
+            'database' => 'error',
+            'timestamp' => now()->toIso8601String(),
+        ], 503);
+    }
+});
+
 // 0.0 Detector de Subdominio de Marca de Producto: AVIPET BioLab® (biolab.avipetapp.com)
 $isBioLabHost = function (): bool {
     try {
@@ -22,12 +52,12 @@ $resolveTenantFromHost = function () use ($isBioLabHost): ?Tenant {
         }
 
         $host = request()->getHost();
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
         $cleanHost = strtolower(trim($host));
         $hostWithoutWww = preg_replace('/^www\./', '', $cleanHost);
 
-        // Si es el dominio base principal o entorno local general, no forzar tenant a nivel de host
-        if (in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($cleanHost, 'easypanel.host')) {
+        // Si es el dominio base principal, URL directa de Cloud Run/Easypanel o entorno local, no forzar tenant por host
+        if (in_array($hostWithoutWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($cleanHost, 'easypanel.host') || str_ends_with($cleanHost, '.run.app')) {
             return null;
         }
 
@@ -303,7 +333,7 @@ Route::get('/admin', function () use ($resolveTenantFromHost, $checkAdminAccess,
             return redirect('/admin/' . ($tenant?->slug ?? 'vet-pet-patitas'));
         }
         if ($user->tenant) {
-            $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+            $baseDomain = config('app.base_domain', 'avipetapp.com');
             return redirect("https://{$user->tenant->slug}.{$baseDomain}/admin");
         }
     }
@@ -639,8 +669,8 @@ Route::get('/v/{slug}/afiche/pdf', function (string $slug) use ($resolveTenantFr
 
 // 8. Onboarding Express B2B en 60 Segundos (15 Días Gratis)
 Route::post('/registro-clinica', [App\Http\Controllers\ClinicOnboardingController::class, 'register'])->name('clinic.register');
-Route::get('/registro-clinica', fn() => redirect('https://' . env('APP_BASE_DOMAIN', 'avipetapp.com') . '/?registro=1#onboarding'));
-Route::get('/onboarding', fn() => redirect('https://' . env('APP_BASE_DOMAIN', 'avipetapp.com') . '/?registro=1#onboarding'));
+Route::get('/registro-clinica', fn() => redirect('https://' . config('app.base_domain', 'avipetapp.com') . '/?registro=1#onboarding'));
+Route::get('/onboarding', fn() => redirect('https://' . config('app.base_domain', 'avipetapp.com') . '/?registro=1#onboarding'));
 
 // 9. Pasarela B2B: Checkout Oficial Bold para Pago del Canon SaaS de Veterinarias
 Route::get('/admin/{slug}/renovar-saas', [App\Http\Controllers\SaaSPaymentController::class, 'showCheckout'])->name('saas.checkout');

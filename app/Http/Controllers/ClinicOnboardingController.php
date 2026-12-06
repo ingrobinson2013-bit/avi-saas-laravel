@@ -125,7 +125,7 @@ class ClinicOnboardingController extends Controller
                 ));
 
                 // 7.2 Enviar alerta ejecutiva HTML a Robinson / SuperAdmin con link de WhatsApp
-                $destinatarios = array_filter(array_map('trim', explode(',', env('ADMIN_NOTIFY_EMAILS', 'contacto@avipetapp.com,ingrobinson2013@gmail.com,petmovilveterinario@gmail.com'))));
+                $destinatarios = array_filter(array_map('trim', explode(',', (string) config('app.admin_notify_emails', 'contacto@avipetapp.com,ingrobinson2013@gmail.com'))));
                 $waDigits = preg_replace('/[^0-9]/', '', $validated['phone']);
                 $waPrefix = str_starts_with($waDigits, '57') ? $waDigits : "57{$waDigits}";
                 $waLink = "https://wa.me/{$waPrefix}?text=" . urlencode("Hola Dr(a) de {$validated['clinic_name']}, soy Robinson Naranjo de AviPetApp. Vi que te acabas de registrar para tu prueba de 15 días gratis. Te escribo para asesorarte y ayudarte a dejar listo tu primer plan y tu afiche de mostrador.");

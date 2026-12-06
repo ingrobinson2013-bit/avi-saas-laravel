@@ -1,5 +1,5 @@
 @php
-    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+    $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
     $isBreed = ($mode ?? 'breed') === 'breed';
     if ($isBreed) {
         $pageTitle = "{$symptom['short']} en {$breed['name']}: Causas y Dosis";

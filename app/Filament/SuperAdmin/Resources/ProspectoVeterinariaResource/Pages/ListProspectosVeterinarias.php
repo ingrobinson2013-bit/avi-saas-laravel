@@ -100,13 +100,13 @@ class ListProspectosVeterinarias extends ListRecords
                                 ->placeholder('AIzaSy...')
                                 ->password()
                                 ->revealable()
-                                ->default(env('GOOGLE_SEARCH_API_KEY', 'AIzaSyCt2hw0ILDJh73qMGrYoZiR0eTPPtTXH8w'))
+                                ->default(fn () => config('services.google_search.api_key'))
                                 ->helperText('Clave oficial de Google Cloud vinculada con éxito.'),
 
                             Forms\Components\TextInput::make('google_cx_id')
                                 ->label('Search Engine ID (CX)')
                                 ->placeholder('d423366d7396c45e5')
-                                ->default(env('GOOGLE_SEARCH_ENGINE_ID', 'd423366d7396c45e5'))
+                                ->default(fn () => config('services.google_search.engine_id', 'd423366d7396c45e5'))
                                 ->helperText('Motor de búsqueda de Google vinculado.'),
                         ])
                         ->collapsible()

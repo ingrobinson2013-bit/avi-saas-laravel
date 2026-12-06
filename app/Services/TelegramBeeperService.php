@@ -13,8 +13,8 @@ class TelegramBeeperService
 
     public function __construct()
     {
-        $this->botToken = config('services.telegram.bot_token') ?: env('TELEGRAM_BOT_TOKEN');
-        $this->defaultChatId = config('services.telegram.default_chat_id') ?: env('TELEGRAM_CHAT_ID');
+        $this->botToken = config('services.telegram.bot_token');
+        $this->defaultChatId = config('services.telegram.default_chat_id');
     }
 
     /**

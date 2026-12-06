@@ -1,0 +1,44 @@
+{
+    auto_https off
+    admin off
+    frankenphp
+    log {
+        output stderr
+        level WARN
+    }
+}
+
+:{$PORT:8080} {
+    root * /var/www/html/public
+
+    request_body {
+        max_size 50MB
+    }
+
+    encode zstd br gzip
+
+    header {
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+        -X-Powered-By
+    }
+
+    @forbidden {
+        path /.env* /.*
+        not path /.well-known/*
+    }
+    respond @forbidden 403
+
+    # Solo cachear agresivamente si el archivo EXISTE físicamente en disco
+    # (permite que rutas dinámicas como /clinic-favicon.webp pasen a Laravel).
+    @static_files {
+        file
+        path *.css *.js *.mjs *.webp *.jpg *.jpeg *.png *.gif *.ico *.svg *.woff *.woff2 *.ttf *.eot
+    }
+    header @static_files Cache-Control "public, max-age=31536000, immutable"
+
+    php_server
+}

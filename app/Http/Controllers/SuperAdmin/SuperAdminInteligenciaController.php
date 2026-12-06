@@ -152,9 +152,9 @@ class SuperAdminInteligenciaController extends Controller
         }
 
         // 4. Estado Técnico del Motor de IA
-        $geminiConfigured = !empty(env('GEMINI_API_KEY'));
-        $geminiModel = env('GEMINI_MODEL', 'gemini-2.5-flash');
-        $fastApiUrl = env('FASTAPI_AI_URL', 'http://avi-ai:8001');
+        $geminiConfigured = !empty(config('services.gemini.api_key'));
+        $geminiModel = config('services.gemini.model', 'gemini-3.8-flash');
+        $fastApiUrl = config('services.ai_service.url') ?: 'php-native';
 
         $authUser = (auth()->user() && auth()->user()->role === 'super_admin')
             ? auth()->user()
@@ -205,7 +205,7 @@ class SuperAdminInteligenciaController extends Controller
         $baseSuggestion = $templates[$type] ?? $templates['whatsapp_socias'];
 
         // Si hay clave de Gemini y el usuario escribió contexto adicional, enriquecer con Gemini
-        $apiKey = env('GEMINI_API_KEY');
+        $apiKey = config('services.gemini.api_key');
         if ($apiKey && !empty($context)) {
             try {
                 $systemPrompt = "Eres el Copiloto Estratégico B2B de AviPetApp (Software con IA para veterinarias en Colombia). Reglas del Manual Maestro de Marca v1.1: escribir siempre AviPetApp (una sola palabra), nunca llamar 'seguro' a un plan de salud (usar 'plan de salud para mascotas' o 'membresía'), nunca prometer ingresos garantizados, usar español colombiano claro, profesional y cercano. Adapta el siguiente mensaje base al contexto específico que pide el usuario:\n\nMensaje base:\n{$baseSuggestion}\n\nContexto adicional solicitado:\n{$context}";

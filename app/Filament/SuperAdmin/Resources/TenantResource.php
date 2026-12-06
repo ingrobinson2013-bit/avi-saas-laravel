@@ -143,7 +143,7 @@ class TenantResource extends Resource
                                     ->content(function (?Tenant $record): \Illuminate\Support\HtmlString {
                                         if (!$record) return new \Illuminate\Support\HtmlString('<span class="text-xs text-gray-500">Guarda la clínica primero para generar sus enlaces oficiales.</span>');
 
-                                        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+                                        $baseDomain = config('app.base_domain', 'avipetapp.com');
                                         $storefrontUrl = $record->domain ? "https://{$record->domain}" : "https://{$baseDomain}/v/{$record->slug}";
                                         $adminUrl = $record->domain ? "https://{$record->domain}/admin" : "https://{$baseDomain}/admin/{$record->slug}?preview=1";
 
@@ -337,7 +337,7 @@ class TenantResource extends Resource
                         $city = e($record->branding['city'] ?? 'Colombia');
                         $doctor = e($record->branding['doctor_name'] ?? '');
                         $logoUrl = $record->branding['logo_url'] ?? null;
-                        $domain = e($record->domain ?? ($record->slug . '.' . env('APP_BASE_DOMAIN', 'avipetapp.com')));
+                        $domain = e($record->domain ?? ($record->slug . '.' . config('app.base_domain', 'avipetapp.com')));
 
                         $avatarHtml = $logoUrl 
                             ? "<img src='{$logoUrl}' alt='{$name}' class='w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 shadow-xs p-1 shrink-0' />"

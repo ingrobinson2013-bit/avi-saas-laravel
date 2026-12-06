@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\Log;
 
 class TriageAiService
 {
-    protected string $fastApiUrl;
+    protected ?string $fastApiUrl;
     protected ?string $geminiApiKey;
     protected string $geminiModel;
 
     public function __construct()
     {
-        $this->fastApiUrl = config('services.ai_service.url', env('AI_SERVICE_URL', 'http://avi-ai:8001'));
-        $this->geminiApiKey = config('services.gemini.api_key') ?: env('GEMINI_API_KEY') ?: env('GOOGLE_API_KEY');
+        $rawUrl = trim((string) (config('services.ai_service.url') ?? ''));
+        $this->fastApiUrl = ($rawUrl === '' || strtolower($rawUrl) === 'disabled') ? null : rtrim($rawUrl, '/');
+        $this->geminiApiKey = config('services.gemini.api_key');
         $this->geminiModel = config('services.gemini.model', 'gemini-3.8-flash');
     }
 
@@ -25,34 +26,36 @@ class TriageAiService
      */
     public function analyzeSymptoms(string $symptoms, Tenant $tenant, ?Pet $pet = null): array
     {
-        // 1. Intentar primero con el microservicio FastAPI (Cerebro Python)
-        try {
-            $response = Http::timeout(4.0)->post("{$this->fastApiUrl}/v1/triage/analyze", [
-                'tenant_slug' => $tenant->slug,
-                'symptoms' => $symptoms,
-                'pet_data' => $pet ? [
-                    'name' => $pet->name,
-                    'species' => $pet->species,
-                    'breed' => $pet->breed,
-                    'age_years' => $pet->birthdate ? now()->diffInYears($pet->birthdate) : null,
-                    'medical_notes' => $pet->medical_notes,
-                ] : null,
-            ]);
+        // 1. Intentar con microservicio FastAPI solo si está configurado explícitamente
+        if ($this->fastApiUrl !== null) {
+            try {
+                $response = Http::timeout(4.0)->post("{$this->fastApiUrl}/v1/triage/analyze", [
+                    'tenant_slug' => $tenant->slug,
+                    'symptoms' => $symptoms,
+                    'pet_data' => $pet ? [
+                        'name' => $pet->name,
+                        'species' => $pet->species,
+                        'breed' => $pet->breed,
+                        'age_years' => $pet->birthdate ? now()->diffInYears($pet->birthdate) : null,
+                        'medical_notes' => $pet->medical_notes,
+                    ] : null,
+                ]);
 
-            if ($response->successful()) {
-                $data = $response->json();
-                return [
-                    'severity' => $data['severity'] ?? 'moderado',
-                    'draft' => $data['draft_response'] ?? '',
-                    'confidence' => $data['confidence'] ?? 0.88,
-                    'engine' => 'fastapi_python',
-                ];
+                if ($response->successful()) {
+                    $data = $response->json();
+                    return [
+                        'severity' => $data['severity'] ?? 'moderado',
+                        'draft' => $data['draft_response'] ?? '',
+                        'confidence' => $data['confidence'] ?? 0.88,
+                        'engine' => 'fastapi_python',
+                    ];
+                }
+            } catch (\Throwable $e) {
+                Log::info("[Triage AI] FastAPI microservice no disponible (" . $e->getMessage() . "). Usando motor Gemini nativo.");
             }
-        } catch (\Throwable $e) {
-            Log::info("[Triage AI] FastAPI microservice no disponible (" . $e->getMessage() . "). Usando motor Gemini nativo.");
         }
 
-        // 2. Fallback a Gemini Flash con Grounding Clínico
+        // 2. Motor directo Gemini Flash con Grounding Clínico
         return $this->analyzeWithGemini($symptoms, $tenant, $pet);
     }
 

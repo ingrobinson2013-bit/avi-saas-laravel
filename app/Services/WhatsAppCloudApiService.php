@@ -13,8 +13,8 @@ class WhatsAppCloudApiService
 
     public function __construct()
     {
-        $this->token = config('services.whatsapp.token') ?: env('WHATSAPP_TOKEN');
-        $this->phoneNumberId = config('services.whatsapp.phone_number_id') ?: env('WHATSAPP_PHONE_NUMBER_ID');
+        $this->token = config('services.whatsapp.token');
+        $this->phoneNumberId = config('services.whatsapp.phone_number_id');
         $this->graphApiVersion = config('services.whatsapp.api_version', 'v21.0');
     }
 

@@ -26,7 +26,7 @@ class ProspectoOutreachMail extends Mailable
         return new Envelope(
             from: new Address($fromAddress, $fromName),
             replyTo: [new Address('contacto@avipetapp.com', 'Atención Oficial AviPetApp')],
-            bcc: [new Address(env('MAIL_BCC_ADDRESS', 'ingrobinson2013@gmail.com'), 'Auditoría AviPetApp')],
+            bcc: [new Address(config('mail.bcc_address', 'ingrobinson2013@gmail.com'), 'Auditoría AviPetApp')],
             subject: "¿Cómo generar ingresos fijos en {$this->prospecto->razon_social} sin depender solo de urgencias?"
         );
     }

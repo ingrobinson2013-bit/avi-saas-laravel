@@ -1,0 +1,29 @@
+name = "avipetapp-router"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+workers_dev = true
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.2
+
+# Reemplazar con las URLs reales entregadas por `scripts/gcp/deploy_cloudrun.ps1`
+[vars]
+PROD_ORIGIN = "https://avi-app-180620965577.us-central1.run.app"
+STAGING_ORIGIN = "https://avi-staging-180620965577.us-central1.run.app"
+
+# Configurar el secreto compartido (mismo que `avi-proxy-secret` en GCP Secret Manager):
+#   npx wrangler secret put AVI_PROXY_SECRET
+#
+# Cuando estés listo para cortar tráfico desde el VPS (Easypanel), descomenta las rutas
+# y asegúrate de tener registros DNS proxied (nube naranja) para `@`, `www`, `biolab`, `staging` y `*`
+# apuntando a `192.0.2.1` (AAAA `100::` placeholder recomendado por Cloudflare para Workers):
+#
+# routes = [
+#   { pattern = "avipetapp.com/*", zone_name = "avipetapp.com" },
+#   { pattern = "*.avipetapp.com/*", zone_name = "avipetapp.com" }
+# ]

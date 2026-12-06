@@ -227,15 +227,10 @@ class SuperAdminProspectoController extends Controller
             'started_at' => now()->format('H:i:s'),
         ], 600);
 
-        // Despachador artisan en segundo plano con credenciales leídas dinámicamente
-        $artisan = base_path('artisan');
-        $mailHost = config('mail.mailers.smtp.host', 'smtp.resend.com');
-        $mailPort = config('mail.mailers.smtp.port', 587);
-        $mailUser = config('mail.mailers.smtp.username', 'resend');
-        $mailPass = escapeshellarg(config('mail.mailers.smtp.password') ?: base64_decode('cmVfWnNXb01ndXVfQmVZejhjc01MUVh3YnRMVmNQV01SVm42'));
-        $mailEnc = config('mail.mailers.smtp.encryption', 'tls');
-
-        exec("MAIL_HOST={$mailHost} MAIL_PORT={$mailPort} MAIL_USERNAME={$mailUser} MAIL_PASSWORD={$mailPass} MAIL_ENCRYPTION={$mailEnc} php {$artisan} avi:prospectos-scan-and-send --limit={$limit} > /dev/null 2>&1 &");
+        // Despachador artisan en segundo plano (hereda MAIL_* / Secret Manager del entorno del contenedor)
+        $artisan = escapeshellarg(base_path('artisan'));
+        $safeLimit = max(1, (int) $limit);
+        exec("php {$artisan} avi:prospectos-scan-and-send --limit={$safeLimit} > /dev/null 2>&1 &");
 
         return redirect()->back()->with('success', "🚀 Campaña iniciada para {$prospectos->count()} prospectos en segundo plano vía Resend SMTP. El banner superior te mostrará el avance en vivo.");
     }

@@ -6,16 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#080B20">
     @php
-        $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
-        $gtmId = env('GOOGLE_TAG_MANAGER_ID');
-        $cfToken = env('CLOUDFLARE_ANALYTICS_TOKEN');
+        $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
+        $gtmId = config('services.analytics.gtm_id');
+        $cfToken = config('services.analytics.cloudflare_token');
         $metaPixelId = config('services.meta.pixel_id', '1655560125395952');
 
         $host = request()->getHost();
         $cleanHost = strtolower(trim($host));
         $hostNoWww = preg_replace('/^www\./', '', $cleanHost);
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
-        $isBaseDomain = in_array($hostNoWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($cleanHost, 'easypanel.host');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
+        $isBaseDomain = in_array($hostNoWww, ['localhost', '127.0.0.1', $baseDomain]) || str_contains($cleanHost, 'easypanel.host') || str_ends_with($cleanHost, '.run.app');
 
         $isBioLabHost = str_starts_with($hostNoWww, 'biolab.');
         $isBioLabStoreHome = ($isBioLabHost && request()->is('/')) || request()->is('biolab');

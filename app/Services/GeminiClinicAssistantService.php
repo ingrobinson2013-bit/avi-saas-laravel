@@ -23,7 +23,7 @@ class GeminiClinicAssistantService
 
     public function __construct()
     {
-        $rawKey = config('services.gemini.api_key') ?: env('GEMINI_API_KEY') ?: env('GOOGLE_API_KEY');
+        $rawKey = config('services.gemini.api_key');
         $this->apiKey = !empty($rawKey) ? $rawKey : '';
         $this->primaryModel = config('services.gemini.model', 'gemini-3.8-flash');
         $this->fallbackModel = 'gemini-1.5-flash';

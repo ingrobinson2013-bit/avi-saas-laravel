@@ -13,7 +13,7 @@ class GeminiClinicalTriageService
 
     public function __construct()
     {
-        $rawKey = config('services.gemini.api_key') ?: env('GEMINI_API_KEY') ?: env('GOOGLE_API_KEY');
+        $rawKey = config('services.gemini.api_key');
         $this->apiKey = !empty($rawKey) ? $rawKey : '';
     }
 

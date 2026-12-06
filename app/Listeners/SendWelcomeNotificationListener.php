@@ -36,7 +36,7 @@ class SendWelcomeNotificationListener implements ShouldQueue
         ]);
 
         // Si la clínica tiene webhook de n8n o WhatsApp configurado en branding
-        $webhookUrl = $tenant->branding['n8n_webhook_enrollment'] ?? env('N8N_ENROLLMENT_WEBHOOK_URL');
+        $webhookUrl = $tenant->branding['n8n_webhook_enrollment'] ?? config('services.n8n.enrollment_webhook_url');
         if ($webhookUrl) {
             try {
                 Http::timeout(5)->post($webhookUrl, [

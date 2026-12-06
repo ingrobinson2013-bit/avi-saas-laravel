@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use GuzzleHttp\Client;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class WebPushService
 {
@@ -15,25 +13,13 @@ class WebPushService
     private const SUBS_CACHE_KEY = 'biolab_push_subscriptions_v1';
 
     /**
-     * Obtiene o genera el par de llaves VAPID (P-256) persistido en Storage + Cache.
+     * Obtiene o genera el par de llaves VAPID (P-256) persistido en PostgreSQL (app_json_stores) + Cache.
      */
     public static function getVapidKeys(): array
     {
-        $cached = Cache::get(self::VAPID_CACHE_KEY);
-        if (is_array($cached) && !empty($cached['publicKey']) && !empty($cached['privatePem'])) {
-            return $cached;
-        }
-
-        try {
-            if (Storage::disk('local')->exists(self::VAPID_FILE)) {
-                $stored = json_decode(Storage::disk('local')->get(self::VAPID_FILE), true);
-                if (is_array($stored) && !empty($stored['publicKey']) && !empty($stored['privatePem'])) {
-                    Cache::forever(self::VAPID_CACHE_KEY, $stored);
-                    return $stored;
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::warning('WebPush: error leyendo VAPID file: ' . $e->getMessage());
+        $stored = PersistentJsonStore::get(self::VAPID_CACHE_KEY, self::VAPID_FILE, []);
+        if (!empty($stored['publicKey']) && !empty($stored['privatePem'])) {
+            return $stored;
         }
 
         $res = openssl_pkey_new([
@@ -57,12 +43,7 @@ class WebPushService
             'created_at' => now()->toIso8601String(),
         ];
 
-        try {
-            Storage::disk('local')->put(self::VAPID_FILE, json_encode($keys, JSON_PRETTY_PRINT));
-            Cache::forever(self::VAPID_CACHE_KEY, $keys);
-        } catch (\Throwable $e) {
-            Log::warning('WebPush: no se pudo persistir VAPID file: ' . $e->getMessage());
-        }
+        PersistentJsonStore::put(self::VAPID_CACHE_KEY, $keys, self::VAPID_FILE, true);
 
         return $keys;
     }
@@ -99,33 +80,12 @@ class WebPushService
 
     public static function getSubscriptions(): array
     {
-        $subs = Cache::get(self::SUBS_CACHE_KEY, []);
-        if (!empty($subs)) {
-            return $subs;
-        }
-
-        try {
-            if (Storage::disk('local')->exists(self::SUBS_FILE)) {
-                $subs = json_decode(Storage::disk('local')->get(self::SUBS_FILE), true) ?? [];
-                if (!empty($subs)) {
-                    Cache::forever(self::SUBS_CACHE_KEY, $subs);
-                }
-            }
-        } catch (\Throwable $e) {
-            // ignore
-        }
-
-        return is_array($subs) ? $subs : [];
+        return PersistentJsonStore::get(self::SUBS_CACHE_KEY, self::SUBS_FILE, []);
     }
 
     private static function persistSubscriptions(array $subs): void
     {
-        try {
-            Storage::disk('local')->put(self::SUBS_FILE, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            Cache::forever(self::SUBS_CACHE_KEY, $subs);
-        } catch (\Throwable $e) {
-            Log::warning('WebPush: error guardando suscripciones: ' . $e->getMessage());
-        }
+        PersistentJsonStore::put(self::SUBS_CACHE_KEY, $subs, self::SUBS_FILE, true);
     }
 
     /**

@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prepend(\App\Http\Middleware\RestoreOriginalProxyHost::class);
         $middleware->trustProxies(at: '*');
         $middleware->validateCsrfTokens(except: [
             'registro-clinica',

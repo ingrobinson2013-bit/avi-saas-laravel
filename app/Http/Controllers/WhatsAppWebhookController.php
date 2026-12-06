@@ -217,7 +217,7 @@ class WhatsAppWebhookController extends Controller
                 break;
 
             case 'btn_buy_pass':
-                $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+                $baseDomain = config('app.base_domain', 'avipetapp.com');
                 $storeUrl = !empty($tenant->domain) ? "https://{$tenant->domain}" : "https://{$tenant->slug}.{$baseDomain}";
                 $waService->sendTextMessage(
                     $from,
@@ -241,7 +241,7 @@ class WhatsAppWebhookController extends Controller
         $customer = $session->customer;
 
         if (!$customer) {
-            $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+            $baseDomain = config('app.base_domain', 'avipetapp.com');
             $storeUrl = !empty($tenant->domain) ? "https://{$tenant->domain}" : "https://{$tenant->slug}.{$baseDomain}";
             
             $waService->sendTextMessage(
@@ -263,7 +263,7 @@ class WhatsAppWebhookController extends Controller
         }
 
         $report = "📋 *TUS MASCOTAS EN {$tenant->name}*\n\n";
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
 
         foreach ($pets as $pet) {
             $activeSub = $pet->subscriptions->where('status', 'active')->first();

@@ -1,0 +1,25 @@
+.git/
+.github/
+.idea/
+.vscode/
+node_modules/
+vendor/
+ai_service/
+AVIPET BioLab/
+docs/
+infra/
+backups/
+scratch/
+tests/
+*.pdf
+*.md
+*.log
+*.zip
+.env
+.env.*
+!.env.example
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*.json

@@ -1,0 +1,97 @@
+# ==============================================================================
+# AviPetApp & AVIPET BioLab — Cloud Run Gen 2 (Laravel 12 + FrankenPHP Go/PHP 8.3)
+# No reemplaza el Dockerfile original de Easypanel para permitir migración sin caída.
+# ==============================================================================
+
+# Stage 1: Compilación de assets frontend (Vite + Inertia + React + Tailwind)
+FROM node:20-alpine AS frontend
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+# Stage 2: Runtime único FrankenPHP (servidor Caddy en Go + PHP 8.3 embebido)
+FROM dunglas/frankenphp:1-php8.3-alpine AS runtime
+
+RUN apk add --no-cache \
+    icu-data-full \
+    ca-certificates \
+    tzdata \
+    && install-php-extensions \
+    pdo_pgsql \
+    pgsql \
+    gd \
+    zip \
+    bcmath \
+    opcache \
+    intl \
+    && php -r "if (!function_exists('imagewebp') || !function_exists('imagettftext')) { fwrite(STDERR, \"WARN: GD WebP/FreeType parcial\n\"); }"
+
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# Configuración PHP (uploads + OPcache + logs a stderr + expose_php=Off) y Caddyfile
+COPY uploads.ini /usr/local/etc/php/conf.d/90-uploads.ini
+COPY scripts/gcp/php-cloudrun.ini /usr/local/etc/php/conf.d/99-cloudrun.ini
+COPY Caddyfile.cloudrun /etc/caddy/Caddyfile
+COPY scripts/gcp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /etc/caddy/Caddyfile /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && PORT=8080 frankenphp validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+# Dependencias Composer (capa cacheable)
+COPY composer.json composer.lock* ./
+RUN COMPOSER_PROCESS_TIMEOUT=600 composer install \
+    --no-dev \
+    --no-scripts \
+    --no-autoloader \
+    --prefer-dist \
+    --ignore-platform-reqs \
+    --no-interaction \
+    --no-progress
+
+# Código fuente + bundle Vite compilado
+COPY . /var/www/html
+COPY --from=frontend /app/public/build /var/www/html/public/build
+
+# Validación de sintaxis PHP en build, autoloader optimizado y caché de vistas Blade.
+# NOTA: `config:cache` se ejecuta en docker-entrypoint.sh al arrancar (con variables reales de Cloud Run).
+# `route:cache` no se ejecuta porque routes/web.php contiene rutas con Closures.
+RUN find app routes config database bootstrap -name '*.php' -print0 \
+    | xargs -0 -n1 php -l > /dev/null \
+    && cp .env.example .env 2>/dev/null || true \
+    && mkdir -p \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs \
+        /var/www/html/storage/app/public \
+        /var/www/html/storage/app/private/livewire-tmp \
+        /var/www/html/storage/app/livewire-tmp \
+        /var/www/html/bootstrap/cache \
+    && composer dump-autoload --optimize --no-dev --ignore-platform-reqs --no-scripts \
+    && php artisan package:discover --ansi --no-interaction \
+    && php artisan view:cache --no-interaction \
+    && php artisan storage:link --force 2>/dev/null || true \
+    && rm -f /var/www/html/.env \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && rm -rf /root/.composer /tmp/*
+
+ENV PORT=8080 \
+    TZ=America/Bogota \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    SESSION_DRIVER=database \
+    CACHE_STORE=database \
+    QUEUE_CONNECTION=sync \
+    RUN_MIGRATIONS_ON_BOOT=false \
+    XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

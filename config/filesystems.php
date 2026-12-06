@@ -23,8 +23,8 @@ return [
 
         'r2' => [
             'driver' => 's3',
-            'key' => env('CLOUDFLARE_R2_ACCESS_KEY_ID', '04b8a225258383790f4be649ad5bf06b'),
-            'secret' => env('CLOUDFLARE_R2_SECRET_ACCESS_KEY', 'c73f5ce7cffd9d210ddfcbadf339db5225572cce653a649a5a77c1f86ac2badd'),
+            'key' => env('CLOUDFLARE_R2_ACCESS_KEY_ID'),
+            'secret' => env('CLOUDFLARE_R2_SECRET_ACCESS_KEY'),
             'region' => 'auto',
             'bucket' => env('CLOUDFLARE_R2_BUCKET', 'avi-plan-assets'),
             'url' => env('CLOUDFLARE_R2_URL', 'https://pub-9b11349c37334765ad3e31861c78458f.r2.dev'),

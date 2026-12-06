@@ -90,7 +90,7 @@ class TelegramWebhookController extends Controller
                     $case->save();
 
                     $tenant = $case->tenant;
-                    $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+                    $baseDomain = config('app.base_domain', 'avipetapp.com');
                     $storeUrl = !empty($tenant->domain) ? "https://{$tenant->domain}" : "https://{$tenant->slug}.{$baseDomain}";
 
                     $waMsg = "🚨 *Recomendación Médica Prioritaria*\n\n" .

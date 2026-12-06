@@ -59,7 +59,7 @@ class Tenant extends Model
 
     public function getBaseUrlAttribute(): string
     {
-        $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+        $baseDomain = config('app.base_domain', 'avipetapp.com');
         if (!empty($this->domain)) {
             $cleanDomain = preg_replace('#^https?://#', '', trim($this->domain));
             $cleanDomain = rtrim($cleanDomain, '/');

@@ -1,5 +1,5 @@
 @php
-    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+    $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
 @endphp
 <!DOCTYPE html>
 <html lang="es-CO">

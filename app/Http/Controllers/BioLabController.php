@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PersistentJsonStore;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -193,28 +194,20 @@ class BioLabController extends Controller
             'fbclid' => $request->input('fbclid'),
         ];
 
-        // 1. Guardar en registro persistente JSON, Cache y Log del sistema (y limpiar de carritos abandonados si estaba allí)
+        // 1. Guardar en almacén durable PostgreSQL (app_json_stores) + Cache y limpiar de carritos abandonados si estaba allí
         try {
-            $existingOrders = Cache::get('biolab_orders_cache', []);
-            if (empty($existingOrders) && Storage::disk('local')->exists('biolab_orders.json')) {
-                $existingOrders = json_decode(Storage::disk('local')->get('biolab_orders.json'), true) ?? [];
-            }
+            $existingOrders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
             array_unshift($existingOrders, $orderPayload);
-            Storage::disk('local')->put('biolab_orders.json', json_encode($existingOrders, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            Cache::forever('biolab_orders_cache', $existingOrders);
+            PersistentJsonStore::put('biolab_orders_cache', $existingOrders, 'biolab_orders.json', true);
 
             // Si este celular estaba en carritos abandonados, removerlo porque ya compró
-            $leads = Cache::get('biolab_leads_cache', []);
-            if (empty($leads) && Storage::disk('local')->exists('biolab_leads.json')) {
-                $leads = json_decode(Storage::disk('local')->get('biolab_leads.json'), true) ?? [];
-            }
+            $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
             if (!empty($leads)) {
                 $leads = array_values(array_filter($leads, fn($l) => ($l['customer_phone'] ?? '') !== $cleanPhone));
-                Storage::disk('local')->put('biolab_leads.json', json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-                Cache::forever('biolab_leads_cache', $leads);
+                PersistentJsonStore::put('biolab_leads_cache', $leads, 'biolab_leads.json', true);
             }
         } catch (\Throwable $e) {
-            Log::warning('No se pudo escribir biolab_orders.json: ' . $e->getMessage());
+            Log::warning('No se pudo persistir pedido BioLab: ' . $e->getMessage());
         }
 
         Log::info("📦 [AVIPET BioLab] Nuevo Pedido Contraentrega {$orderCode}", $orderPayload);
@@ -223,11 +216,10 @@ class BioLabController extends Controller
         $capiResult = $this->sendMetaCapiPurchase($request, $orderPayload, (int) ($selectedBundle['bags'] ?? 1));
         if ($capiResult !== null) {
             try {
-                $existingOrders = Cache::get('biolab_orders_cache', []);
+                $existingOrders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
                 if (!empty($existingOrders) && ($existingOrders[0]['order_code'] ?? '') === $orderCode) {
                     $existingOrders[0]['capi_status'] = $capiResult['status'] ?? ($capiResult['error'] ?? 'unknown');
-                    Storage::disk('local')->put('biolab_orders.json', json_encode($existingOrders, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-                    Cache::forever('biolab_orders_cache', $existingOrders);
+                    PersistentJsonStore::put('biolab_orders_cache', $existingOrders, 'biolab_orders.json', true);
                 }
             } catch (\Throwable $e) {
                 // ignore non-critical status save
@@ -253,7 +245,7 @@ class BioLabController extends Controller
 
         // 2. Notificar por correo al equipo de despachos
         try {
-            $notifyEmails = array_filter(array_map('trim', explode(',', env('ADMIN_NOTIFY_EMAILS', 'contacto@avipetapp.com'))));
+            $notifyEmails = array_filter(array_map('trim', explode(',', (string) config('app.admin_notify_emails', 'contacto@avipetapp.com'))));
             if (!empty($notifyEmails)) {
                 $customerDigits = '57' . $cleanPhone;
                 $adminToCustomerWaText = "Hola *{$orderPayload['customer_name']}* 🐾 ¡Gracias por tu pedido en *AVIPET BioLab®*!\n\n"
@@ -359,16 +351,12 @@ class BioLabController extends Controller
         ];
 
         try {
-            $leads = Cache::get('biolab_leads_cache', []);
-            if (empty($leads) && Storage::disk('local')->exists('biolab_leads.json')) {
-                $leads = json_decode(Storage::disk('local')->get('biolab_leads.json'), true) ?? [];
-            }
+            $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
             // Actualizar si ya existe el mismo teléfono o insertar al inicio
             $leads = array_values(array_filter($leads, fn($l) => ($l['customer_phone'] ?? '') !== $cleanPhone));
             array_unshift($leads, $leadPayload);
             $leads = array_slice($leads, 0, 200);
-            Storage::disk('local')->put('biolab_leads.json', json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            Cache::forever('biolab_leads_cache', $leads);
+            PersistentJsonStore::put('biolab_leads_cache', $leads, 'biolab_leads.json', true);
 
             // Notificar máximo 1 vez cada 10 minutos por celular para no hacer spam mientras escribe
             if (Cache::add("biolab_lead_pushed_{$cleanPhone}", true, now()->addMinutes(10))) {
@@ -405,10 +393,7 @@ class BioLabController extends Controller
         $clicks = array_values(array_unique(array_filter((array) $request->input('clicks', []), 'is_string')));
 
         try {
-            $sessions = Cache::get('biolab_telemetry_sessions', []);
-            if (empty($sessions) && Storage::disk('local')->exists('biolab_telemetry.json')) {
-                $sessions = json_decode(Storage::disk('local')->get('biolab_telemetry.json'), true) ?? [];
-            }
+            $sessions = PersistentJsonStore::get('biolab_telemetry_sessions', 'biolab_telemetry.json', []);
 
             $existing = $sessions[$sessionId] ?? [
                 'first_seen' => now()->toIso8601String(),
@@ -431,8 +416,7 @@ class BioLabController extends Controller
                 $sessions = array_slice($sessions, -500, 500, true);
             }
 
-            Cache::forever('biolab_telemetry_sessions', $sessions);
-            Storage::disk('local')->put('biolab_telemetry.json', json_encode($sessions));
+            PersistentJsonStore::put('biolab_telemetry_sessions', $sessions, 'biolab_telemetry.json');
         } catch (\Throwable $e) {
             // ignore telemetry errors
         }
@@ -461,22 +445,9 @@ class BioLabController extends Controller
         ];
 
         if ($authorized) {
-            $orders = Cache::get('biolab_orders_cache', []);
-            $leads = Cache::get('biolab_leads_cache', []);
-            $sessions = Cache::get('biolab_telemetry_sessions', []);
-            try {
-                if (empty($orders) && Storage::disk('local')->exists('biolab_orders.json')) {
-                    $orders = json_decode(Storage::disk('local')->get('biolab_orders.json'), true) ?? [];
-                }
-                if (empty($leads) && Storage::disk('local')->exists('biolab_leads.json')) {
-                    $leads = json_decode(Storage::disk('local')->get('biolab_leads.json'), true) ?? [];
-                }
-                if (empty($sessions) && Storage::disk('local')->exists('biolab_telemetry.json')) {
-                    $sessions = json_decode(Storage::disk('local')->get('biolab_telemetry.json'), true) ?? [];
-                }
-            } catch (\Throwable $e) {
-                // ignore
-            }
+            $orders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
+            $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
+            $sessions = PersistentJsonStore::get('biolab_telemetry_sessions', 'biolab_telemetry.json', []);
 
             $bogotaNow = now('America/Bogota');
             $todayStartTs = $bogotaNow->copy()->startOfDay()->timestamp;
@@ -616,63 +587,63 @@ class BioLabController extends Controller
             'waste_pct' => 3.0,
             'ingredients' => [
                 [
-                    'name' => 'Proteína Novel Molida (Bulto 25kg)',
+                    'name' => 'Proteína Hermetia illucens (Bulto 25kg con envío)',
                     'supplier' => 'Regenera Colombia',
                     'purchase_kg' => 25.0,
-                    'purchase_price' => 650000,
-                    'inbound_shipping' => 47500,
-                    'grams_per_bag' => 178.0,
+                    'purchase_price' => 700000,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 185.0,
                     'is_main_batch' => true,
                 ],
                 [
-                    'name' => 'Linaza Dorada Molida',
-                    'supplier' => 'Proveedor local',
-                    'purchase_kg' => 5.0,
-                    'purchase_price' => 45000,
-                    'inbound_shipping' => 0,
+                    'name' => 'Hígado de Cerdo Deshidratado (500g)',
+                    'supplier' => 'Naturalmente Amigos',
+                    'purchase_kg' => 0.5,
+                    'purchase_price' => 26600,
+                    'inbound_shipping' => 15000,
                     'grams_per_bag' => 25.0,
                     'is_main_batch' => false,
                 ],
                 [
-                    'name' => 'Ahuyama Deshidratada en Polvo',
+                    'name' => 'Harina de Linaza Dorada Molida (1kg)',
+                    'supplier' => 'MercadoLibre',
+                    'purchase_kg' => 1.0,
+                    'purchase_price' => 20900,
+                    'inbound_shipping' => 0,
+                    'grams_per_bag' => 22.5,
+                    'is_main_batch' => false,
+                ],
+                [
+                    'name' => 'Ahuyama Deshidratada en Polvo (1kg)',
                     'supplier' => 'Proveedor local',
                     'purchase_kg' => 1.0,
                     'purchase_price' => 42000,
                     'inbound_shipping' => 0,
-                    'grams_per_bag' => 20.0,
+                    'grams_per_bag' => 13.75,
                     'is_main_batch' => false,
                 ],
                 [
-                    'name' => 'Levadura / Prebióticos (MOS y Beta-glucanos)',
-                    'supplier' => 'Proveedor local',
-                    'purchase_kg' => 1.0,
-                    'purchase_price' => 55000,
+                    'name' => 'Cúrcuma en Polvo Pura (250g)',
+                    'supplier' => 'MercadoLibre',
+                    'purchase_kg' => 0.25,
+                    'purchase_price' => 10900,
                     'inbound_shipping' => 0,
-                    'grams_per_bag' => 12.0,
+                    'grams_per_bag' => 2.5,
                     'is_main_batch' => false,
                 ],
                 [
-                    'name' => 'Cúrcuma en Polvo',
-                    'supplier' => 'Proveedor local',
-                    'purchase_kg' => 1.0,
-                    'purchase_price' => 28000,
+                    'name' => 'Perejil en Polvo Natural (250g)',
+                    'supplier' => 'MercadoLibre',
+                    'purchase_kg' => 0.25,
+                    'purchase_price' => 11900,
                     'inbound_shipping' => 0,
-                    'grams_per_bag' => 10.0,
-                    'is_main_batch' => false,
-                ],
-                [
-                    'name' => 'Perejil Deshidratado (Clorofila)',
-                    'supplier' => 'Proveedor local',
-                    'purchase_kg' => 1.0,
-                    'purchase_price' => 35000,
-                    'inbound_shipping' => 0,
-                    'grams_per_bag' => 5.0,
+                    'grams_per_bag' => 1.25,
                     'is_main_batch' => false,
                 ],
             ],
             'packaging' => [
-                'doypack_bag' => 950,
-                'labels' => 650,
+                'doypack_bag' => 1127,
+                'labels' => 2550,
                 'scoop' => 250,
                 'labor_per_bag' => 1000,
                 'other_per_bag' => 0,
@@ -709,7 +680,7 @@ class BioLabController extends Controller
             ],
             'batch' => [
                 'use_auto_main_batch' => true,
-                'custom_batch_investment' => 697500,
+                'custom_batch_investment' => 700000,
                 'target_monthly_profit' => 5000000,
             ],
             'updated_at' => null,
@@ -835,8 +806,8 @@ class BioLabController extends Controller
             'waste_pct' => round($num($raw['waste_pct'] ?? $defaults['waste_pct'], 3.0, 0.0, 50.0), 2),
             'ingredients' => $ingredients,
             'packaging' => [
-                'doypack_bag' => round($num($pkg['doypack_bag'] ?? $defaults['packaging']['doypack_bag'], 950)),
-                'labels' => round($num($pkg['labels'] ?? $defaults['packaging']['labels'], 650)),
+                'doypack_bag' => round($num($pkg['doypack_bag'] ?? $defaults['packaging']['doypack_bag'], 1127)),
+                'labels' => round($num($pkg['labels'] ?? $defaults['packaging']['labels'], 2550)),
                 'scoop' => round($num($pkg['scoop'] ?? $defaults['packaging']['scoop'], 250)),
                 'labor_per_bag' => round($num($pkg['labor_per_bag'] ?? $defaults['packaging']['labor_per_bag'], 1000)),
                 'other_per_bag' => round($num($pkg['other_per_bag'] ?? $defaults['packaging']['other_per_bag'], 0)),
@@ -868,7 +839,7 @@ class BioLabController extends Controller
             'fixed_costs' => $fixedCosts,
             'batch' => [
                 'use_auto_main_batch' => (bool) ($batch['use_auto_main_batch'] ?? $defaults['batch']['use_auto_main_batch']),
-                'custom_batch_investment' => round($num($batch['custom_batch_investment'] ?? $defaults['batch']['custom_batch_investment'], 697500)),
+                'custom_batch_investment' => round($num($batch['custom_batch_investment'] ?? $defaults['batch']['custom_batch_investment'], 700000)),
                 'target_monthly_profit' => round($num($batch['target_monthly_profit'] ?? $defaults['batch']['target_monthly_profit'], 5000000)),
             ],
             'updated_at' => $raw['updated_at'] ?? null,
@@ -1050,8 +1021,8 @@ class BioLabController extends Controller
      */
     private function sendMetaCapiPurchase(Request $request, array $orderPayload, int $numItems = 1): ?array
     {
-        $pixelId = config('services.meta.pixel_id') ?: env('META_PIXEL_ID', '1655560125395952');
-        $capiToken = config('services.meta.capi_token') ?: env('META_CAPI_ACCESS_TOKEN');
+        $pixelId = config('services.meta.pixel_id', '1655560125395952');
+        $capiToken = config('services.meta.capi_token');
         if (empty($pixelId) || empty($capiToken)) {
             $err = ['at' => now()->toIso8601String(), 'order_code' => $orderPayload['order_code'] ?? null, 'error' => 'missing_pixel_or_token'];
             Cache::forever('biolab_last_capi_result', $err);
@@ -1233,10 +1204,7 @@ class BioLabController extends Controller
             return response()->json(['ok' => false, 'error' => 'Falta META_CAPI_ACCESS_TOKEN'], 422);
         }
 
-        $orders = Cache::get('biolab_orders_cache', []);
-        if (empty($orders) && Storage::disk('local')->exists('biolab_orders.json')) {
-            $orders = json_decode(Storage::disk('local')->get('biolab_orders.json'), true) ?? [];
-        }
+        $orders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
 
         $order = null;
         foreach ($orders as $o) {
@@ -1331,10 +1299,7 @@ class BioLabController extends Controller
             return response()->json(['ok' => false, 'error' => 'Falta teléfono'], 422);
         }
 
-        $leads = Cache::get('biolab_leads_cache', []);
-        if (empty($leads) && Storage::disk('local')->exists('biolab_leads.json')) {
-            $leads = json_decode(Storage::disk('local')->get('biolab_leads.json'), true) ?? [];
-        }
+        $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
 
         $targetLead = null;
         foreach ($leads as $l) {
@@ -1394,17 +1359,12 @@ class BioLabController extends Controller
             $orderPayload['capi_status'] = $capiResult['status'] ?? ($capiResult['error'] ?? 'unknown');
         }
 
-        $existingOrders = Cache::get('biolab_orders_cache', []);
-        if (empty($existingOrders) && Storage::disk('local')->exists('biolab_orders.json')) {
-            $existingOrders = json_decode(Storage::disk('local')->get('biolab_orders.json'), true) ?? [];
-        }
+        $existingOrders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
         array_unshift($existingOrders, $orderPayload);
-        Storage::disk('local')->put('biolab_orders.json', json_encode($existingOrders, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        Cache::forever('biolab_orders_cache', $existingOrders);
+        PersistentJsonStore::put('biolab_orders_cache', $existingOrders, 'biolab_orders.json', true);
 
         $leads = array_values(array_filter($leads, fn ($l) => ($l['customer_phone'] ?? '') !== $phone));
-        Storage::disk('local')->put('biolab_leads.json', json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        Cache::forever('biolab_leads_cache', $leads);
+        PersistentJsonStore::put('biolab_leads_cache', $leads, 'biolab_leads.json', true);
 
         return response()->json([
             'ok' => true,

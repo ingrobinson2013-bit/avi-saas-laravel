@@ -30,29 +30,29 @@ class SuperAdminConfiguracionController extends Controller
         $prospectosCount = ProspectoVeterinaria::count();
 
         $configData = [
-            // Pasarela Bold
-            'bold_identity_key' => env('BOLD_IDENTITY_KEY', 'IbjyaOSv3SnqfctP4GD76HIMxgud5dGkKisprmvthoQ'),
-            'bold_secret_key' => env('BOLD_SECRET_KEY', 'PvBaAHlwotfgJvuaS923gQ'),
+            // Pasarela Bold (sin llaves hardcodeadas — leídas de config/bold.php / Secret Manager)
+            'bold_identity_key' => config('bold.identity_key', ''),
+            'bold_secret_key' => config('bold.secret_key', ''),
             'bold_webhook_url' => url('/api/webhooks/bold'),
-            'bold_mode' => env('BOLD_MODE', 'production'),
+            'bold_mode' => config('bold.mode', 'production'),
 
             // Parámetros SaaS
-            'trial_days' => (int) env('SAAS_TRIAL_DAYS', 15),
-            'default_saas_fee' => (float) env('SAAS_DEFAULT_FEE', 99000),
-            'enterprise_saas_fee' => (float) env('SAAS_ENTERPRISE_FEE', 199000),
+            'trial_days' => (int) config('app.saas.trial_days', 15),
+            'default_saas_fee' => (float) config('app.saas.default_fee', 99000),
+            'enterprise_saas_fee' => (float) config('app.saas.enterprise_fee', 199000),
 
             // Contacto y Soporte
             'platform_name' => 'AviPetApp — Software con IA para veterinarias',
             'support_email' => 'contacto@avipetapp.com',
             'support_phone' => '+57 323 581 3942',
-            'base_domain' => env('APP_BASE_DOMAIN', 'avipetapp.com'),
+            'base_domain' => config('app.base_domain', 'avipetapp.com'),
 
             // Telemetría del Sistema
             'system' => [
                 'db_status' => $dbStatus,
                 'php_version' => PHP_VERSION,
                 'laravel_version' => app()->version(),
-                'server_ip' => '72.60.112.240 (Easypanel Host)',
+                'server_ip' => config('app.runtime_host_label', 'Google Cloud Run Gen 2'),
                 'environment' => app()->environment(),
                 'tenants_count' => $tenantsCount,
                 'users_count' => $usersCount,

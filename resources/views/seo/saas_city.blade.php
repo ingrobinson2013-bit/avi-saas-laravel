@@ -1,5 +1,5 @@
 @php
-    $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
+    $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
     $pageTitle = "Software Veterinario en {$city['name']}: Planes y Carnet QR";
     $metaDesc = "Programa para clínicas veterinarias en {$city['name']}: aumenta la retención de clientes con planes de salud preventivos, carnet digital QR y prueba gratis 15 días.";
     $faqs = [

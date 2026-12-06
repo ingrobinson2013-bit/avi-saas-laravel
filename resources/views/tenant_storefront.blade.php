@@ -17,9 +17,9 @@
             ? "★ 4.8 (245 reseñas) · Clínica Veterinaria en Cajicá (Calle 7 #4-73 Este) y domicilios Chía. Consultas, vacunas, profilaxis y baño. WhatsApp: 350 874 2543."
             : ("Clínica Veterinaria {$tenant->name}" . ($city ? " en {$city}" : "") . ". Consultas médicas, vacunación, desparasitación, profilaxis dental, baño y planes de salud preventiva para perros y gatos con carnet digital.");
         $shareImage = $favIcon;
-        $googleTagId = $tenant->branding['google_tag_id'] ?? env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?? env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
-        $gtmId = $tenant->branding['google_tag_manager_id'] ?? env('GOOGLE_TAG_MANAGER_ID');
-        $cfToken = env('CLOUDFLARE_ANALYTICS_TOKEN');
+        $googleTagId = $tenant->branding['google_tag_id'] ?? config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
+        $gtmId = $tenant->branding['google_tag_manager_id'] ?? config('services.analytics.gtm_id');
+        $cfToken = config('services.analytics.cloudflare_token');
     @endphp
 
     <title>{{ $seoTitle }}</title>

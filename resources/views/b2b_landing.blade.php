@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
-        $gaId = env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T');
-        $gtmId = env('GOOGLE_TAG_MANAGER_ID');
-        $cfToken = env('CLOUDFLARE_ANALYTICS_TOKEN');
+        $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
+        $gtmId = config('services.analytics.gtm_id');
+        $cfToken = config('services.analytics.cloudflare_token');
         $canonicalUrl = 'https://avipetapp.com';
     @endphp
     <title>AviPetApp — Software con IA para veterinarias | Planes de salud para mascotas</title>
