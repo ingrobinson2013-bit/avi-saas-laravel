@@ -36,7 +36,7 @@
     # (permite que rutas dinámicas como /clinic-favicon.webp pasen a Laravel).
     @static_files {
         file
-        path *.css *.js *.mjs *.webp *.jpg *.jpeg *.png *.gif *.ico *.svg *.woff *.woff2 *.ttf *.eot
+        path *.css *.js *.mjs *.webp *.jpg *.jpeg *.png *.gif *.ico *.svg *.woff2 *.woff *.ttf *.eot *.pdf
     }
     header @static_files Cache-Control "public, max-age=31536000, immutable"
 

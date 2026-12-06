@@ -56,6 +56,7 @@ export default {
       (request.method === 'GET' || request.method === 'HEAD') &&
       (incomingUrl.pathname.startsWith('/build/') ||
         incomingUrl.pathname.startsWith('/brand/') ||
+        incomingUrl.pathname.startsWith('/guias/') ||
         (STATIC_EXT_RE.test(incomingUrl.pathname) && incomingUrl.pathname !== '/clinic-favicon.webp'));
 
     const init = {

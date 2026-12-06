@@ -11,10 +11,11 @@ infra/
 backups/
 scratch/
 tests/
-*.pdf
+/*.pdf
+!public/**
 *.md
 *.log
-*.zip
+/*.zip
 .env
 .env.*
 !.env.example
