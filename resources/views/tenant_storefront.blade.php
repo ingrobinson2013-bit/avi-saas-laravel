@@ -126,7 +126,7 @@
                   "name": "{{ $p->name }}",
                   "description": "{{ $p->description ?? 'Plan de salud preventiva veterinaria con cobertura anual.' }}"
                 },
-                "price": "{{ (int) $p->price }}",
+                "price": "{{ (int) ($p->price_cop ?? $p->price ?? 0) }}",
                 "priceCurrency": "COP"
               }{{ !$loop->last ? ',' : '' }}
               @endforeach
@@ -430,7 +430,7 @@
                                 <span>›</span>
                             </a>
                             @if(!empty($cleanPhone))
-                            <a href="https://wa.me/{{ $cleanPhoneFormatted }}?text={{ urlencode('Hola ' . $tenant->name . ', quiero agendar una cita o servicio veterinario a domicilio hoy.') }}" target="_blank" class="px-6 py-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center space-x-2 text-center">
+                            <a href="https://wa.me/{{ $cleanPhoneFormatted }}?text={{ urlencode('Hola ' . $tenant->name . ', quiero agendar una cita o servicio veterinario a domicilio hoy.') }}" target="_blank" onclick="if(typeof gtag==='function') gtag('event','whatsapp_lead_click',{clinic_slug:'{{ $tenant->slug }}',placement:'hero'})" class="px-6 py-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center space-x-2 text-center">
                                 <span>📲 Cita o Domicilio Hoy</span>
                             </a>
                             @endif
@@ -483,40 +483,42 @@
             </div>
         </section>
 
-        <!-- SERVICIOS VETERINARIOS Y DOMICILIOS EN CAJICÁ Y CHÍA -->
+        <!-- SERVICIOS VETERINARIOS LOCALES SEO (MULTI-TENANT CON PÁGINAS DEDICADAS) -->
+        @php
+            $localSeoServices = \App\Services\TenantLocalSeoService::getServicesForTenant($tenant);
+            $cityShortHeader = trim(explode(',', $city)[0] ?? '');
+        @endphp
         <section id="servicios-clinicos" class="py-12 bg-white border-t border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                     <div>
-                        <span class="text-xs font-black uppercase tracking-wider text-teal-700 block mb-1">Atención en Consultorio • Domicilios Cajicá y Chía</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Servicios Médicos Veterinarios de Confianza</h2>
+                        <span class="text-xs font-black uppercase tracking-wider text-teal-700 block mb-1">
+                            {{ $isPilot ? 'Atención en Consultorio • Domicilios Cajicá y Chía' : ('Atención en Consultorio y a Domicilio' . ($cityShortHeader ? ' • ' . $cityShortHeader : '')) }}
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+                            Servicios Médicos Veterinarios{{ $cityShortHeader ? ' en ' . $cityShortHeader : '' }}
+                        </h2>
                     </div>
-                    <a href="https://wa.me/{{ $cleanPhoneFormatted }}?text={{ urlencode('Hola, quisiera solicitar servicio a domicilio o cita en ' . $tenant->name) }}" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition">
+                    @if(!empty($cleanPhone))
+                    <a href="https://wa.me/{{ $cleanPhoneFormatted }}?text={{ urlencode('Hola, quisiera solicitar servicio a domicilio o cita en ' . $tenant->name) }}" target="_blank" onclick="if(typeof gtag==='function') gtag('event','whatsapp_lead_click',{clinic_slug:'{{ $tenant->slug }}',placement:'services_header'})" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition">
                         <span>📲 Agendar Domicilio o Cita WhatsApp</span>
                     </a>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 transition">
-                        <span class="text-2xl block mb-2">🚗</span>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">Veterinaria a Domicilio</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Atención médica en la comodidad de tu hogar en Cajicá, Chía y alrededores sin estrés de traslado.</p>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 transition">
-                        <span class="text-2xl block mb-2">🦷</span>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">Odontología &amp; Profilaxis</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Limpieza dental canina y felina con ultrasonido para eliminar sarro, placa bacteriana y mal aliento.</p>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 transition">
-                        <span class="text-2xl block mb-2">🛁</span>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">Baño &amp; Peluquería Canina y Felina</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Baño medicado e hipoalergénico, peluquería profesional, corte de uñas y limpieza de oídos.</p>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 transition">
-                        <span class="text-2xl block mb-2">💉</span>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">Vacunación &amp; Desparasitación</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Biológicos certificados: Séxtuple, Rabia, KC en perros; Triple Felina y Leucemia en gatos.</p>
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    @foreach($localSeoServices as $svc)
+                    <a href="{{ $svc['url'] }}" class="group p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 hover:bg-white hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <span class="text-2xl block mb-2">{{ $svc['icon'] }}</span>
+                            <h3 class="font-bold text-slate-900 group-hover:text-teal-700 text-sm mb-1 transition">{{ $svc['short_name'] }}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">{{ $svc['card_summary'] }}</p>
+                        </div>
+                        <span class="mt-3 inline-flex items-center text-[11px] font-extrabold text-teal-700 group-hover:translate-x-0.5 transition">
+                            Ver información →
+                        </span>
+                    </a>
+                    @endforeach
                 </div>
             </div>
         </section>
@@ -1632,7 +1634,16 @@
                     </a>
                 </p>
             </div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-900 text-center text-slate-400 text-[11px] flex flex-col sm:flex-row items-center justify-between gap-3">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mt-6 border-t border-slate-900 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-[11px] text-slate-300">
+            <span class="font-bold text-slate-500 uppercase tracking-wider">Servicios{{ $cityShortHeader ? ' en ' . $cityShortHeader : '' }}:</span>
+            @foreach($localSeoServices as $svc)
+                <a href="{{ $svc['url'] }}" class="hover:text-teal-300 transition">{{ $svc['short_name'] }}</a>
+            @endforeach
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mt-6 border-t border-slate-900 text-center text-slate-400 text-[11px] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>© {{ date('Y') }} {{ $tenant->name }}. Todos los derechos reservados. Sistema Integral de Membresías y Salud Preventiva.</div>
             <div class="text-slate-400">
                 Tecnología por <a href="https://avipetapp.com/software-planes-salud-veterinaria" target="_blank" rel="follow" title="AviPetApp — Software para Planes de Salud Veterinarios en Colombia" class="text-teal-400 hover:text-teal-300 font-bold underline decoration-teal-500/50">AviPetApp — Software de Planes de Salud Veterinarios</a>

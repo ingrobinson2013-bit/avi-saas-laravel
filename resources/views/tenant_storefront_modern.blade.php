@@ -141,7 +141,7 @@
                   "name": "{{ $p->name }}",
                   "description": "{{ $p->description ?? 'Plan de salud preventiva veterinaria con cobertura anual.' }}"
                 },
-                "price": "{{ (int) $p->price }}",
+                "price": "{{ (int) ($p->price_cop ?? $p->price ?? 0) }}",
                 "priceCurrency": "COP"
               }{{ !$loop->last ? ',' : '' }}
               @endforeach
@@ -669,6 +669,30 @@
                     Estamos ubicados en {{ $address }} ({{ $city ?: 'Sede Principal' }}). Contamos con atención personalizada para caninos y felinos.
                 </p>
             </details>
+        </section>
+
+        <!-- SERVICIOS LOCALES SEO MULTI-TENANT -->
+        @php
+            $modernLocalServices = \App\Services\TenantLocalSeoService::getServicesForTenant($tenant);
+            $modernCityShort = trim(explode(',', $city)[0] ?? '');
+        @endphp
+        <section id="servicios-clinicos" class="pt-16">
+            <div class="text-center max-w-2xl mx-auto space-y-2 mb-8">
+                <span class="px-3 py-1 rounded-full badge-boutique text-[11px] font-extrabold uppercase tracking-wider">Servicios Médicos{{ $modernCityShort ? ' en ' . $modernCityShort : '' }}</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Atención Veterinaria Especializada</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                @foreach($modernLocalServices as $svc)
+                <a href="{{ $svc['url'] }}" class="group bg-white rounded-2xl border border-slate-200 hover:border-blue-500 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <span class="text-2xl block mb-2">{{ $svc['icon'] }}</span>
+                        <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-blue-700 mb-1">{{ $svc['short_name'] }}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">{{ $svc['card_summary'] }}</p>
+                    </div>
+                    <span class="mt-3 text-[11px] font-extrabold text-blue-700">Ver servicio →</span>
+                </a>
+                @endforeach
+            </div>
         </section>
     </main>
 

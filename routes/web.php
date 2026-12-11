@@ -313,6 +313,15 @@ Route::get('/afiche/pdf', function () use ($resolveTenantFromHost) {
     return app(App\Http\Controllers\ClinicFlyerController::class)->downloadPdf($tenant->slug);
 });
 
+// 1.2 Páginas Dinámicas de Servicios Locales SEO por Clínica (Multi-Tenant: *.avipetapp.com y dominios propios)
+Route::get('/servicios/{serviceSlug}', function (string $serviceSlug) use ($resolveTenantFromHost) {
+    $tenant = $resolveTenantFromHost();
+    if (!$tenant) {
+        abort(404);
+    }
+    return app(App\Http\Controllers\TenantServicePageController::class)->show(request(), $tenant, $serviceSlug);
+})->where('serviceSlug', '[a-z0-9-]+')->name('tenant.service.show');
+
 // 2. Panel Administrativo / Dashboard de la Clínica
 Route::get('/admin', function () use ($resolveTenantFromHost, $checkAdminAccess, $redirectToLogin) {
     $tenantHost = $resolveTenantFromHost();
@@ -626,10 +635,18 @@ Route::get('/v/{slug}/admin/{section?}', function (string $slug, ?string $sectio
 Route::get('/v/{slug}', function (string $slug) use ($resolveTenantFromHost) {
     $tenantHost = $resolveTenantFromHost();
     if ($tenantHost && $tenantHost->slug === $slug) {
-        return redirect('/');
+        return redirect('/', 301);
     }
 
     $tenant = Tenant::where('slug', $slug)->firstOrFail();
+
+    // Consolidación SEO: redirigir 301 desde avipetapp.com/v/{slug} al subdominio/dominio canónico de la clínica (salvo vista previa)
+    $cleanHost = preg_replace('/^www\./', '', strtolower(trim(request()->getHost())));
+    $baseDomain = env('APP_BASE_DOMAIN', 'avipetapp.com');
+    if ($cleanHost === $baseDomain && !request()->has('theme') && !request()->has('preview')) {
+        return redirect()->to(rtrim($tenant->base_url, '/') . '/', 301);
+    }
+
     $plans = $tenant->plans()->with('planBenefits.benefitDefinition')->where('is_active', true)->get();
     $selectedTheme = request('theme') ?: ($tenant->branding['storefront_theme'] ?? 'classic');
     if ($selectedTheme === 'modern') {
@@ -809,7 +826,8 @@ Route::get('/sitemap.xml', function () use ($resolveTenantFromHost, $isBioLabHos
 
     // Si se consulta desde el subdominio o dominio propio de una clínica activa
     if ($tenantHost) {
-        $canonicalTenantUrl = rtrim($tenantHost->base_url, '/') . '/';
+        $canonicalTenantBase = rtrim($tenantHost->base_url, '/');
+        $canonicalTenantUrl = $canonicalTenantBase . '/';
         $lastmod = $today;
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -820,6 +838,17 @@ Route::get('/sitemap.xml', function () use ($resolveTenantFromHost, $isBioLabHos
         $xml .= "    <changefreq>weekly</changefreq>\n";
         $xml .= "    <priority>1.0</priority>\n";
         $xml .= "  </url>\n";
+
+        foreach (\App\Services\TenantLocalSeoService::getServicesForTenant($tenantHost) as $localService) {
+            $serviceLoc = $canonicalTenantBase . $localService['url'];
+            $xml .= "  <url>\n";
+            $xml .= "    <loc>{$serviceLoc}</loc>\n";
+            $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
+            $xml .= "    <changefreq>weekly</changefreq>\n";
+            $xml .= "    <priority>0.90</priority>\n";
+            $xml .= "  </url>\n";
+        }
+
         $xml .= '</urlset>';
 
         return response($xml, 200, [

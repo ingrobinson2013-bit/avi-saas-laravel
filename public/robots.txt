@@ -16,6 +16,10 @@ Allow: /site.webmanifest
 Allow: /brand/
 Allow: /clinic-favicon.webp
 Allow: /v/
+Allow: /servicios/
+Allow: /salud-mascotas
+Allow: /salud-mascotas/
+Allow: /software-veterinario/
 Allow: /blog/
 Allow: /blog
 Allow: /biolab
