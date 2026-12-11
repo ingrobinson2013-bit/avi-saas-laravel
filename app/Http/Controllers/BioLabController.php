@@ -1040,19 +1040,37 @@ class BioLabController extends Controller
             }
             $fbp = $request->input('fbp') ?: $request->cookie('_fbp');
 
-            $normalizeHash = fn (?string $val) => $val !== null && trim($val) !== ''
-                ? hash('sha256', mb_strtolower(trim($val), 'UTF-8'))
-                : null;
+            $normalizeMetaText = function (?string $val, bool $stripSpaces = true): ?string {
+                if ($val === null || trim($val) === '') {
+                    return null;
+                }
+                $clean = mb_strtolower(\Illuminate\Support\Str::ascii(trim($val)), 'UTF-8');
+                $clean = $stripSpaces
+                    ? preg_replace('/[^a-z0-9]/', '', $clean)
+                    : preg_replace('/[^a-z0-9@._+-]/', '', $clean);
+                return $clean !== '' ? hash('sha256', $clean) : null;
+            };
 
-            $firstName = trim(explode(' ', (string) ($orderPayload['customer_name'] ?? ''))[0] ?? '');
+            $nameParts = preg_split('/\s+/', trim((string) ($orderPayload['customer_name'] ?? ''))) ?: [];
+            $firstName = $nameParts[0] ?? '';
+            $lastName = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : '';
             $phoneDigits = '57' . preg_replace('/\D+/', '', (string) ($orderPayload['customer_phone'] ?? ''));
 
+            $fnHash = $normalizeMetaText($firstName);
+            $lnHash = $normalizeMetaText($lastName);
+            $ctHash = $normalizeMetaText($orderPayload['city'] ?? null);
+            $stHash = $normalizeMetaText($orderPayload['department'] ?? null);
+            $emHash = $normalizeMetaText($orderPayload['customer_email'] ?? null, false);
+
             $userData = array_filter([
-                'ph' => [$normalizeHash($phoneDigits)],
-                'fn' => $firstName !== '' ? [$normalizeHash($firstName)] : null,
-                'ct' => $normalizeHash($orderPayload['city'] ?? null) ? [$normalizeHash($orderPayload['city'])] : null,
-                'st' => $normalizeHash($orderPayload['department'] ?? null) ? [$normalizeHash($orderPayload['department'])] : null,
+                'ph' => [hash('sha256', $phoneDigits)],
+                'em' => $emHash ? [$emHash] : null,
+                'fn' => $fnHash ? [$fnHash] : null,
+                'ln' => $lnHash ? [$lnHash] : null,
+                'ct' => $ctHash ? [$ctHash] : null,
+                'st' => $stHash ? [$stHash] : null,
                 'country' => [hash('sha256', 'co')],
+                'external_id' => [hash('sha256', 'biolab_' . $phoneDigits)],
                 'client_ip_address' => $realIp ?: null,
                 'client_user_agent' => $request->userAgent() ?: null,
                 'fbc' => $fbc ?: null,
@@ -1218,9 +1236,16 @@ class BioLabController extends Controller
             return response()->json(['ok' => false, 'error' => 'Orden no encontrada'], 404);
         }
 
-        $normalizeHash = fn (?string $val) => $val !== null && trim($val) !== ''
-            ? hash('sha256', mb_strtolower(trim($val), 'UTF-8'))
-            : null;
+        $normalizeMetaText = function (?string $val, bool $stripSpaces = true): ?string {
+            if ($val === null || trim($val) === '') {
+                return null;
+            }
+            $clean = mb_strtolower(\Illuminate\Support\Str::ascii(trim($val)), 'UTF-8');
+            $clean = $stripSpaces
+                ? preg_replace('/[^a-z0-9]/', '', $clean)
+                : preg_replace('/[^a-z0-9@._+-]/', '', $clean);
+            return $clean !== '' ? hash('sha256', $clean) : null;
+        };
 
         $eventTs = !empty($order['created_at']) ? strtotime($order['created_at']) : time();
         if (!$eventTs || (time() - $eventTs) > 6 * 86400) {
@@ -1228,15 +1253,26 @@ class BioLabController extends Controller
         }
 
         $fbc = !empty($order['fbclid']) ? ('fb.1.' . ($eventTs * 1000) . '.' . $order['fbclid']) : null;
-        $firstName = trim(explode(' ', (string) ($order['customer_name'] ?? ''))[0] ?? '');
+        $nameParts = preg_split('/\s+/', trim((string) ($order['customer_name'] ?? ''))) ?: [];
+        $firstName = $nameParts[0] ?? '';
+        $lastName = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : '';
         $phoneDigits = '57' . preg_replace('/\D+/', '', (string) ($order['customer_phone'] ?? ''));
 
+        $fnHash = $normalizeMetaText($firstName);
+        $lnHash = $normalizeMetaText($lastName);
+        $ctHash = $normalizeMetaText($order['city'] ?? null);
+        $stHash = $normalizeMetaText($order['department'] ?? null);
+        $emHash = $normalizeMetaText($order['customer_email'] ?? null, false);
+
         $userData = array_filter([
-            'ph' => [$normalizeHash($phoneDigits)],
-            'fn' => $firstName !== '' ? [$normalizeHash($firstName)] : null,
-            'ct' => $normalizeHash($order['city'] ?? null) ? [$normalizeHash($order['city'])] : null,
-            'st' => $normalizeHash($order['department'] ?? null) ? [$normalizeHash($order['department'])] : null,
+            'ph' => [hash('sha256', $phoneDigits)],
+            'em' => $emHash ? [$emHash] : null,
+            'fn' => $fnHash ? [$fnHash] : null,
+            'ln' => $lnHash ? [$lnHash] : null,
+            'ct' => $ctHash ? [$ctHash] : null,
+            'st' => $stHash ? [$stHash] : null,
             'country' => [hash('sha256', 'co')],
+            'external_id' => [hash('sha256', 'biolab_' . $phoneDigits)],
             'client_ip_address' => $order['ip'] ?? null,
             'fbc' => $fbc,
         ], fn ($v) => $v !== null);
