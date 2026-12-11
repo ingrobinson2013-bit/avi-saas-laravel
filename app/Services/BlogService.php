@@ -910,7 +910,7 @@ HTML,
                     ],
                     [
                         'question' => '¿Qué es AVIPET BioLab® Dermo & Gut Superboost y cómo se administra?',
-                        'answer' => 'Es un super-suplemento funcional grado veterinario en polvo (Topper nutricional de 250g - 50 dosis) formulado con Matriz de Micro-Proteína Novel Hipoalergénica, Ácido Láurico Dermo-Activo (4.5%), Omega 3-6-9 de Linaza Dorada, Fibra Prebiótica, Cúrcuma y Clorofila. Se espolvorea diariamente sobre el concentrado o dieta actual de tu mascota.'
+                        'answer' => 'Es un super-suplemento funcional grado veterinario en polvo (Topper nutricional de 250g - 50 dosis) formulado con Matriz de Micro-Proteína Novel Hipoalergénica, Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 de Linaza Dorada, Fibra Prebiótica, Cúrcuma y Clorofila. Se espolvorea diariamente sobre el concentrado o dieta actual de tu mascota.'
                     ],
                     [
                         'question' => '¿Cuánto vale AVIPET BioLab® Dermo & Gut Superboost en Colombia y tiene pago contraentrega?',
@@ -1039,7 +1039,7 @@ HTML,
                     ],
                     [
                         'question' => '¿Cómo ayuda AVIPET BioLab® Dermo & Gut Superboost en perros que se lamen las patas?',
-                        'answer' => 'Su fórmula 3 en 1 contiene 4.5% de Ácido Láurico Dermo-Activo (potente antimicrobiano y antifúngico natural que corta la proliferación de levaduras), 40% de Micro-Proteína Novel 100% libre de pollo y res, y Omega 3-6-9 de Linaza Dorada que regenera la barrera epidérmica de las patas en 3 a 4 semanas.'
+                        'answer' => 'Su fórmula 3 en 1 contiene 1.8% de Ácido Láurico Dermo-Activo (potente antimicrobiano y antifúngico natural que corta la proliferación de levaduras), 40% de Micro-Proteína Novel 100% libre de pollo y res, y Omega 3-6-9 de Linaza Dorada que regenera la barrera epidérmica de las patas en 3 a 4 semanas.'
                     ],
                     [
                         'question' => '¿Cuál es el precio y tiempo de entrega en Colombia?',
@@ -1137,7 +1137,7 @@ function calcPatasDose() {
 A diferencia de los medicamentos corticoesteroides que deprimen el sistema inmunológico o las cremas tópicas que tu perro se come en 3 minutos, <strong>AVIPET BioLab® Dermo & Gut Superboost</strong> actúa desde adentro:
 </p>
 <ul class="list-disc pl-6 space-y-2 text-slate-700 mb-6">
-    <li><strong>Ácido Láurico Dermo-Activo (4.5%):</strong> En el organismo se convierte en monolaurina, un lípido bioactivo que destruye la membrana lipídica de las levaduras (Malassezia) y bacterias oportunistas en las patas.</li>
+    <li><strong>Ácido Láurico Dermo-Activo (1.8%):</strong> En el organismo se convierte en monolaurina, un lípido bioactivo que destruye la membrana lipídica de las levaduras (Malassezia) y bacterias oportunistas en las patas.</li>
     <li><strong>Matriz de Micro-Proteína Novel (40%):</strong> Cero pollo, res, soya o gluten. Fuente de aminoácidos puros que detienen la respuesta autoinmune cutánea.</li>
     <li><strong>Omega 3-6-9 de Linaza Dorada:</strong> Desinflama la dermis y repara la almohadilla plantar reseca.</li>
 </ul>

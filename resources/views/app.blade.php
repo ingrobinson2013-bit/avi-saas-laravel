@@ -314,7 +314,7 @@
           "@@type": "Product",
           "@@id": "https://biolab.avipetapp.com/dermo-gut-superboost#product",
           "name": "AVIPET BioLab® — Dermo & Gut Superboost (250g) | Suplemento 3 en 1 Piel, Pelo y Digestión para Perros y Gatos",
-          "description": "Suplemento nutricional biotecnológico 3 en 1 en polvo para perros y gatos. Formulado con Matriz de Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (4.5%), Omega 3-6-9 de Linaza Dorada, Fibra Prebiótica, Cúrcuma y Clorofila. Alivia la picazón, lamido de patas (pododermatitis), caída de pelo, heces blandas y mal aliento. 100% libre de pollo, res, soya y gluten.",
+          "description": "Suplemento nutricional biotecnológico 3 en 1 en polvo para perros y gatos. Formulado con Matriz de Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 de Linaza Dorada (7.0%), Fibra Prebiótica, Cúrcuma y Clorofila. Alivia la picazón, lamido de patas (pododermatitis), caída de pelo, heces blandas y mal aliento. 100% libre de pollo, res, soya y gluten.",
           "sku": "AVIPET-BIOLAB-DGS-250G",
           "mpn": "BIOLAB-DGS-250",
           "category": "Suplementos y Vitaminas para Perros y Gatos",
@@ -418,7 +418,7 @@
               "name": "¿Por qué funciona para la picazón, dermatitis y lamido de patas cuando otros suplementos fallan?",
               "acceptedAnswer": {
                 "@@type": "Answer",
-                "text": "Más del 80% de las alergias alimentarias en perros y gatos son provocadas por las proteínas de pollo, res, lácteos o cereales. Dermo & Gut Superboost utiliza una Matriz de Micro-Proteína Novel Hipoalergénica de alta pureza (fórmula protegida de AVIPET BioLab®) que el sistema inmune de tu mascota no reconoce como alérgeno, combinada con Ácido Láurico Dermo-Activo (4.5%) que combate hongos y levaduras desde adentro."
+                "text": "Más del 80% de las alergias alimentarias en perros y gatos son provocadas por las proteínas de pollo, res, lácteos o cereales. Dermo & Gut Superboost utiliza una Matriz de Micro-Proteína Novel Hipoalergénica de alta pureza (fórmula protegida de AVIPET BioLab®) que el sistema inmune de tu mascota no reconoce como alérgeno, combinada con Ácido Láurico Dermo-Activo (1.8%) que combate hongos y levaduras desde adentro."
               }
             },
             {

@@ -160,7 +160,7 @@
         <h3>¿Qué darle a mi perro o gato si se rasca mucho, se lame las patas, pierde pelo o tiene el estómago sensible?</h3>
         <ul>
             <li>Alivio de Picazón, Dermatitis y Alergias Alimentarias de Raíz: Con Matriz de Micro-Proteína Novel Hipoalergénica (40%) de alta biodisponibilidad que no genera memoria alérgica ni inflamación cruzada.</li>
-            <li>Acción Dermo-Activa contra Lamido de Patas y Mal Olor: Rico en Ácido Láurico natural (4.5%) y Cúrcuma bioactiva, que ayudan a controlar levaduras y hongos cutáneos (Malassezia) causantes de las patas rojas y el olor a humedad.</li>
+            <li>Acción Dermo-Activa contra Lamido de Patas y Mal Olor: Rico en Ácido Láurico Dermo-Activo (1.8%) y Cúrcuma bioactiva, que ayudan a controlar levaduras y hongos cutáneos (Malassezia) causantes de las patas rojas y el olor a humedad.</li>
             <li>Freno a la Caída de Pelo y Pelaje Brillante: Ácidos grasos esenciales Omega 3, 6 y 9 de semilla de linaza dorada y Biotina natural de Saccharomyces cerevisiae.</li>
             <li>Heces Firmes y Flora Intestinal Blindada: Complejo prebiótico Gut-Care® con fibra soluble de ahuyama, MOS y Betaglucanos que restauran la microbiota desde la primera semana.</li>
             <li>Elimina el Mal Aliento (Halitosis Canina y Felina): Clorofila activa de perejil deshidratado que neutraliza toxinas estomacales y bucales.</li>
@@ -178,10 +178,11 @@
         <h2>Tabla Nutricional Garantizada (Por cada 100g)</h2>
         <ul>
             <li>Proteína Cruda (Mín.): 40.0% (Matriz de Micro-Proteína Novel Hipoalergénica)</li>
-            <li>Grasa Cruda (Mín.): 10.0% (Ácido Láurico Dermo-Activo: 4.5% | Omega 3, 6 y 9: 3.7%)</li>
-            <li>Fibra Prebiótica (Máx.): 9.8% (Fibra Prebiótica Funcional + Pectina de Ahuyama)</li>
-            <li>Calcio (Mín.): 2.4%</li>
-            <li>Humedad (Máx.): 7.5%</li>
+            <li>Grasa Cruda Funcional (Mín.): 11.0% (Ácidos Grasos Omega 3, 6 y 9: 7.0% | Ácido Láurico Dermo-Activo C12:0: 1.8%)</li>
+            <li>Fibra Cruda (Máx.): 8.5% (Fibra Prebiótica Funcional + Pectina de Ahuyama)</li>
+            <li>Calcio (Mín.): 2.8%</li>
+            <li>Cenizas (Máx.): 8.5%</li>
+            <li>Humedad (Máx.): 11.0%</li>
         </ul>
     </section>
 

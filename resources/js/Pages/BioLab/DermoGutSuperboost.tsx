@@ -218,7 +218,7 @@ const FAQS = [
     },
     {
         q: '¿Tiene efectos secundarios o contraindicaciones?',
-        a: 'Ninguno. Es un suplemento nutricional biotecnológico 100% natural, libre de corticoides, antibióticos, químicos, gluten, soya y conservantes artificiales. Puede administrarse de forma continua en cachorros (desde los 3 meses), adultos y mascotas senior.',
+        a: 'Ninguno. Es un suplemento nutricional biotecnológico 100% natural, libre de corticoides, antibióticos, químicos, gluten, soya, colorantes ni conservantes añadidos. Puede administrarse de forma continua en cachorros (desde los 3 meses), adultos y mascotas senior.',
     },
 ];
 
@@ -1592,10 +1592,10 @@ export default function DermoGutSuperboost({ product }: Props) {
                                 {petWeightRange === 'small' && (
                                     <div className="bg-indigo-50/70 rounded-2xl p-3.5 sm:p-4 border border-indigo-200 space-y-1.5 text-xs sm:text-sm">
                                         <p className="font-black text-indigo-950">
-                                            🥄 Dosis diaria: 1 cuchara dosificadora (5g) al día.
+                                            🥄 Dosis diaria: ½ cuchara (2.5g) al día para gatos y perros mini de 1 a 5 kg (iniciar 3 días con ¼ de cuchara) • 1 cuchara rasa (5g) para 6 a 10 kg.
                                         </p>
                                         <p className="text-slate-700">
-                                            • <strong>1 Bolsa (250g)</strong> te rinde para <strong>50 días completos</strong>, o el <strong>Pack Dúo</strong> para <strong>100 días</strong>.
+                                            • <strong>1 Bolsa (250g)</strong> te rinde de <strong>50 a 100 días completos</strong>, o el <strong>Pack Dúo</strong> de <strong>100 a 200 días</strong>.
                                         </p>
                                     </div>
                                 )}
@@ -1619,6 +1619,9 @@ export default function DermoGutSuperboost({ product }: Props) {
                                         </p>
                                     </div>
                                 )}
+                                <p className="text-[11px] sm:text-xs font-bold text-slate-700 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
+                                    ⚠️ Importante: Mezclar siempre con su alimento principal (no administrar en ayunas). Agrega 1–2 cucharadas de agua tibia para formar una salsa natural.
+                                </p>
                             </div>
                         </div>
 
@@ -1667,7 +1670,7 @@ export default function DermoGutSuperboost({ product }: Props) {
                                 Los 3 Complejos Bio-Activos que hacen única a cada bolsa de 250g
                             </h2>
                             <p className="text-xs sm:text-base text-indigo-200">
-                                Cero rellenos baratos, cero harinas avícolas alergénicas, cero conservantes artificiales.
+                                Cero rellenos baratos, cero harinas avícolas alergénicas, cero colorantes ni conservantes añadidos.
                             </p>
                         </div>
 
