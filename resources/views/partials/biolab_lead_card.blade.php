@@ -99,5 +99,12 @@
         >
             ✅ Convertir en Pedido Confirmado + Enviar a Meta CAPI
         </button>
+        <button
+            type="button"
+            onclick="sendToDropiTelegram('lead', '{{ $phone }}', this)"
+            class="w-full py-2 px-3 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] text-center transition"
+        >
+            🔍 Revisar Huella Dropi del Lead (Telegram)
+        </button>
     </div>
 </div>

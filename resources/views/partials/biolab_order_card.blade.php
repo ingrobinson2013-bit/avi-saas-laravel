@@ -99,5 +99,12 @@
                 📤 Reportar Compra a Meta CAPI
             </button>
         @endif
+        <button
+            type="button"
+            onclick="sendToDropiTelegram('order', '{{ $orderCode }}', this)"
+            class="w-full py-2 px-3 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/40 text-violet-200 font-bold text-[11px] text-center transition"
+        >
+            🤖 Evaluar Huella + Montar en Dropi (Telegram)
+        </button>
     </div>
 </div>

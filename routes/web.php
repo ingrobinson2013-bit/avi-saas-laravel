@@ -141,6 +141,7 @@ Route::get('/biolab/capi-status', [App\Http\Controllers\BioLabController::class,
 Route::post('/biolab/capi-test', [App\Http\Controllers\BioLabController::class, 'testCapi'])->name('biolab.capi.test');
 Route::post('/biolab/capi-resend', [App\Http\Controllers\BioLabController::class, 'resendOrderCapi'])->name('biolab.capi.resend');
 Route::post('/biolab/lead/promote', [App\Http\Controllers\BioLabController::class, 'promoteLeadToOrder'])->name('biolab.lead.promote');
+Route::post('/biolab/n8n/send', [App\Http\Controllers\BioLabController::class, 'sendToN8nDropi'])->name('biolab.n8n.send');
 
 // 0.2 Feed XML Oficial de Google Shopping / Google Merchant Center para AVIPET BioLab®
 $shoppingFeedHandler = function () {

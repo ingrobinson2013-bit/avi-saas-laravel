@@ -241,6 +241,9 @@ class BioLabController extends Controller
             Log::warning('WebPush storeOrder error: ' . $e->getMessage());
         }
 
+        // 1.7 Despachar a SalvaOrden PRO (n8n -> Huella Dropi + Cotización + Telegram 1-Clic)
+        $this->dispatchToN8nSalvaOrden('order', $orderPayload);
+
         $guidePdfUrl = 'https://biolab.avipetapp.com/guias/guia-nutricion-clinica-hipoalergenica-avipet-biolab.pdf';
 
         // 2. Notificar por correo al equipo de despachos
@@ -370,6 +373,8 @@ class BioLabController extends Controller
                     'icon' => '/brand/favicons/favicon-192.png',
                     'requireInteraction' => true,
                 ]);
+                // Revisar Huella Dropi del lead en vivo vía SalvaOrden PRO (n8n -> Telegram)
+                $this->dispatchToN8nSalvaOrden('lead', $leadPayload);
             }
         } catch (\Throwable $e) {
             Log::warning('No se pudo guardar lead BioLab: ' . $e->getMessage());
@@ -1402,10 +1407,99 @@ class BioLabController extends Controller
         $leads = array_values(array_filter($leads, fn ($l) => ($l['customer_phone'] ?? '') !== $phone));
         PersistentJsonStore::put('biolab_leads_cache', $leads, 'biolab_leads.json', true);
 
+        // Enviar pedido promovido a SalvaOrden PRO (n8n -> Huella + Cotización + Telegram 1-Clic)
+        $this->dispatchToN8nSalvaOrden('order', $orderPayload);
+
         return response()->json([
             'ok' => true,
             'order_code' => $orderCode,
             'capi_result' => $capiResult,
         ]);
+    }
+
+    /**
+     * Reenvía manualmente un pedido o lead existente desde /biolab/pedidos hacia SalvaOrden PRO (n8n -> Dropi MCP + Telegram)
+     */
+    public function sendToN8nDropi(Request $request)
+    {
+        if ((string) $request->input('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        $type = strtolower(trim((string) $request->input('type', 'order')));
+        if ($type === 'lead') {
+            $phone = preg_replace('/\D+/', '', (string) $request->input('customer_phone', ''));
+            if ($phone === '') {
+                return response()->json(['ok' => false, 'error' => 'Falta customer_phone'], 422);
+            }
+            $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
+            $target = null;
+            foreach ($leads as $l) {
+                if (($l['customer_phone'] ?? '') === $phone) {
+                    $target = $l;
+                    break;
+                }
+            }
+            if (!$target) {
+                return response()->json(['ok' => false, 'error' => 'Lead no encontrado'], 404);
+            }
+            $res = $this->dispatchToN8nSalvaOrden('lead', $target);
+            return response()->json($res, $res['ok'] ? 200 : 502);
+        }
+
+        $orderCode = trim((string) $request->input('order_code', ''));
+        if ($orderCode === '') {
+            return response()->json(['ok' => false, 'error' => 'Falta order_code'], 422);
+        }
+        $orders = PersistentJsonStore::get('biolab_orders_cache', 'biolab_orders.json', []);
+        $target = null;
+        foreach ($orders as $o) {
+            if (($o['order_code'] ?? '') === $orderCode) {
+                $target = $o;
+                break;
+            }
+        }
+        if (!$target) {
+            return response()->json(['ok' => false, 'error' => 'Orden no encontrada'], 404);
+        }
+        $res = $this->dispatchToN8nSalvaOrden('order', $target);
+        return response()->json($res, $res['ok'] ? 200 : 502);
+    }
+
+    /**
+     * Dispara evento no-bloqueante hacia n8n SalvaOrden PRO (responseMode: onReceived, ~50ms)
+     */
+    private function dispatchToN8nSalvaOrden(string $event, array $payload): array
+    {
+        $url = trim((string) config('services.n8n.biolab_webhook_url', 'https://n8n.avipetapp.com/webhook/biolab-evento'));
+        if ($url === '') {
+            return ['ok' => false, 'error' => 'Webhook n8n no configurado'];
+        }
+        $secret = trim((string) config('services.n8n.biolab_webhook_secret', 'biolab-salvaorden-2026'));
+
+        try {
+            $client = new \GuzzleHttp\Client([
+                'timeout' => 3.5,
+                'connect_timeout' => 2.0,
+                'http_errors' => false,
+            ]);
+            $body = array_merge($payload, ['event' => $event]);
+            $res = $client->post($url, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'X-Biolab-Secret' => $secret,
+                ],
+                'json' => $body,
+            ]);
+            $status = $res->getStatusCode();
+            $ok = $status >= 200 && $status < 300;
+            if (!$ok) {
+                Log::warning("n8n SalvaOrden webhook HTTP {$status} ({$event})");
+            }
+            return ['ok' => $ok, 'status' => $status];
+        } catch (\Throwable $e) {
+            Log::warning("n8n SalvaOrden webhook error ({$event}): " . $e->getMessage());
+            return ['ok' => false, 'error' => $e->getMessage()];
+        }
     }
 }

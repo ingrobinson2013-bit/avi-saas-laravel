@@ -745,6 +745,50 @@
                 }
             }
 
+            async function sendToDropiTelegram(type, ref, btn) {
+                const originalText = btn ? btn.textContent : '';
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = type === 'lead' ? '⏳ Consultando Huella Dropi...' : '⏳ Cotizando en Dropi MCP...';
+                }
+                try {
+                    const payload = type === 'lead'
+                        ? { pin: BIOLAB_PIN, type: 'lead', customer_phone: ref }
+                        : { pin: BIOLAB_PIN, type: 'order', order_code: ref };
+                    const res = await fetch('/biolab/n8n/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        playAlertChime();
+                        if (btn) btn.textContent = '✅ Enviado a Telegram (@SalvaOrdenMcpBot)';
+                        showPwaBanner(type === 'lead'
+                            ? '🔍 Huella Dropi del lead enviada a tu Telegram (@SalvaOrdenMcpBot).'
+                            : '🤖 Análisis + cotización real de ' + ref + ' enviados a tu Telegram (@SalvaOrdenMcpBot) para montar en 1 clic.');
+                        setTimeout(() => {
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.textContent = originalText;
+                            }
+                        }, 4500);
+                    } else {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.textContent = '⚠️ Reintentar envío a Telegram';
+                        }
+                        showPwaBanner('⚠️ Error enviando a n8n: ' + (data.error || ('HTTP ' + data.status)));
+                    }
+                } catch (e) {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = '⚠️ Reintentar envío a Telegram';
+                    }
+                    showPwaBanner('⚠️ Error de red enviando a SalvaOrden PRO (n8n).');
+                }
+            }
+
             async function sendTestBiolabPush() {
                 playAlertChime();
                 try {
