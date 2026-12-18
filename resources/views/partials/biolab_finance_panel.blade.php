@@ -668,8 +668,8 @@
         setVal('fin-pkg-other', s.packaging?.other_per_bag ?? 0);
 
         setVal('fin-price-1', s.prices?.['1_bolsa'] ?? 69900);
-        setVal('fin-price-2', s.prices?.['2_bolsas'] ?? 124900);
-        setVal('fin-price-3', s.prices?.['3_bolsas'] ?? 169900);
+        setVal('fin-price-2', s.prices?.['2_bolsas'] ?? 109900);
+        setVal('fin-price-3', s.prices?.['3_bolsas'] ?? 149900);
 
         setVal('fin-logi-shipping', s.logistics?.shipping_per_order ?? 14500);
         setVal('fin-logi-dpack', s.logistics?.dispatch_packaging ?? 800);
@@ -874,8 +874,8 @@
 
         financeState.prices = {
             '1_bolsa': Math.max(1000, num('fin-price-1', 69900)),
-            '2_bolsas': Math.max(1000, num('fin-price-2', 124900)),
-            '3_bolsas': Math.max(1000, num('fin-price-3', 169900)),
+            '2_bolsas': Math.max(1000, num('fin-price-2', 109900)),
+            '3_bolsas': Math.max(1000, num('fin-price-3', 149900)),
         };
 
         financeState.logistics = {
@@ -1001,8 +1001,8 @@
 
         const packDefs = [
             { id: '1_bolsa', label: '1 Bolsa (250g)', bags: 1, price: Number(s.prices?.['1_bolsa']) || 69900 },
-            { id: '2_bolsas', label: 'Pack Dúo (2 Bolsas)', bags: 2, price: Number(s.prices?.['2_bolsas']) || 124900 },
-            { id: '3_bolsas', label: 'Pack Trío (3 Bolsas)', bags: 3, price: Number(s.prices?.['3_bolsas']) || 169900 },
+            { id: '2_bolsas', label: 'Pack Dúo (2 Bolsas)', bags: 2, price: Number(s.prices?.['2_bolsas']) || 109900 },
+            { id: '3_bolsas', label: 'Pack Trío (3 Bolsas)', bags: 3, price: Number(s.prices?.['3_bolsas']) || 149900 },
         ];
 
         const packStats = {};

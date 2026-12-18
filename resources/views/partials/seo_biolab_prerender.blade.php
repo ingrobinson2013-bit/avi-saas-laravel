@@ -151,8 +151,8 @@
         <h2>Suplemento Nutricional Biotecnológico 3 en 1 en Polvo para Perros y Gatos en Colombia: Piel • Pelo • Digestión • Aliento</h2>
         <p>Calificación: 4.9 / 5.0 (Basado en 148 reseñas verificadas de dueños de mascotas y médicos veterinarios en Colombia)</p>
         <p>Precio Ancla: $87.700 COP | Precio de Lanzamiento (1 Bolsa - 250g / 50 Dosis): $69.900 COP — Envío Gratis + Pago Contraentrega en toda Colombia.</p>
-        <p>Pack Dúo Clínico (2 Bolsas - 500g / 100 Dosis): $124.900 COP (Ahorras $50.500 COP — Te sale a $62.450 c/u).</p>
-        <p>Tratamiento Completo 90 Días (3 Bolsas - 750g / 150 Dosis): $169.900 COP (Ahorras $93.200 COP — Te sale a $56.633 c/u).</p>
+        <p>Pack Dúo Clínico (2 Bolsas - 500g / 100 Dosis): $109.900 COP (Ahorras $65.500 COP — Te sale a $54.950 c/u).</p>
+        <p>Tratamiento Completo 90 Días (3 Bolsas - 750g / 150 Dosis): $149.900 COP (Ahorras $113.200 COP — Te sale a $49.967 c/u).</p>
         <p>Incluye 2 Bonos Gratis con tu pedido hoy: Bono #1 Guía Clínica de Nutrición Hipoalergénica en PDF + Bono #2 Acceso a la Comunidad VIP en WhatsApp con Médica Veterinaria de confianza.</p>
     </header>
 

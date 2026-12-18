@@ -247,19 +247,19 @@ export default function DermoGutSuperboost({ product }: Props) {
         {
             id: '2_bolsas',
             name: 'Pack Dúo Clínico • 2 Bolsas (60 a 100 Días)',
-            subtitle: '500g en Polvo Bio-Activo (100 cucharadas de 5g)',
+            subtitle: '500g (100 dosis) • Te sale a $54.950 c/u (2.ª bolsa a $40.000)',
             bags: 2,
             weight: '500g',
             doses: 100,
-            price: 124900,
+            price: 109900,
             compareAt: 175400,
-            unitPrice: 62450,
-            savings: 50500,
-            discountPct: 29,
-            badge: '🔥 MÁS VENDIDO • 29% DE DESCUENTO',
+            unitPrice: 54950,
+            savings: 65500,
+            discountPct: 37,
+            badge: '🔥 MÁS VENDIDO • 2.ª A $40.000 (-37%)',
             popular: true,
             perks: [
-                '2 Bolsas de 250g (100 dosis en total)',
+                '2 Bolsas de 250g (Ahorras $29.900 vs. sueltas)',
                 '🩺 Comunidad VIP con Médica Veterinaria',
                 'Envío GRATIS + Guía PDF + Despacho Prioritario',
             ],
@@ -267,20 +267,20 @@ export default function DermoGutSuperboost({ product }: Props) {
         {
             id: '3_bolsas',
             name: 'Tratamiento 90 Días • 3 Bolsas (Máximo Ahorro)',
-            subtitle: '750g en Polvo Bio-Activo (150 cucharadas de 5g)',
+            subtitle: '750g (150 dosis) • ¡Menos de $50.000 c/u ($49.967)!',
             bags: 3,
             weight: '750g',
             doses: 150,
-            price: 169900,
+            price: 149900,
             compareAt: 263100,
-            unitPrice: 56633,
-            savings: 93200,
-            discountPct: 35,
-            badge: '🏆 MEJOR OPCIÓN • 35% DE DESCUENTO',
+            unitPrice: 49967,
+            savings: 113200,
+            discountPct: 43,
+            badge: '🏆 MEJOR OPCIÓN • 43% OFF (<$50k c/u)',
             popular: false,
             bestValue: true,
             perks: [
-                '3 Bolsas de 250g (150 dosis en total)',
+                '3 Bolsas de 250g (Ahorras $59.800 vs. sueltas)',
                 '🩺 Comunidad VIP con Médica Veterinaria',
                 'Envío GRATIS + Guía PDF + Bono VIP Incluido',
             ],
@@ -1999,17 +1999,17 @@ export default function DermoGutSuperboost({ product }: Props) {
                                                     🔥 OFERTA ÚNICA PARA TU ORDEN #{orderSuccess.order_code}
                                                 </span>
                                                 <h5 className="text-sm font-black text-slate-900">
-                                                    ¿Quieres agregar una 2.ª bolsa en el mismo envío gratis con descuento Dúo + Acceso a la Comunidad con Médica Veterinaria?
+                                                    ¿Quieres agregar una 2.ª bolsa por solo $40.000 más ($109.900 total en el mismo envío gratis)?
                                                 </h5>
                                                 <a
                                                     href={`https://wa.me/573235813942?text=${encodeURIComponent(
-                                                        `Hola AVIPET BioLab! Acabo de registrar mi orden #${orderSuccess.order_code} y quiero actualizarla al PACK DÚO (2 Bolsas por $124.900 contraentrega) + unirme a la Comunidad VIP con la Médica Veterinaria.`
+                                                        `Hola AVIPET BioLab! Acabo de registrar mi orden #${orderSuccess.order_code} y quiero actualizarla al PACK DÚO (2 Bolsas por $109.900 contraentrega — 2da bolsa a $40.000) + unirme a la Comunidad VIP con la Médica Veterinaria.`
                                                     )}`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition text-center"
                                                 >
-                                                    <span>📲 SÍ, ACTUALIZAR A 2 BOLSAS + ENTRAR A LA COMUNIDAD VET →</span>
+                                                    <span>📲 SÍ, AGREGAR 2.ª BOLSA POR $40.000 ($109.900 TOTAL) →</span>
                                                 </a>
                                             </div>
                                         ) : (

@@ -339,7 +339,7 @@
             "url": "{{ $canonicalUrl }}",
             "priceCurrency": "COP",
             "lowPrice": "69900",
-            "highPrice": "169900",
+            "highPrice": "149900",
             "offerCount": "3",
             "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition",
@@ -391,7 +391,7 @@
               {
                 "@@type": "Offer",
                 "name": "Oferta Dúo Clínico — 2 Bolsas Dermo & Gut Superboost (500g - 100 Dosis)",
-                "price": "124900",
+                "price": "109900",
                 "priceCurrency": "COP",
                 "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",
@@ -400,7 +400,7 @@
               {
                 "@@type": "Offer",
                 "name": "Tratamiento Completo 90 Días — 3 Bolsas Dermo & Gut Superboost (750g - 150 Dosis)",
-                "price": "169900",
+                "price": "149900",
                 "priceCurrency": "COP",
                 "priceValidUntil": "2027-12-31",
                 "availability": "https://schema.org/InStock",

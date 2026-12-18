@@ -48,8 +48,8 @@
             $allRevenue = collect($allOrders)->sum(fn($o) => (int) ($o['total_cop'] ?? 0));
             $bundleLabels = [
                 '1_bolsa' => '1 Bolsa (250g) — $69.900 COP',
-                '2_bolsas' => 'Pack Dúo 2 Bolsas (500g) — $124.900 COP',
-                '3_bolsas' => 'Tratamiento 3 Bolsas (750g) — $169.900 COP',
+                '2_bolsas' => 'Pack Dúo 2 Bolsas (500g) — $109.900 COP',
+                '3_bolsas' => 'Tratamiento 3 Bolsas (750g) — $149.900 COP',
             ];
             $sectionsMap = [
                 'hero_gallery' => '1. 📸 Galería Principal y Promesa Arriba (Hero)',
@@ -64,8 +64,8 @@
             $clicksMap = [
                 'thumb_gallery' => '🖼️ Tocaron las 4 miniaturas de fotos de la galería',
                 'pkg_1_bolsa' => '📦 Seleccionaron Plan 1 Bolsa ($69.900)',
-                'pkg_2_bolsas' => '🔥 Seleccionaron Plan 2 Bolsas ($124.900)',
-                'pkg_3_bolsas' => '🏆 Seleccionaron Plan 3 Bolsas ($169.900)',
+                'pkg_2_bolsas' => '🔥 Seleccionaron Plan 2 Bolsas ($109.900)',
+                'pkg_3_bolsas' => '🏆 Seleccionaron Plan 3 Bolsas ($149.900)',
                 'cta_open_modal' => '🚚 Tocaron Botón "PEDIR CONTRAENTREGA" (Abrieron Popup)',
             ];
             $modalFunnelMap = [

@@ -141,17 +141,17 @@ class BioLabController extends Controller
                 'title' => 'Oferta Dúo Clínico — 2 Bolsas (500g)',
                 'bags' => 2,
                 'grams' => '500g',
-                'price' => 124900,
-                'formatted_price' => '$124.900 COP',
-                'savings' => '$50.500 COP ($62.450 c/u)',
+                'price' => 109900,
+                'formatted_price' => '$109.900 COP',
+                'savings' => '$65.500 COP ($54.950 c/u)',
             ],
             '3_bolsas' => [
                 'title' => 'Tratamiento Completo 90 Días — 3 Bolsas (750g)',
                 'bags' => 3,
                 'grams' => '750g',
-                'price' => 169900,
-                'formatted_price' => '$169.900 COP',
-                'savings' => '$93.200 COP ($56.633 c/u)',
+                'price' => 149900,
+                'formatted_price' => '$149.900 COP',
+                'savings' => '$113.200 COP ($49.967 c/u)',
             ],
         ];
 
@@ -655,8 +655,8 @@ class BioLabController extends Controller
             ],
             'prices' => [
                 '1_bolsa' => 69900,
-                '2_bolsas' => 124900,
-                '3_bolsas' => 169900,
+                '2_bolsas' => 109900,
+                '3_bolsas' => 149900,
             ],
             'logistics' => [
                 'shipping_per_order' => 14500,
@@ -819,8 +819,8 @@ class BioLabController extends Controller
             ],
             'prices' => [
                 '1_bolsa' => round($num($prices['1_bolsa'] ?? $defaults['prices']['1_bolsa'], 69900, 1000)),
-                '2_bolsas' => round($num($prices['2_bolsas'] ?? $defaults['prices']['2_bolsas'], 124900, 1000)),
-                '3_bolsas' => round($num($prices['3_bolsas'] ?? $defaults['prices']['3_bolsas'], 169900, 1000)),
+                '2_bolsas' => round($num($prices['2_bolsas'] ?? $defaults['prices']['2_bolsas'], 109900, 1000)),
+                '3_bolsas' => round($num($prices['3_bolsas'] ?? $defaults['prices']['3_bolsas'], 149900, 1000)),
             ],
             'logistics' => [
                 'shipping_per_order' => round($num($logi['shipping_per_order'] ?? $defaults['logistics']['shipping_per_order'], 14500)),
@@ -1356,8 +1356,8 @@ class BioLabController extends Controller
 
         $bundles = [
             '1_bolsa' => ['title' => '1 Bolsa Dermo & Gut Superboost (250g)', 'bags' => 1, 'price' => 69900, 'formatted_price' => '$69.900 COP'],
-            '2_bolsas' => ['title' => 'Oferta Dúo Clínico — 2 Bolsas (500g)', 'bags' => 2, 'price' => 124900, 'formatted_price' => '$124.900 COP'],
-            '3_bolsas' => ['title' => 'Tratamiento Completo 90 Días — 3 Bolsas (750g)', 'bags' => 3, 'price' => 169900, 'formatted_price' => '$169.900 COP'],
+            '2_bolsas' => ['title' => 'Oferta Dúo Clínico — 2 Bolsas (500g)', 'bags' => 2, 'price' => 109900, 'formatted_price' => '$109.900 COP'],
+            '3_bolsas' => ['title' => 'Tratamiento Completo 90 Días — 3 Bolsas (750g)', 'bags' => 3, 'price' => 149900, 'formatted_price' => '$149.900 COP'],
         ];
         $bundleId = $targetLead['bundle_id'] ?? '1_bolsa';
         $selectedBundle = $bundles[$bundleId] ?? $bundles['1_bolsa'];

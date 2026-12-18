@@ -914,7 +914,7 @@ HTML,
                     ],
                     [
                         'question' => '¿Cuánto vale AVIPET BioLab® Dermo & Gut Superboost en Colombia y tiene pago contraentrega?',
-                        'answer' => 'Tiene un valor de $69.900 COP (1 Bolsa de 250g para 50 dosis) con Envío Gratis y Pago Contraentrega (pagas al recibir en casa) en toda Colombia. También están disponibles el Pack Dúo Clínico (2 bolsas por $124.900 COP) y el Tratamiento de 90 Días (3 bolsas por $169.900 COP), además de precios mayoristas para clínicas veterinarias.'
+                        'answer' => 'Tiene un valor de $69.900 COP (1 Bolsa de 250g para 50 dosis) con Envío Gratis y Pago Contraentrega (pagas al recibir en casa) en toda Colombia. También están disponibles el Pack Dúo Clínico (2 bolsas por $109.900 COP) y el Tratamiento de 90 Días (3 bolsas por $149.900 COP), además de precios mayoristas para clínicas veterinarias.'
                     ],
                 ],
                 'content' => <<<'HTML'
@@ -965,7 +965,7 @@ Para romper el ciclo de reactividad inmunológica sin obligar al tutor a cambiar
 
 <h2 class="text-2xl font-bold text-slate-900 mt-8 mb-4">3. Doble Oportunidad: Bienestar para Tutores y Rentabilidad para Veterinarias</h2>
 <p class="text-slate-700 leading-relaxed mb-4">
-<strong>Si eres tutor de una mascota:</strong> Puedes solicitar tu tratamiento de <strong>AVIPET BioLab® — Dermo &amp; Gut Superboost</strong> directamente en línea con <strong>Envío Gratis y Pago Contraentrega en toda Colombia</strong> (pagas en efectivo o transferencia cuando el mensajero entrega en tu puerta) por <strong>$69.900 COP</strong> (1 bolsa de 250g para 50 dosis), o aprovechar el <strong>Pack Dúo Clínico (2 bolsas por $124.900 COP)</strong> y el <strong>Tratamiento Completo 90 Días (3 bolsas por $169.900 COP)</strong>.
+<strong>Si eres tutor de una mascota:</strong> Puedes solicitar tu tratamiento de <strong>AVIPET BioLab® — Dermo &amp; Gut Superboost</strong> directamente en línea con <strong>Envío Gratis y Pago Contraentrega en toda Colombia</strong> (pagas en efectivo o transferencia cuando el mensajero entrega en tu puerta) por <strong>$69.900 COP</strong> (1 bolsa de 250g para 50 dosis), o aprovechar el <strong>Pack Dúo Clínico (2 bolsas por $109.900 COP)</strong> y el <strong>Tratamiento Completo 90 Días (3 bolsas por $149.900 COP)</strong>.
 </p>
 <p class="text-slate-700 leading-relaxed mb-6">
 <strong>Si tienes una Clínica Veterinaria o Pet Shop:</strong> Puedes incorporar <strong>AVIPET BioLab®</strong> dentro de tus <strong>planes de salud dermatológicos en AviPetApp</strong> o distribuirlo en tu mostrador con margen mayorista preferencial para clínicas socias.

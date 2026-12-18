@@ -174,16 +174,16 @@ $shoppingFeedHandler = function () {
     $xml .= '      </g:shipping>' . "\n";
     $xml .= '    </item>' . "\n";
 
-    // Item 2: Pack Dúo Clínico 500g ($124.900)
+    // Item 2: Pack Dúo Clínico 500g ($109.900)
     $xml .= '    <item>' . "\n";
     $xml .= '      <g:id>BIOLAB-DGS-DUO-500G</g:id>' . "\n";
     $xml .= '      <g:title>Pack Dúo Clínico AVIPET BioLab® Dermo &amp; Gut Superboost (2 Bolsas x 250g = 500g)</g:title>' . "\n";
-    $xml .= '      <g:description>Tratamiento de 60 días para 2 mascotas o perros medianos/grandes. Ahorra $14.900 COP ($62.450 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
+    $xml .= '      <g:description>Tratamiento de 60 días para 2 mascotas o perros medianos/grandes. Ahorra $29.900 COP vs. compra individual ($54.950 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost?pack=duo</g:link>' . "\n";
     $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:image_link>' . "\n";
     $xml .= '      <g:condition>new</g:condition>' . "\n";
     $xml .= '      <g:availability>in_stock</g:availability>' . "\n";
-    $xml .= '      <g:price>124900.00 COP</g:price>' . "\n";
+    $xml .= '      <g:price>109900.00 COP</g:price>' . "\n";
     $xml .= '      <g:brand>AVIPET BioLab®</g:brand>' . "\n";
     $xml .= '      <g:identifier_exists>no</g:identifier_exists>' . "\n";
     $xml .= '      <g:google_product_category>Animals &amp; Pet Supplies &gt; Pet Supplies &gt; Dog Supplies &gt; Dog Health Supplies &gt; Dog Vitamins &amp; Supplements</g:google_product_category>' . "\n";
@@ -195,16 +195,16 @@ $shoppingFeedHandler = function () {
     $xml .= '      </g:shipping>' . "\n";
     $xml .= '    </item>' . "\n";
 
-    // Item 3: Tratamiento 90 Días 750g ($169.900)
+    // Item 3: Tratamiento 90 Días 750g ($149.900)
     $xml .= '    <item>' . "\n";
     $xml .= '      <g:id>BIOLAB-DGS-TRIO-750G</g:id>' . "\n";
     $xml .= '      <g:title>Tratamiento 90 Días Regeneración Celular AVIPET BioLab® Dermo &amp; Gut Superboost (3 Bolsas x 250g = 750g)</g:title>' . "\n";
-    $xml .= '      <g:description>Tratamiento clínico completo para regeneración de piel, pelo y microbiota intestinal. Ahorra $40.000 COP ($56.633 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
+    $xml .= '      <g:description>Tratamiento clínico completo para regeneración de piel, pelo y microbiota intestinal. Ahorra $59.800 COP vs. compra individual ($49.967 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost?pack=trio</g:link>' . "\n";
     $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
     $xml .= '      <g:condition>new</g:condition>' . "\n";
     $xml .= '      <g:availability>in_stock</g:availability>' . "\n";
-    $xml .= '      <g:price>169900.00 COP</g:price>' . "\n";
+    $xml .= '      <g:price>149900.00 COP</g:price>' . "\n";
     $xml .= '      <g:brand>AVIPET BioLab®</g:brand>' . "\n";
     $xml .= '      <g:identifier_exists>no</g:identifier_exists>' . "\n";
     $xml .= '      <g:google_product_category>Animals &amp; Pet Supplies &gt; Pet Supplies &gt; Dog Supplies &gt; Dog Health Supplies &gt; Dog Vitamins &amp; Supplements</g:google_product_category>' . "\n";
