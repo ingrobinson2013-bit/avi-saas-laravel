@@ -74,6 +74,8 @@
                 'modal_focus_name' => 'Paso 3: Tocaron la casilla de 👤 Nombre y Apellido',
                 'modal_focus_dept_city' => 'Paso 4: Seleccionaron 📍 Departamento / Ciudad',
                 'modal_focus_address' => 'Paso 5: Tocaron la casilla de 🏠 Dirección Exacta',
+                'modal_pay_cod' => 'Pago: Eligieron 🚚 Contraentrega',
+                'modal_pay_prepaid' => 'Pago: Eligieron ⚡ Anticipado Nequi / Bre-B',
                 'modal_submit_attempt' => 'Paso 6A: Tocaron "✅ CONFIRMAR PEDIDO"',
                 'modal_click_whatsapp' => 'Paso 6B: Tocaron "💬 Pedir directo por WhatsApp en 1 clic"',
             ];

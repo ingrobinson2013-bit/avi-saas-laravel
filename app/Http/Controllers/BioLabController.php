@@ -78,7 +78,8 @@ class BioLabController extends Controller
             'pet_type' => 'nullable|string|max:40',
             'pet_name' => 'nullable|string|max:80',
             'pet_weight' => 'nullable|string|max:60',
-            'payment_method' => 'nullable|string|max:60',
+            'payment_method' => 'nullable|string|max:120',
+            'payment_mode' => 'nullable|string|in:cod,prepaid',
             'order_bump' => 'nullable|boolean',
             'notes' => 'nullable|string|max:500',
         ]);
@@ -134,6 +135,7 @@ class BioLabController extends Controller
                 'bags' => 1,
                 'grams' => '250g',
                 'price' => 69900,
+                'prepaid_discount' => 5000,
                 'formatted_price' => '$69.900 COP',
                 'savings' => '$17.800 COP',
             ],
@@ -142,6 +144,7 @@ class BioLabController extends Controller
                 'bags' => 2,
                 'grams' => '500g',
                 'price' => 109900,
+                'prepaid_discount' => 10000,
                 'formatted_price' => '$109.900 COP',
                 'savings' => '$65.500 COP ($54.950 c/u)',
             ],
@@ -150,12 +153,21 @@ class BioLabController extends Controller
                 'bags' => 3,
                 'grams' => '750g',
                 'price' => 149900,
+                'prepaid_discount' => 10000,
                 'formatted_price' => '$149.900 COP',
                 'savings' => '$113.200 COP ($49.967 c/u)',
             ],
         ];
 
         $selectedBundle = $bundles[$validated['bundle_id']] ?? $bundles['2_bolsas'];
+        $paymentMode = ($validated['payment_mode'] ?? 'cod') === 'prepaid' ? 'prepaid' : 'cod';
+        $originalPrice = (int) $selectedBundle['price'];
+        $prepaidDiscount = $paymentMode === 'prepaid' ? (int) ($selectedBundle['prepaid_discount'] ?? 0) : 0;
+        $finalPrice = max(1000, $originalPrice - $prepaidDiscount);
+        $formattedFinalPrice = '$' . number_format($finalPrice, 0, ',', '.') . ' COP';
+        $paymentMethodLabel = $paymentMode === 'prepaid'
+            ? 'Pago Anticipado Nequi / Llave Bre-B (con descuento)'
+            : ($validated['payment_method'] ?? 'Contraentrega (Efectivo / Transferencia al recibir)');
         $orderCode = 'BIO-' . now()->format('ym') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
         $hasOrderBump = (bool) ($validated['order_bump'] ?? true);
 
@@ -168,8 +180,12 @@ class BioLabController extends Controller
             'product' => 'AVIPET BioLab® — Dermo & Gut Superboost',
             'bundle_id' => $validated['bundle_id'],
             'bundle_title' => $selectedBundle['title'],
-            'total_cop' => $selectedBundle['price'],
-            'formatted_total' => $selectedBundle['formatted_price'],
+            'total_cop' => $finalPrice,
+            'original_total_cop' => $originalPrice,
+            'prepaid_discount_cop' => $prepaidDiscount,
+            'formatted_total' => $formattedFinalPrice,
+            'payment_mode' => $paymentMode,
+            'dropi_shipping_type' => $paymentMode === 'prepaid' ? 'SIN RECAUDO' : 'CON RECAUDO',
             'order_bump' => $hasOrderBump,
             'order_bump_vip_guide' => $hasOrderBump,
             'customer_name' => $validated['customer_name'],
@@ -182,7 +198,7 @@ class BioLabController extends Controller
             'pet_type' => $validated['pet_type'] ?? 'Perro / Gato',
             'pet_name' => $validated['pet_name'] ?? null,
             'pet_weight' => $validated['pet_weight'] ?? null,
-            'payment_method' => $validated['payment_method'] ?? 'Contraentrega (Efectivo / Transferencia al recibir)',
+            'payment_method' => $paymentMethodLabel,
             'notes' => $validated['notes'] ?? null,
             'ip' => $ip,
             'host' => $request->getHost(),
@@ -228,9 +244,10 @@ class BioLabController extends Controller
 
         // 1.6 Notificación Push PWA en segundo plano a dispositivos suscritos
         try {
-            $pushBody = "{$orderPayload['customer_name']} • {$orderPayload['formatted_total']} ({$orderPayload['city']}) — {$orderPayload['bundle_title']}";
+            $pushTag = $paymentMode === 'prepaid' ? '⚡ ANTICIPADO ' : '';
+            $pushBody = "{$pushTag}{$orderPayload['customer_name']} • {$orderPayload['formatted_total']} ({$orderPayload['city']}) — {$orderPayload['bundle_title']}";
             WebPushService::sendToAll([
-                'title' => "🛒 ¡Nuevo Pedido {$orderCode}!",
+                'title' => $paymentMode === 'prepaid' ? "⚡ ¡Pedido Anticipado {$orderCode}!" : "🛒 ¡Nuevo Pedido {$orderCode}!",
                 'body' => $pushBody,
                 'url' => '/biolab/pedidos?pin=2026',
                 'tag' => 'biolab-order-' . $orderCode,
@@ -251,24 +268,41 @@ class BioLabController extends Controller
             $notifyEmails = array_filter(array_map('trim', explode(',', (string) config('app.admin_notify_emails', 'contacto@avipetapp.com'))));
             if (!empty($notifyEmails)) {
                 $customerDigits = '57' . $cleanPhone;
-                $adminToCustomerWaText = "Hola *{$orderPayload['customer_name']}* 🐾 ¡Gracias por tu pedido en *AVIPET BioLab®*!\n\n"
-                    . "✅ *Orden confirmada:* {$orderCode}\n"
-                    . "📦 *Producto:* {$selectedBundle['title']}\n"
-                    . "💰 *Total a pagar al recibir en casa:* {$selectedBundle['formatted_price']} (Envío Gratis)\n"
-                    . "📍 *Dirección:* {$orderPayload['address']}, {$orderPayload['city']} ({$orderPayload['department']})\n\n"
-                    . "🎁 *AQUÍ TIENES TU BONO VIP GRATIS (Guía Clínica de Nutrición Hipoalergénica en PDF):*\n"
-                    . "{$guidePdfUrl}\n\n"
-                    . "Por favor confírmanos con un *SÍ* para despachar tu paquete con prioridad hoy mismo. 🚚";
+                $discountText = '$' . number_format($prepaidDiscount, 0, ',', '.');
+                if ($paymentMode === 'prepaid') {
+                    $adminToCustomerWaText = "Hola *{$orderPayload['customer_name']}* 🐾 ¡Gracias por tu pedido en *AVIPET BioLab®*!\n\n"
+                        . "✅ *Orden:* {$orderCode}\n"
+                        . "📦 *Producto:* {$selectedBundle['title']}\n"
+                        . "⚡ *Total con descuento por Pago Anticipado:* {$formattedFinalPrice} (ahorraste {$discountText} • Envío Gratis SIN RECAUDO)\n"
+                        . "📍 *Dirección:* {$orderPayload['address']}, {$orderPayload['city']} ({$orderPayload['department']})\n\n"
+                        . "Te comparto nuestra *Llave Bre-B / Nequi* para que nos envíes el comprobante y despachar tu paquete con prioridad hoy mismo. 🚚";
+                    $mailTitle = "⚡ NUEVO PEDIDO ANTICIPADO (SIN RECAUDO) — AVIPET BioLab®";
+                    $mailTotalLine = "Total a Transferir (con desc. -{$discountText}): {$formattedFinalPrice} (Envío Gratis — SIN RECAUDO)";
+                    $mailSubject = "⚡ Pedido Anticipado {$orderCode} ({$formattedFinalPrice}) - {$orderPayload['city']}";
+                } else {
+                    $adminToCustomerWaText = "Hola *{$orderPayload['customer_name']}* 🐾 ¡Gracias por tu pedido en *AVIPET BioLab®*!\n\n"
+                        . "✅ *Orden confirmada:* {$orderCode}\n"
+                        . "📦 *Producto:* {$selectedBundle['title']}\n"
+                        . "💰 *Total a pagar al recibir en casa:* {$formattedFinalPrice} (Envío Gratis)\n"
+                        . "📍 *Dirección:* {$orderPayload['address']}, {$orderPayload['city']} ({$orderPayload['department']})\n\n"
+                        . "🎁 *AQUÍ TIENES TU BONO VIP GRATIS (Guía Clínica de Nutrición Hipoalergénica en PDF):*\n"
+                        . "{$guidePdfUrl}\n\n"
+                        . "Por favor confírmanos con un *SÍ* para despachar tu paquete con prioridad hoy mismo. 🚚";
+                    $mailTitle = "🔬 NUEVO PEDIDO CONTRAENTREGA — AVIPET BioLab®";
+                    $mailTotalLine = "Total a Cobrar en Casa: {$formattedFinalPrice} (Envío Gratis)";
+                    $mailSubject = "🛒 Nuevo Pedido Contraentrega {$orderCode} ({$formattedFinalPrice}) - {$orderPayload['city']}";
+                }
                 $adminToCustomerWaUrl = "https://wa.me/{$customerDigits}?text=" . rawurlencode($adminToCustomerWaText);
 
-                $mailBody = "🔬 NUEVO PEDIDO CONTRAENTREGA — AVIPET BioLab®\n"
+                $mailBody = "{$mailTitle}\n"
                     . "================================================\n"
                     . "Código de Pedido: {$orderCode}\n"
                     . "Producto: AVIPET BioLab® — Dermo & Gut Superboost\n"
                     . "Presentación: {$selectedBundle['title']}\n"
+                    . "Modalidad Dropi: {$orderPayload['dropi_shipping_type']}\n"
                     . "Bono Guía PDF + Despacho Prioritario: " . ($hasOrderBump ? 'SÍ INCLUIDO (GRATIS)' : 'No seleccionado') . "\n"
-                    . "Total a Cobrar en Casa: {$selectedBundle['formatted_price']} (Envío Gratis)\n"
-                    . "Método al Recibir: {$orderPayload['payment_method']}\n\n"
+                    . "{$mailTotalLine}\n"
+                    . "Método: {$orderPayload['payment_method']}\n\n"
                     . "👤 DATOS DE ENTREGA:\n"
                     . "• Cliente: {$orderPayload['customer_name']}\n"
                     . "• WhatsApp / Tel: {$orderPayload['customer_phone']}\n"
@@ -284,9 +318,9 @@ class BioLabController extends Controller
                     . "📄 URL Directa de la Guía PDF:\n"
                     . "{$guidePdfUrl}\n";
 
-                Mail::raw($mailBody, function ($message) use ($notifyEmails, $orderCode, $selectedBundle, $orderPayload) {
+                Mail::raw($mailBody, function ($message) use ($notifyEmails, $mailSubject) {
                     $message->to($notifyEmails)
-                        ->subject("🛒 Nuevo Pedido Contraentrega {$orderCode} ({$selectedBundle['formatted_price']}) - {$orderPayload['city']}");
+                        ->subject($mailSubject);
                 });
             }
         } catch (\Throwable $e) {
@@ -294,18 +328,33 @@ class BioLabController extends Controller
         }
 
         // 3. Construir URL de confirmación rápida para WhatsApp
-        $waMessage = "Hola *AVIPET BioLab®* 🔬🐾\n"
-            . "Acabo de registrar mi pedido con *Pago Contraentrega + Envío Gratis*:\n\n"
-            . "🧾 *Orden:* {$orderCode}\n"
-            . "📦 *Kit elegido:* {$selectedBundle['title']}\n"
-            . "💰 *Total a pagar al recibir:* {$selectedBundle['formatted_price']}\n\n"
-            . "📍 *Datos de despacho:*\n"
-            . "• *Nombre:* {$orderPayload['customer_name']}\n"
-            . "• *Celular:* {$orderPayload['customer_phone']}\n"
-            . "• *Ciudad:* {$orderPayload['city']}, {$orderPayload['department']}\n"
-            . "• *Dirección:* {$orderPayload['address']}" . ($orderPayload['neighborhood'] ? " ({$orderPayload['neighborhood']})" : "") . "\n"
-            . "• *Mascota:* {$orderPayload['pet_type']}" . ($orderPayload['pet_name'] ? " ({$orderPayload['pet_name']})" : "") . ($orderPayload['pet_weight'] ? " - {$orderPayload['pet_weight']}" : "") . "\n\n"
-            . "🩺 ¡Quedo atento(a) a mi ingreso a la Comunidad VIP con la Médica Veterinaria, mi Guía Clínica en PDF y la guía de despacho!";
+        if ($paymentMode === 'prepaid') {
+            $discountText = '$' . number_format($prepaidDiscount, 0, ',', '.');
+            $waMessage = "Hola *AVIPET BioLab®* 🔬🐾\n"
+                . "Acabo de registrar mi pedido con *PAGO ANTICIPADO (-{$discountText} OFF) + Envío Gratis*:\n\n"
+                . "🧾 *Orden:* {$orderCode}\n"
+                . "📦 *Kit elegido:* {$selectedBundle['title']}\n"
+                . "⚡ *Total a transferir (con descuento):* {$formattedFinalPrice}\n\n"
+                . "📍 *Datos de despacho:*\n"
+                . "• *Nombre:* {$orderPayload['customer_name']}\n"
+                . "• *Celular:* {$orderPayload['customer_phone']}\n"
+                . "• *Ciudad:* {$orderPayload['city']}, {$orderPayload['department']}\n"
+                . "• *Dirección:* {$orderPayload['address']}" . ($orderPayload['neighborhood'] ? " ({$orderPayload['neighborhood']})" : "") . "\n\n"
+                . "Por favor compárteme la *Llave Bre-B / Nequi* para transferir y enviarte el comprobante.";
+        } else {
+            $waMessage = "Hola *AVIPET BioLab®* 🔬🐾\n"
+                . "Acabo de registrar mi pedido con *Pago Contraentrega + Envío Gratis*:\n\n"
+                . "🧾 *Orden:* {$orderCode}\n"
+                . "📦 *Kit elegido:* {$selectedBundle['title']}\n"
+                . "💰 *Total a pagar al recibir:* {$formattedFinalPrice}\n\n"
+                . "📍 *Datos de despacho:*\n"
+                . "• *Nombre:* {$orderPayload['customer_name']}\n"
+                . "• *Celular:* {$orderPayload['customer_phone']}\n"
+                . "• *Ciudad:* {$orderPayload['city']}, {$orderPayload['department']}\n"
+                . "• *Dirección:* {$orderPayload['address']}" . ($orderPayload['neighborhood'] ? " ({$orderPayload['neighborhood']})" : "") . "\n"
+                . "• *Mascota:* {$orderPayload['pet_type']}" . ($orderPayload['pet_name'] ? " ({$orderPayload['pet_name']})" : "") . ($orderPayload['pet_weight'] ? " - {$orderPayload['pet_weight']}" : "") . "\n\n"
+                . "🩺 ¡Quedo atento(a) a mi ingreso a la Comunidad VIP con la Médica Veterinaria, mi Guía Clínica en PDF y la guía de despacho!";
+        }
 
         $whatsappUrl = 'https://wa.me/573235813942?text=' . rawurlencode($waMessage);
 
@@ -482,6 +531,8 @@ class BioLabController extends Controller
                     'modal_focus_name' => 0,
                     'modal_focus_dept_city' => 0,
                     'modal_focus_address' => 0,
+                    'modal_pay_cod' => 0,
+                    'modal_pay_prepaid' => 0,
                     'modal_click_whatsapp' => 0,
                     'modal_submit_attempt' => 0,
                 ];
@@ -610,10 +661,10 @@ class BioLabController extends Controller
                     'is_main_batch' => false,
                 ],
                 [
-                    'name' => 'Levadura de Cerveza Inactiva Sin Gluten (1kg)',
+                    'name' => 'Levadura de Cerveza Inactiva Sin Gluten (2kg)',
                     'supplier' => 'Madre Tierra (MercadoLibre)',
-                    'purchase_kg' => 1.0,
-                    'purchase_price' => 58900,
+                    'purchase_kg' => 2.0,
+                    'purchase_price' => 103800,
                     'inbound_shipping' => 0,
                     'grams_per_bag' => 20.0,
                     'is_main_batch' => false,
@@ -660,7 +711,7 @@ class BioLabController extends Controller
             ],
             'logistics' => [
                 'shipping_per_order' => 14500,
-                'dispatch_packaging' => 800,
+                'dispatch_packaging' => 473,
                 'cod_fee_pct' => 3.5,
                 'cod_fee_fixed' => 0,
                 'return_rate_pct' => 10.0,
@@ -824,7 +875,7 @@ class BioLabController extends Controller
             ],
             'logistics' => [
                 'shipping_per_order' => round($num($logi['shipping_per_order'] ?? $defaults['logistics']['shipping_per_order'], 14500)),
-                'dispatch_packaging' => round($num($logi['dispatch_packaging'] ?? $defaults['logistics']['dispatch_packaging'], 800)),
+                'dispatch_packaging' => round($num($logi['dispatch_packaging'] ?? $defaults['logistics']['dispatch_packaging'], 473)),
                 'cod_fee_pct' => round($num($logi['cod_fee_pct'] ?? $defaults['logistics']['cod_fee_pct'], 3.5, 0.0, 30.0), 2),
                 'cod_fee_fixed' => round($num($logi['cod_fee_fixed'] ?? $defaults['logistics']['cod_fee_fixed'], 0)),
                 'return_rate_pct' => round($num($logi['return_rate_pct'] ?? $defaults['logistics']['return_rate_pct'], 10.0, 0.0, 80.0), 2),

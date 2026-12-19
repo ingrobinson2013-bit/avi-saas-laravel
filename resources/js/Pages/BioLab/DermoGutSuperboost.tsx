@@ -14,6 +14,7 @@ interface PackageItem {
     unitPrice: number;
     savings: number;
     discountPct: number;
+    prepaidDiscount: number;
     badge?: string;
     popular?: boolean;
     bestValue?: boolean;
@@ -236,6 +237,7 @@ export default function DermoGutSuperboost({ product }: Props) {
             unitPrice: 69900,
             savings: 17800,
             discountPct: 20,
+            prepaidDiscount: 5000,
             badge: '20% OFF HOY',
             popular: false,
             perks: [
@@ -256,6 +258,7 @@ export default function DermoGutSuperboost({ product }: Props) {
             unitPrice: 54950,
             savings: 65500,
             discountPct: 37,
+            prepaidDiscount: 10000,
             badge: '🔥 MÁS VENDIDO • 2.ª A $40.000 (-37%)',
             popular: true,
             perks: [
@@ -276,6 +279,7 @@ export default function DermoGutSuperboost({ product }: Props) {
             unitPrice: 49967,
             savings: 113200,
             discountPct: 43,
+            prepaidDiscount: 10000,
             badge: '🏆 MEJOR OPCIÓN • 43% OFF (<$50k c/u)',
             popular: false,
             bestValue: true,
@@ -289,6 +293,12 @@ export default function DermoGutSuperboost({ product }: Props) {
 
     const [selectedPkgId, setSelectedPkgId] = useState<'1_bolsa' | '2_bolsas' | '3_bolsas'>('1_bolsa');
     const selectedPkg = packages.find((p) => p.id === selectedPkgId) || packages[0];
+
+    // Pago Anticipado (Nequi / Llave Bre-B) con descuento — Contraentrega siempre por defecto
+    const [paymentMode, setPaymentMode] = useState<'cod' | 'prepaid'>('cod');
+    const prepaidDiscount = selectedPkg.prepaidDiscount;
+    const prepaidFinalPrice = selectedPkg.price - prepaidDiscount;
+    const activeFinalPrice = paymentMode === 'prepaid' ? prepaidFinalPrice : selectedPkg.price;
 
     const [activeImageIdx, setActiveImageIdx] = useState<number>(0);
     const [orderBump, setOrderBump] = useState<boolean>(true);
@@ -331,6 +341,10 @@ export default function DermoGutSuperboost({ product }: Props) {
         formatted_price: string;
         whatsapp_url: string;
         guide_pdf_url: string;
+        payment_mode?: 'cod' | 'prepaid';
+        bundle_id?: '1_bolsa' | '2_bolsas' | '3_bolsas';
+        total_cop?: number;
+        prepaid_discount_cop?: number;
     } | null>(null);
 
     const getCookie = (name: string): string | null => {
@@ -689,6 +703,11 @@ export default function DermoGutSuperboost({ product }: Props) {
                 pet_name: petName.trim() || null,
                 notes: notes.trim() || null,
                 order_bump: orderBump,
+                payment_mode: paymentMode,
+                payment_method:
+                    paymentMode === 'prepaid'
+                        ? 'Pago Anticipado Nequi / Llave Bre-B (con descuento)'
+                        : 'Contraentrega (Efectivo / Transferencia al recibir)',
                 website_url: websiteUrlHoneypot,
                 form_opened_at: formOpenedAt,
                 elapsed_ms: elapsedMs,
@@ -698,14 +717,19 @@ export default function DermoGutSuperboost({ product }: Props) {
             });
 
             if (response.data?.success) {
+                const purchaseValue = Number(response.data.order?.total_cop || activeFinalPrice);
                 const confirmedOrder = {
                     order_code: response.data.order_code,
                     bundle_title: response.data.order?.bundle_title || selectedPkg.name,
-                    formatted_price: response.data.order?.formatted_total || formatCOP(selectedPkg.price),
+                    formatted_price: response.data.order?.formatted_total || formatCOP(purchaseValue),
                     whatsapp_url: response.data.whatsapp_url,
                     guide_pdf_url:
                         response.data.guide_pdf_url ||
                         '/guias/guia-nutricion-clinica-hipoalergenica-avipet-biolab.pdf',
+                    payment_mode: (response.data.order?.payment_mode || paymentMode) as 'cod' | 'prepaid',
+                    bundle_id: (response.data.order?.bundle_id || selectedPkgId) as '1_bolsa' | '2_bolsas' | '3_bolsas',
+                    total_cop: purchaseValue,
+                    prepaid_discount_cop: Number(response.data.order?.prepaid_discount_cop || 0),
                 };
                 setOrderSuccess(confirmedOrder);
 
@@ -714,7 +738,7 @@ export default function DermoGutSuperboost({ product }: Props) {
                     content_category: 'Mascotas / Suplementos',
                     content_ids: [selectedPkg.id],
                     content_type: 'product',
-                    value: selectedPkg.price,
+                    value: purchaseValue,
                     currency: 'COP',
                     num_items: selectedPkg.bags,
                     order_id: response.data.order_code,
@@ -747,7 +771,7 @@ export default function DermoGutSuperboost({ product }: Props) {
                 try {
                     const trUrl =
                         'https://www.facebook.com/tr?id=1655560125395952&ev=Purchase' +
-                        '&cd[value]=' + encodeURIComponent(String(selectedPkg.price)) +
+                        '&cd[value]=' + encodeURIComponent(String(purchaseValue)) +
                         '&cd[currency]=COP' +
                         '&cd[order_id]=' + encodeURIComponent(String(response.data.order_code)) +
                         '&eid=' + encodeURIComponent(String(response.data.order_code)) +
@@ -1959,14 +1983,75 @@ export default function DermoGutSuperboost({ product }: Props) {
                                             <span className="inline-block bg-emerald-200 text-emerald-950 text-xs font-black px-3 py-0.5 rounded-full">
                                                 ORDEN CONFIRMADA #{orderSuccess.order_code}
                                             </span>
+                                            {orderSuccess.payment_mode === 'prepaid' && (
+                                                <span className="inline-block ml-1 bg-violet-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                                                    ⚡ PAGO ANTICIPADO (-{formatCOP(orderSuccess.prepaid_discount_cop || prepaidDiscount)})
+                                                </span>
+                                            )}
                                             <h4 className="text-base sm:text-lg font-black text-slate-900">
                                                 ¡Tu paquete está en alistamiento prioritario!
                                             </h4>
-                                            <p className="text-xs text-slate-600">
-                                                Elegiste: <strong>{orderSuccess.bundle_title}</strong> • Pagas{' '}
-                                                <strong className="text-emerald-700">{orderSuccess.formatted_price}</strong> al recibir en casa.
-                                            </p>
+                                            {orderSuccess.payment_mode === 'prepaid' ? (
+                                                <p className="text-xs text-slate-600">
+                                                    Elegiste: <strong>{orderSuccess.bundle_title}</strong> • Total con descuento:{' '}
+                                                    <strong className="text-violet-700">{orderSuccess.formatted_price}</strong> por Nequi / Llave Bre-B antes de despachar.
+                                                </p>
+                                            ) : (
+                                                <p className="text-xs text-slate-600">
+                                                    Elegiste: <strong>{orderSuccess.bundle_title}</strong> • Pagas{' '}
+                                                    <strong className="text-emerald-700">{orderSuccess.formatted_price}</strong> al recibir en casa.
+                                                </p>
+                                            )}
                                         </div>
+
+                                        {orderSuccess.payment_mode === 'prepaid' ? (
+                                            <div className="bg-violet-50 border-2 border-violet-500 rounded-2xl p-4 space-y-2.5">
+                                                <span className="bg-violet-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                                                    ⚡ ÚLTIMO PASO PARA DESPACHO PRIORITARIO
+                                                </span>
+                                                <h5 className="text-sm font-black text-slate-900">
+                                                    Escríbenos por WhatsApp, te enviamos la Llave Bre-B / Nequi y nos compartes el comprobante de {orderSuccess.formatted_price}.
+                                                </h5>
+                                                <a
+                                                    href={orderSuccess.whatsapp_url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="w-full py-3 px-4 rounded-xl bg-violet-700 hover:bg-violet-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition text-center"
+                                                >
+                                                    <span>📲 PEDIR LLAVE BRE-B / NEQUI EN WHATSAPP Y ENVIAR COMPROBANTE →</span>
+                                                </a>
+                                                <p className="text-[11px] text-slate-600">
+                                                    Si prefieres cambiar a contraentrega al recibir, solo avísanos por WhatsApp sin problema.
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            (() => {
+                                                const codBagId = orderSuccess.bundle_id || selectedPkgId;
+                                                const codPrepaidDiscount = codBagId === '1_bolsa' ? 5000 : 10000;
+                                                const codPrepaidTotal = (orderSuccess.total_cop || selectedPkg.price) - codPrepaidDiscount;
+                                                return (
+                                                    <div className="bg-indigo-50 border border-indigo-300 rounded-2xl p-3.5 space-y-2">
+                                                        <h5 className="text-sm font-black text-indigo-950">
+                                                            ⚡ ¿Prefieres ahorrar {formatCOP(codPrepaidDiscount)} extra?
+                                                        </h5>
+                                                        <p className="text-[11px] text-slate-700 leading-relaxed">
+                                                            Tu pedido ya está asegurado contraentrega. Si lo pagas por Nequi / Llave Bre-B antes de despachar, te queda en{' '}
+                                                            <strong className="text-indigo-800">{formatCOP(codPrepaidTotal)}</strong> y sale con despacho prioritario hoy.
+                                                        </p>
+                                                        <a
+                                                            href={`https://wa.me/573235813942?text=${encodeURIComponent(
+                                                                `Hola AVIPET BioLab! Mi orden es #${orderSuccess.order_code}. Prefiero pagar por adelantado con descuento: envíenme la Llave Bre-B / Nequi para pagar ${formatCOP(codPrepaidTotal)}.`
+                                                            )}`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="w-full py-2.5 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-black text-xs flex items-center justify-center gap-1.5 text-center transition"
+                                                        >
+                                                            <span>⚡ SÍ, PAGAR {formatCOP(codPrepaidTotal)} POR NEQUI / BRE-B →</span>
+                                                        </a>
+                                                    </div>
+                                                );
+                                            })()
+                                        )}
 
                                         {/* INSTANT 1-CLICK PDF GUIDE DOWNLOAD + COMUNIDAD VETERINARIA */}
                                         <div className="bg-indigo-950 text-white rounded-2xl p-4 border-2 border-amber-400 space-y-2.5 shadow-md">
@@ -2204,6 +2289,51 @@ export default function DermoGutSuperboost({ product }: Props) {
                                             />
                                         </div>
 
+                                        {/* SELECTOR DE MÉTODO DE PAGO (CONTRAENTREGA POR DEFECTO) */}
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setPaymentMode('cod');
+                                                    recordHeatmapClick('modal_pay_cod');
+                                                }}
+                                                className={`relative rounded-xl border-2 px-2 py-2 text-left transition cursor-pointer ${
+                                                    paymentMode === 'cod'
+                                                        ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/20'
+                                                        : 'border-slate-200 bg-white hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <span className="block text-[11px] sm:text-xs font-black text-slate-900 leading-tight">
+                                                    🚚 Pago Contraentrega
+                                                </span>
+                                                <span className="block text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">
+                                                    Pagas {formatCOP(selectedPkg.price)} al recibir
+                                                </span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setPaymentMode('prepaid');
+                                                    recordHeatmapClick('modal_pay_prepaid');
+                                                }}
+                                                className={`relative rounded-xl border-2 px-2 pt-3 pb-2 text-left transition cursor-pointer ${
+                                                    paymentMode === 'prepaid'
+                                                        ? 'border-violet-600 bg-violet-50 ring-2 ring-violet-600/20'
+                                                        : 'border-slate-200 bg-white hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <span className="absolute -top-2 right-1.5 bg-violet-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
+                                                    AHORRAS {formatCOP(prepaidDiscount)}
+                                                </span>
+                                                <span className="block text-[11px] sm:text-xs font-black text-slate-900 leading-tight">
+                                                    ⚡ Anticipado Nequi / Bre-B
+                                                </span>
+                                                <span className="block text-[10px] sm:text-[11px] font-bold text-violet-700 leading-tight mt-0.5">
+                                                    Pagas {formatCOP(prepaidFinalPrice)} • Prioritario
+                                                </span>
+                                            </button>
+                                        </div>
+
                                         {/* Botón único de confirmación con el precio total */}
                                         <button
                                             type="submit"
@@ -2213,18 +2343,26 @@ export default function DermoGutSuperboost({ product }: Props) {
                                             <span>
                                                 {isSubmitting
                                                     ? '⏳ VERIFICANDO Y REGISTRANDO TU PEDIDO...'
+                                                    : paymentMode === 'prepaid'
+                                                    ? `⚡ CONFIRMAR CON DESCUENTO — ${formatCOP(prepaidFinalPrice)} COP`
                                                     : `✅ CONFIRMAR PEDIDO — ${formatCOP(selectedPkg.price)} COP`}
                                             </span>
                                             <span className="text-[11px] font-bold text-emerald-100">
-                                                🚚 Envío Gratis • Pagas en efectivo o Nequi al recibir en casa
+                                                {paymentMode === 'prepaid'
+                                                    ? `Ahorras ${formatCOP(prepaidDiscount)} por Nequi / Bre-B antes de despachar • Envío Gratis`
+                                                    : '🚚 Envío Gratis • Pagas en efectivo o Nequi al recibir en casa'}
                                             </span>
                                         </button>
 
                                         <a
                                             href={`https://wa.me/573235813942?text=${encodeURIComponent(
-                                                `Hola AVIPET BioLab 🐾 Quiero pedir *${selectedPkg.name}* (${formatCOP(
-                                                    selectedPkg.price
-                                                )} COP) con *Envío Gratis y Pago Contraentrega*. Mi nombre y dirección son:`
+                                                paymentMode === 'prepaid'
+                                                    ? `Hola AVIPET BioLab 🐾 Quiero pedir *${selectedPkg.name}* con *Pago Anticipado Nequi / Bre-B* (${formatCOP(
+                                                          activeFinalPrice
+                                                      )} COP con descuento + Envío Gratis). Mi nombre y dirección son:`
+                                                    : `Hola AVIPET BioLab 🐾 Quiero pedir *${selectedPkg.name}* (${formatCOP(
+                                                          activeFinalPrice
+                                                      )} COP) con *Envío Gratis y Pago Contraentrega*. Mi nombre y dirección son:`
                                             )}`}
                                             target="_blank"
                                             rel="noreferrer"

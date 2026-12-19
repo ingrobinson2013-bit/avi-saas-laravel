@@ -258,8 +258,8 @@
                     <input type="number" id="fin-logi-shipping" min="0" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
                 <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Empaque despacho (bolsa/caja/guía)</span>
-                    <input type="number" id="fin-logi-dpack" min="0" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <span class="text-slate-400 font-bold block">Empaque despacho (vinipel/guía)</span>
+                    <input type="number" id="fin-logi-dpack" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
                 <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
                     <span class="text-slate-400 font-bold block">Comisión recaudo COD (%)</span>
@@ -672,7 +672,7 @@
         setVal('fin-price-3', s.prices?.['3_bolsas'] ?? 149900);
 
         setVal('fin-logi-shipping', s.logistics?.shipping_per_order ?? 14500);
-        setVal('fin-logi-dpack', s.logistics?.dispatch_packaging ?? 800);
+        setVal('fin-logi-dpack', s.logistics?.dispatch_packaging ?? 473);
         setVal('fin-logi-cod-pct', s.logistics?.cod_fee_pct ?? 3.5);
         setVal('fin-logi-cod-fixed', s.logistics?.cod_fee_fixed ?? 0);
         setVal('fin-logi-return-pct', s.logistics?.return_rate_pct ?? 10);
