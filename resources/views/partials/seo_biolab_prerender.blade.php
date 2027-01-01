@@ -202,4 +202,10 @@
             <li><a href="https://avipetapp.com/salud-mascotas/colombia/suplemento-alergia-picazon-chia-y-cajica">Suplemento para Alergia y Picazón en Chía y Cajicá</a></li>
         </ul>
     </nav>
+    <footer>
+        <h2>Política de Envíos, Devoluciones, Reembolsos y Contacto Oficial — AVIPET BioLab®</h2>
+        <p>Envío gratis ($0 COP) en toda Colombia (1 a 4 días hábiles, despacho en 0–1 día hábil). Pago Contraentrega o Anticipado. Devoluciones y cambios hasta 30 días calendario con reembolso del 100% y $0 tarifa de reposición.</p>
+        <p>Operado por RN NODIA AI S.A.S. (Cajicá / Bogotá D.C., Colombia) · Correo: <a href="mailto:contacto@avipetapp.com">contacto@avipetapp.com</a> · Teléfono / WhatsApp: +57 323 581 3942.</p>
+        <p><a href="https://avipetapp.com/biolab/politicas-envio-devoluciones">Consultar Política Completa de Envíos, Devoluciones, Reembolsos y Garantía (30 Días)</a></p>
+    </footer>
 </article>

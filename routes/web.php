@@ -121,6 +121,9 @@ $redirectToLogin = function (?string $slug = null) use ($resolveTenantFromHost) 
 
 // 0.1 Rutas Oficiales de AVIPET BioLab® — Tienda General y Producto Dermo & Gut Superboost
 Route::get('/biolab', [App\Http\Controllers\BioLabController::class, 'storeHome'])->name('biolab.home');
+Route::get('/biolab/politicas-envio-devoluciones', fn () => view('biolab_policies'))->name('biolab.policies');
+Route::get('/politicas-envio-devoluciones', fn () => view('biolab_policies'))->name('biolab.policies.short');
+Route::get('/biolab/devoluciones', fn () => redirect('/biolab/politicas-envio-devoluciones#devoluciones', 301));
 Route::get('/dermo-gut-superboost', [App\Http\Controllers\BioLabController::class, 'show'])->name('biolab.product.direct');
 Route::get('/biolab/dermo-gut-superboost', [App\Http\Controllers\BioLabController::class, 'show'])->name('biolab.product');
 Route::get('/producto/dermo-gut-superboost', [App\Http\Controllers\BioLabController::class, 'show'])->name('biolab.product.slug');
@@ -158,8 +161,8 @@ $shoppingFeedHandler = function () {
     $xml .= '      <g:title>AVIPET BioLab® Dermo &amp; Gut Superboost (250g - 50 Dosis) | Suplemento Hipoalergénico Picazón y Piel Perros</g:title>' . "\n";
     $xml .= '      <g:description>Suplemento biotecnológico 3 en 1 en polvo para picazón, pododermatitis, caída de pelo y digestión sensible. Con Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 (7.0%) y Prebióticos. Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost</g:link>' . "\n";
-    $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
-    $xml .= '      <g:additional_image_link>https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:additional_image_link>' . "\n";
+    $xml .= '      <g:image_link>https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
+    $xml .= '      <g:additional_image_link>https://avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:additional_image_link>' . "\n";
     $xml .= '      <g:condition>new</g:condition>' . "\n";
     $xml .= '      <g:availability>in_stock</g:availability>' . "\n";
     $xml .= '      <g:price>69900.00 COP</g:price>' . "\n";
@@ -180,7 +183,7 @@ $shoppingFeedHandler = function () {
     $xml .= '      <g:title>Pack Dúo Clínico AVIPET BioLab® Dermo &amp; Gut Superboost (2 Bolsas x 250g = 500g)</g:title>' . "\n";
     $xml .= '      <g:description>Tratamiento de 60 días para 2 mascotas o perros medianos/grandes. Ahorra $29.900 COP vs. compra individual ($54.950 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost?pack=duo</g:link>' . "\n";
-    $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:image_link>' . "\n";
+    $xml .= '      <g:image_link>https://avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:image_link>' . "\n";
     $xml .= '      <g:condition>new</g:condition>' . "\n";
     $xml .= '      <g:availability>in_stock</g:availability>' . "\n";
     $xml .= '      <g:price>109900.00 COP</g:price>' . "\n";
@@ -201,7 +204,7 @@ $shoppingFeedHandler = function () {
     $xml .= '      <g:title>Tratamiento 90 Días Regeneración Celular AVIPET BioLab® Dermo &amp; Gut Superboost (3 Bolsas x 250g = 750g)</g:title>' . "\n";
     $xml .= '      <g:description>Tratamiento clínico completo para regeneración de piel, pelo y microbiota intestinal. Ahorra $59.800 COP vs. compra individual ($49.967 c/u). Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost?pack=trio</g:link>' . "\n";
-    $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
+    $xml .= '      <g:image_link>https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
     $xml .= '      <g:condition>new</g:condition>' . "\n";
     $xml .= '      <g:availability>in_stock</g:availability>' . "\n";
     $xml .= '      <g:price>149900.00 COP</g:price>' . "\n";
@@ -893,6 +896,12 @@ Route::get('/sitemap.xml', function () use ($resolveTenantFromHost, $isBioLabHos
     $xml .= "    <lastmod>{$today}</lastmod>\n";
     $xml .= "    <changefreq>daily</changefreq>\n";
     $xml .= "    <priority>0.95</priority>\n";
+    $xml .= "  </url>\n";
+    $xml .= "  <url>\n";
+    $xml .= "    <loc>{$baseUrl}/biolab/politicas-envio-devoluciones</loc>\n";
+    $xml .= "    <lastmod>{$today}</lastmod>\n";
+    $xml .= "    <changefreq>monthly</changefreq>\n";
+    $xml .= "    <priority>0.60</priority>\n";
     $xml .= "  </url>\n";
     $xml .= "  <url>\n";
     $xml .= "    <loc>{$baseUrl}/software-planes-salud-veterinaria</loc>\n";

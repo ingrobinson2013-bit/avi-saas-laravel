@@ -590,32 +590,42 @@ export default function StoreHome({
 
                 {/* FOOTER */}
                 <footer id="garantia-colombia" className="bg-[#240B46] text-purple-200 py-10 border-t border-white/10 text-xs sm:text-sm">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-                        <div className="flex items-center gap-3">
-                            <img
-                                src="/images/biolab/logo-avipet-biolab.webp"
-                                alt="AVIPET BioLab®"
-                                width={40}
-                                height={40}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-10 h-10 rounded-full object-cover border border-[#FDE68A]"
-                            />
-                            <div>
-                                <p className="text-white font-black">AVIPET BioLab® — Tienda Oficial Colombia</p>
-                                <p className="text-xs text-purple-200">
-                                    Envíos Gratis y Pago Contraentrega • División de AviPetApp
-                                </p>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div className="flex items-center gap-3">
+                                <img
+                                    src="/images/biolab/logo-avipet-biolab.webp"
+                                    alt="AVIPET BioLab®"
+                                    width={40}
+                                    height={40}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-10 h-10 rounded-full object-cover border border-[#FDE68A]"
+                                />
+                                <div>
+                                    <p className="text-white font-black">AVIPET BioLab® — Tienda Oficial Colombia</p>
+                                    <p className="text-xs text-purple-200">
+                                        Operado por RN NODIA AI S.A.S. • Envíos Gratis y Pago Contraentrega • División de AviPetApp
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold">
+                                <a href={productUrl} className="text-[#FDE68A] hover:underline">
+                                    Dermo &amp; Gut Superboost (250g)
+                                </a>
+                                <span>•</span>
+                                <a href="/biolab/politicas-envio-devoluciones" className="text-emerald-300 hover:underline">
+                                    Política de Envíos y Devoluciones (30 Días)
+                                </a>
+                                <span>•</span>
+                                <a href="https://avipetapp.com" className="hover:text-white transition">
+                                    Software Veterinario AviPetApp
+                                </a>
                             </div>
                         </div>
-                        <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold">
-                            <a href={productUrl} className="text-[#FDE68A] hover:underline">
-                                Dermo &amp; Gut Superboost (250g)
-                            </a>
-                            <span>•</span>
-                            <a href="https://avipetapp.com" className="hover:text-white transition">
-                                Software Veterinario AviPetApp
-                            </a>
+                        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-center md:justify-between gap-3 text-[11px] text-purple-200/90">
+                            <span>📧 Soporte y devoluciones: <a href="mailto:contacto@avipetapp.com" className="text-white font-bold hover:underline">contacto@avipetapp.com</a> · 📲 WhatsApp: <a href="https://wa.me/573235813942" target="_blank" rel="noopener noreferrer" className="text-emerald-300 font-bold hover:underline">+57 323 581 3942</a></span>
+                            <span>📍 Cajicá / Bogotá D.C., Colombia · Lun–Sáb 8:00 a.m. – 6:00 p.m.</span>
                         </div>
                     </div>
                 </footer>

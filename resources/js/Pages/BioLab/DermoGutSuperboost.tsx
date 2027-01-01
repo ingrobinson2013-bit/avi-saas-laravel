@@ -291,7 +291,14 @@ export default function DermoGutSuperboost({ product }: Props) {
         },
     ];
 
-    const [selectedPkgId, setSelectedPkgId] = useState<'1_bolsa' | '2_bolsas' | '3_bolsas'>('1_bolsa');
+    const [selectedPkgId, setSelectedPkgId] = useState<'1_bolsa' | '2_bolsas' | '3_bolsas'>(() => {
+        if (typeof window !== 'undefined') {
+            const pack = new URLSearchParams(window.location.search).get('pack')?.toLowerCase();
+            if (pack === 'duo' || pack === '2' || pack === '2_bolsas') return '2_bolsas';
+            if (pack === 'trio' || pack === '3' || pack === '3_bolsas') return '3_bolsas';
+        }
+        return '1_bolsa';
+    });
     const selectedPkg = packages.find((p) => p.id === selectedPkgId) || packages[0];
 
     // Pago Anticipado (Nequi / Llave Bre-B) con descuento — Contraentrega siempre por defecto
@@ -1893,6 +1900,91 @@ export default function DermoGutSuperboost({ product }: Props) {
                     </div>
                 </section>
                 </main>
+
+                {/* =================================================================
+                    FOOTER OFICIAL & POLÍTICAS (GOOGLE MERCHANT CENTER COMPLIANT)
+                   ================================================================= */}
+                <footer className="bg-[#1E1446] text-indigo-200 border-t border-white/10 py-10 pb-24 lg:pb-10 text-xs">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2.5">
+                                    <img
+                                        src="/images/biolab/logo-avipet-biolab.webp?v=3"
+                                        alt="AVIPET BioLab®"
+                                        width={36}
+                                        height={36}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-9 h-9 rounded-xl object-cover border border-amber-300/60"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-black text-white">AVIPET BioLab®</p>
+                                        <p className="text-[11px] text-indigo-200">Operado por RN NODIA AI S.A.S. · Colombia</p>
+                                    </div>
+                                </div>
+                                <p className="text-[11px] text-indigo-200/90 leading-relaxed">
+                                    Suplementos funcionales biotecnológicos para perros y gatos. Envío gratis ($0 COP) y pago contraentrega o anticipado en toda Colombia.
+                                </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                                    Políticas y Garantía
+                                </p>
+                                <ul className="space-y-1.5 font-semibold">
+                                    <li>
+                                        <a href="/biolab/politicas-envio-devoluciones#envios" className="hover:text-white underline decoration-indigo-400/50">
+                                            🚚 Política de Envíos Gratis (1 a 4 días hábiles)
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/biolab/politicas-envio-devoluciones#devoluciones" className="hover:text-white underline decoration-indigo-400/50">
+                                            ↩️ Política de Devoluciones y Cambios (30 Días)
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/biolab/politicas-envio-devoluciones#reembolsos" className="hover:text-white underline decoration-indigo-400/50">
+                                            🛡️ Reembolsos 100% y Garantía de Calidad
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/biolab" className="hover:text-white">
+                                            🏪 Ver Tienda Oficial AVIPET BioLab®
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <p className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                                    Contacto y Soporte Oficial
+                                </p>
+                                <p>
+                                    📧 Correo:{' '}
+                                    <a href="mailto:contacto@avipetapp.com" className="text-white font-bold hover:underline">
+                                        contacto@avipetapp.com
+                                    </a>
+                                </p>
+                                <p>
+                                    📲 WhatsApp / Teléfono:{' '}
+                                    <a href="https://wa.me/573235813942" target="_blank" rel="noreferrer" className="text-emerald-300 font-bold hover:underline">
+                                        +57 323 581 3942
+                                    </a>
+                                </p>
+                                <p>📍 Despacho Nacional: Cajicá / Bogotá D.C., Colombia</p>
+                                <p>🕒 Atención: Lun – Sáb · 8:00 a.m. – 6:00 p.m. (COT)</p>
+                            </div>
+                        </div>
+
+                        <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-indigo-300">
+                            <p>© {new Date().getFullYear()} AVIPET BioLab® · RN NODIA AI S.A.S. · Todos los derechos reservados.</p>
+                            <a href="/biolab/politicas-envio-devoluciones" className="text-emerald-300 font-bold hover:underline">
+                                Ver Política Completa de Envíos, Devoluciones y Reembolsos →
+                            </a>
+                        </div>
+                    </div>
+                </footer>
 
                 {/* =================================================================
                     10. LIVE PURCHASE SIMULATOR TOAST (SIN FOTO DE COMPRADOR, 100% RESPONSIVE)

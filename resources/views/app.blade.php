@@ -293,164 +293,191 @@
     <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:title" content="AVIPET BioLab® — Dermo &amp; Gut Superboost (250g) | Alivio de Picazón, Pelo y Digestión ($69.900 Contraentrega)">
     <meta property="og:description" content="AVIPET BioLab® Dermo &amp; Gut Superboost ($69.900 COP con Envío GRATIS y Pago Contraentrega en Colombia). Suplemento biotecnológico 3 en 1 para perros y gatos: corta la picazón, lamido de patas, caída de pelo y regula la digestión. 0% pollo, 0% res y libre de gluten.">
-    <meta property="og:image" content="https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
-    <meta property="og:image:secure_url" content="https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
+    <meta property="og:image" content="https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
+    <meta property="og:image:secure_url" content="https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
     <meta property="og:image:alt" content="AVIPET BioLab® — Dermo &amp; Gut Superboost (250g)">
     <meta property="og:site_name" content="AVIPET BioLab®">
     <meta property="og:locale" content="es_CO">
-    <meta property="product:price:amount" content="69900">
+    @php
+        $bioLabPackParam = strtolower(trim((string) request()->query('pack', '')));
+        $bioLabMetaPrice = $bioLabPackParam === 'duo' ? '109900' : ($bioLabPackParam === 'trio' ? '149900' : '69900');
+        $bioLabActiveSku = $bioLabPackParam === 'duo' ? 'BIOLAB-DGS-DUO-500G' : ($bioLabPackParam === 'trio' ? 'BIOLAB-DGS-TRIO-750G' : 'BIOLAB-DGS-250G');
+        $bioLabOfferUrl = $bioLabPackParam === 'duo'
+            ? 'https://avipetapp.com/biolab/dermo-gut-superboost?pack=duo'
+            : ($bioLabPackParam === 'trio'
+                ? 'https://avipetapp.com/biolab/dermo-gut-superboost?pack=trio'
+                : 'https://avipetapp.com/biolab/dermo-gut-superboost');
+        $bioLabShippingDetails = [
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => 'COP'],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'CO'],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 4, 'unitCode' => 'DAY'],
+            ],
+        ];
+        $bioLabReturnPolicy = [
+            '@type' => 'MerchantReturnPolicy',
+            'applicableCountry' => 'CO',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => 30,
+            'returnMethod' => 'https://schema.org/ReturnByMail',
+            'returnFees' => 'https://schema.org/FreeReturn',
+            'refundType' => 'https://schema.org/FullRefund',
+            'merchantReturnLink' => 'https://avipetapp.com/biolab/politicas-envio-devoluciones',
+        ];
+        if ($bioLabPackParam === 'duo' || $bioLabPackParam === 'trio') {
+            $bioLabOffersSchema = [
+                '@type' => 'Offer',
+                'name' => $bioLabPackParam === 'duo'
+                    ? 'Oferta Dúo Clínico — 2 Bolsas Dermo & Gut Superboost (500g - 100 Dosis)'
+                    : 'Tratamiento Completo 90 Días — 3 Bolsas Dermo & Gut Superboost (750g - 150 Dosis)',
+                'sku' => $bioLabActiveSku,
+                'price' => $bioLabMetaPrice,
+                'priceCurrency' => 'COP',
+                'priceValidUntil' => '2027-12-31',
+                'availability' => 'https://schema.org/InStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+                'url' => $bioLabOfferUrl,
+                'shippingDetails' => $bioLabShippingDetails,
+                'hasMerchantReturnPolicy' => $bioLabReturnPolicy,
+            ];
+        } else {
+            $bioLabOffersSchema = [
+                '@type' => 'AggregateOffer',
+                'url' => 'https://avipetapp.com/biolab/dermo-gut-superboost',
+                'priceCurrency' => 'COP',
+                'lowPrice' => '69900',
+                'highPrice' => '149900',
+                'offerCount' => '3',
+                'availability' => 'https://schema.org/InStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+                'offers' => [
+                    [
+                        '@type' => 'Offer',
+                        'name' => '1 Bolsa Dermo & Gut Superboost (250g - 50 Dosis)',
+                        'sku' => 'BIOLAB-DGS-250G',
+                        'price' => '69900',
+                        'priceCurrency' => 'COP',
+                        'priceValidUntil' => '2027-12-31',
+                        'availability' => 'https://schema.org/InStock',
+                        'url' => 'https://avipetapp.com/biolab/dermo-gut-superboost',
+                        'shippingDetails' => $bioLabShippingDetails,
+                        'hasMerchantReturnPolicy' => $bioLabReturnPolicy,
+                    ],
+                    [
+                        '@type' => 'Offer',
+                        'name' => 'Oferta Dúo Clínico — 2 Bolsas Dermo & Gut Superboost (500g - 100 Dosis)',
+                        'sku' => 'BIOLAB-DGS-DUO-500G',
+                        'price' => '109900',
+                        'priceCurrency' => 'COP',
+                        'priceValidUntil' => '2027-12-31',
+                        'availability' => 'https://schema.org/InStock',
+                        'url' => 'https://avipetapp.com/biolab/dermo-gut-superboost?pack=duo',
+                        'shippingDetails' => $bioLabShippingDetails,
+                        'hasMerchantReturnPolicy' => $bioLabReturnPolicy,
+                    ],
+                    [
+                        '@type' => 'Offer',
+                        'name' => 'Tratamiento Completo 90 Días — 3 Bolsas Dermo & Gut Superboost (750g - 150 Dosis)',
+                        'sku' => 'BIOLAB-DGS-TRIO-750G',
+                        'price' => '149900',
+                        'priceCurrency' => 'COP',
+                        'priceValidUntil' => '2027-12-31',
+                        'availability' => 'https://schema.org/InStock',
+                        'url' => 'https://avipetapp.com/biolab/dermo-gut-superboost?pack=trio',
+                        'shippingDetails' => $bioLabShippingDetails,
+                        'hasMerchantReturnPolicy' => $bioLabReturnPolicy,
+                    ],
+                ],
+            ];
+        }
+    @endphp
+    <meta property="product:price:amount" content="{{ $bioLabMetaPrice }}">
     <meta property="product:price:currency" content="COP">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AVIPET BioLab® — Dermo &amp; Gut Superboost (250g) | Alivio de Picazón y Digestión ($69.900 Contraentrega)">
     <meta name="twitter:description" content="Suplemento biotecnológico 3 en 1 en polvo para perros y gatos. 0% pollo, 0% res y libre de gluten. Envío GRATIS + Pago Contraentrega en Colombia.">
-    <meta name="twitter:image" content="https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
+    <meta name="twitter:image" content="https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg">
 
-    <!-- Schema.org JSON-LD Product + AggregateOffer + OfferShippingDetails + MerchantReturnPolicy + AggregateRating + FAQPage -->
+    <!-- Schema.org JSON-LD Product + Offer/AggregateOffer + OfferShippingDetails + MerchantReturnPolicy + AggregateRating + FAQPage -->
     <script type="application/ld+json">
-    {
-      "@@context": "https://schema.org",
-      "@@graph": [
-        {
-          "@@type": "Product",
-          "@@id": "https://avipetapp.com/biolab/dermo-gut-superboost#product",
-          "name": "AVIPET BioLab® — Dermo & Gut Superboost (250g) | Suplemento 3 en 1 Piel, Pelo y Digestión para Perros y Gatos",
-          "description": "Suplemento nutricional biotecnológico 3 en 1 en polvo para perros y gatos. Formulado con Matriz de Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 de Linaza Dorada (7.0%), Fibra Prebiótica, Cúrcuma y Clorofila. Alivia la picazón, lamido de patas (pododermatitis), caída de pelo, heces blandas y mal aliento. 100% libre de pollo, res, soya y gluten.",
-          "sku": "AVIPET-BIOLAB-DGS-250G",
-          "mpn": "BIOLAB-DGS-250",
-          "category": "Suplementos y Vitaminas para Perros y Gatos",
-          "image": [
-            "https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg",
-            "https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg",
-            "https://biolab.avipetapp.com/images/biolab/funnel-pack-trio.png",
-            "https://biolab.avipetapp.com/images/biolab/funnel-antes-despues.png"
-          ],
-          "brand": {
-            "@@type": "Brand",
-            "name": "AVIPET BioLab®"
-          },
-          "aggregateRating": {
-            "@@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "bestRating": "5.0",
-            "ratingCount": "148"
-          },
-          "offers": {
-            "@@type": "AggregateOffer",
-            "url": "{{ $canonicalUrl }}",
-            "priceCurrency": "COP",
-            "lowPrice": "69900",
-            "highPrice": "149900",
-            "offerCount": "3",
-            "availability": "https://schema.org/InStock",
-            "itemCondition": "https://schema.org/NewCondition",
-            "offers": [
-              {
-                "@@type": "Offer",
-                "name": "1 Bolsa Dermo & Gut Superboost (250g - 50 Dosis)",
-                "price": "69900",
-                "priceCurrency": "COP",
-                "priceValidUntil": "2027-12-31",
-                "availability": "https://schema.org/InStock",
-                "url": "{{ $canonicalUrl }}",
-                "shippingDetails": {
-                  "@@type": "OfferShippingDetails",
-                  "shippingRate": {
-                    "@@type": "MonetaryAmount",
-                    "value": "0",
-                    "currency": "COP"
-                  },
-                  "shippingDestination": {
-                    "@@type": "DefinedRegion",
-                    "addressCountry": "CO"
-                  },
-                  "deliveryTime": {
-                    "@@type": "ShippingDeliveryTime",
-                    "handlingTime": {
-                      "@@type": "QuantitativeValue",
-                      "minValue": 0,
-                      "maxValue": 1,
-                      "unitCode": "DAY"
-                    },
-                    "transitTime": {
-                      "@@type": "QuantitativeValue",
-                      "minValue": 1,
-                      "maxValue": 4,
-                      "unitCode": "DAY"
-                    }
-                  }
-                },
-                "hasMerchantReturnPolicy": {
-                  "@@type": "MerchantReturnPolicy",
-                  "applicableCountry": "CO",
-                  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-                  "merchantReturnDays": 30,
-                  "returnMethod": "https://schema.org/ReturnByMail",
-                  "returnFees": "https://schema.org/FreeReturn"
-                }
-              },
-              {
-                "@@type": "Offer",
-                "name": "Oferta Dúo Clínico — 2 Bolsas Dermo & Gut Superboost (500g - 100 Dosis)",
-                "price": "109900",
-                "priceCurrency": "COP",
-                "priceValidUntil": "2027-12-31",
-                "availability": "https://schema.org/InStock",
-                "url": "{{ $canonicalUrl }}"
-              },
-              {
-                "@@type": "Offer",
-                "name": "Tratamiento Completo 90 Días — 3 Bolsas Dermo & Gut Superboost (750g - 150 Dosis)",
-                "price": "149900",
-                "priceCurrency": "COP",
-                "priceValidUntil": "2027-12-31",
-                "availability": "https://schema.org/InStock",
-                "url": "{{ $canonicalUrl }}"
-              }
-            ]
-          }
-        },
-        {
-          "@@type": "FAQPage",
-          "@@id": "https://avipetapp.com/biolab/dermo-gut-superboost#faq",
-          "mainEntity": [
-            {
-              "@@type": "Question",
-              "name": "¿Por qué funciona para la picazón, dermatitis y lamido de patas cuando otros suplementos fallan?",
-              "acceptedAnswer": {
-                "@@type": "Answer",
-                "text": "Más del 80% de las alergias alimentarias en perros y gatos son provocadas por las proteínas de pollo, res, lácteos o cereales. Dermo & Gut Superboost utiliza una Matriz de Micro-Proteína Novel Hipoalergénica de alta pureza (fórmula protegida de AVIPET BioLab®) que el sistema inmune de tu mascota no reconoce como alérgeno, combinada con Ácido Láurico Dermo-Activo (1.8%) que combate hongos y levaduras desde adentro."
-              }
-            },
-            {
-              "@@type": "Question",
-              "name": "¿En cuánto tiempo veré resultados en mi perro o gato?",
-              "acceptedAnswer": {
-                "@@type": "Answer",
-                "text": "Días 5 a 7: Heces más firmes, menos gases y reducción del mal aliento gracias a la fibra prebiótica y la clorofila activa. Días 14 a 21: Disminución notable del enrojecimiento en piel, menor picazón y reducción del lamido de patas por el efecto del Ácido Láurico y la cúrcuma. Día 30 en adelante: Freno de la caída excesiva de pelo y crecimiento de pelaje nuevo, fuerte y brillante."
-              }
-            },
-            {
-              "@@type": "Question",
-              "name": "¿Qué incluye el pedido además del suplemento Dermo & Gut Superboost?",
-              "acceptedAnswer": {
-                "@@type": "Answer",
-                "text": "Tu pedido incluye Envío 100% Gratis en toda Colombia, Pago Contraentrega en casa y 2 Bonos VIP sin costo: la Guía Clínica de Nutrición Hipoalergénica en PDF y el acceso a nuestra Comunidad VIP en WhatsApp donde contamos con una Médica Veterinaria de confianza para resolver tus dudas."
-              }
-            },
-            {
-              "@@type": "Question",
-              "name": "¿Sirve tanto para perros como para gatos y cómo se administra?",
-              "acceptedAnswer": {
-                "@@type": "Answer",
-                "text": "Sí. Está formulado para perros y gatos de todas las razas a partir de los 3 meses de edad. Viene en polvo natural altamente palatable que solo debes espolvorear una vez al día sobre su concentrado o alimento habitual."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Product',
+                '@id' => 'https://avipetapp.com/biolab/dermo-gut-superboost#product',
+                'name' => $bioLabPackParam === 'duo'
+                    ? 'Pack Dúo Clínico AVIPET BioLab® Dermo & Gut Superboost (2 Bolsas x 250g = 500g)'
+                    : ($bioLabPackParam === 'trio'
+                        ? 'Tratamiento 90 Días AVIPET BioLab® Dermo & Gut Superboost (3 Bolsas x 250g = 750g)'
+                        : 'AVIPET BioLab® — Dermo & Gut Superboost (250g) | Suplemento 3 en 1 Piel, Pelo y Digestión para Perros y Gatos'),
+                'description' => 'Suplemento nutricional biotecnológico 3 en 1 en polvo para perros y gatos. Formulado con Matriz de Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 de Linaza Dorada (7.0%), Fibra Prebiótica, Cúrcuma y Clorofila. Alivia la picazón, lamido de patas (pododermatitis), caída de pelo, heces blandas y mal aliento. 100% libre de pollo, res, soya y gluten.',
+                'sku' => $bioLabActiveSku,
+                'mpn' => $bioLabActiveSku,
+                'category' => 'Suplementos y Vitaminas para Perros y Gatos',
+                'image' => [
+                    'https://avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg',
+                    'https://avipetapp.com/images/biolab/empaque-frente-reverso.jpg',
+                    'https://avipetapp.com/images/biolab/funnel-pack-trio.jpg',
+                    'https://avipetapp.com/images/biolab/funnel-antes-despues.jpg',
+                ],
+                'brand' => [
+                    '@type' => 'Brand',
+                    'name' => 'AVIPET BioLab®',
+                ],
+                'aggregateRating' => [
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => '4.9',
+                    'bestRating' => '5.0',
+                    'ratingCount' => '148',
+                ],
+                'offers' => $bioLabOffersSchema,
+            ],
+            [
+                '@type' => 'FAQPage',
+                '@id' => 'https://avipetapp.com/biolab/dermo-gut-superboost#faq',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => '¿Por qué funciona para la picazón, dermatitis y lamido de patas cuando otros suplementos fallan?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Más del 80% de las alergias alimentarias en perros y gatos son provocadas por las proteínas de pollo, res, lácteos o cereales. Dermo & Gut Superboost utiliza una Matriz de Micro-Proteína Novel Hipoalergénica de alta pureza (fórmula protegida de AVIPET BioLab®) que el sistema inmune de tu mascota no reconoce como alérgeno, combinada con Ácido Láurico Dermo-Activo (1.8%) que combate hongos y levaduras desde adentro.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => '¿En cuánto tiempo veré resultados en mi perro o gato?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Días 5 a 7: Heces más firmes, menos gases y reducción del mal aliento gracias a la fibra prebiótica y la clorofila activa. Días 14 a 21: Disminución notable del enrojecimiento en piel, menor picazón y reducción del lamido de patas por el efecto del Ácido Láurico y la cúrcuma. Día 30 en adelante: Freno de la caída excesiva de pelo y crecimiento de pelaje nuevo, fuerte y brillante.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => '¿Qué incluye el pedido además del suplemento Dermo & Gut Superboost?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Tu pedido incluye Envío 100% Gratis en toda Colombia, Pago Contraentrega en casa y 2 Bonos VIP sin costo: la Guía Clínica de Nutrición Hipoalergénica en PDF y el acceso a nuestra Comunidad VIP en WhatsApp donde contamos con una Médica Veterinaria de confianza para resolver tus dudas.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => '¿Sirve tanto para perros como para gatos y cómo se administra?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Sí. Está formulado para perros y gatos de todas las razas a partir de los 3 meses de edad. Viene en polvo natural altamente palatable que solo debes espolvorear una vez al día sobre su concentrado o alimento habitual.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
     @else
     <meta name="robots" content="noindex, nofollow">
