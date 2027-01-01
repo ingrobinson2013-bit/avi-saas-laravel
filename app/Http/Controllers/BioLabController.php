@@ -22,7 +22,7 @@ class BioLabController extends Controller
     public static function resolveTrafficChannel(array $item): string
     {
         $explicit = strtolower(trim((string) ($item['traffic_channel'] ?? '')));
-        if (in_array($explicit, ['google_shopping_free', 'google_ads', 'google_organic', 'seo_blog_interno', 'meta_ads', 'direct'], true)) {
+        if (in_array($explicit, ['recompra_vip', 'google_shopping_free', 'google_ads', 'google_organic', 'seo_blog_interno', 'meta_ads', 'direct'], true)) {
             return $explicit;
         }
 
@@ -30,6 +30,10 @@ class BioLabController extends Controller
         $med = strtolower(trim((string) ($item['utm_medium'] ?? '')));
         $ref = strtolower(trim((string) ($item['referrer'] ?? '')));
         $host = strtolower(trim((string) ($item['host'] ?? '')));
+
+        if (!empty($item['is_recompra']) || str_contains($src, 'recompra') || in_array(strtoupper(trim((string) ($item['coupon_code'] ?? ''))), ['VIP10', 'VOLVER10'], true)) {
+            return 'recompra_vip';
+        }
 
         if (!empty($item['srsltid']) || ($src === 'google_shopping' && $med === 'free_listing')) {
             return 'google_shopping_free';
@@ -69,6 +73,12 @@ class BioLabController extends Controller
     public static function trafficChannelMeta(string $channel): array
     {
         return match ($channel) {
+            'recompra_vip' => [
+                'label' => 'Recompra VIP ($0 CPA)',
+                'emoji' => '♻️',
+                'dot_class' => 'bg-[#0F9F9A]',
+                'badge_class' => 'bg-teal-50 text-[#0F766E] border border-teal-200',
+            ],
             'google_shopping_free' => [
                 'label' => 'Google Shopping Gratis',
                 'emoji' => '🛍️',
@@ -254,8 +264,12 @@ class BioLabController extends Controller
         $selectedBundle = $bundles[$validated['bundle_id']] ?? $bundles['2_bolsas'];
         $paymentMode = ($validated['payment_mode'] ?? 'cod') === 'prepaid' ? 'prepaid' : 'cod';
         $originalPrice = (int) $selectedBundle['price'];
+        $rawCoupon = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $validVipCoupon = in_array($rawCoupon, ['VIP10', 'VOLVER10'], true) ? $rawCoupon : null;
+        $couponDiscount = $validVipCoupon ? ($originalPrice - (int) (round(($originalPrice * 0.90) / 100) * 100)) : 0;
+        $priceAfterCoupon = max(1000, $originalPrice - $couponDiscount);
         $prepaidDiscount = $paymentMode === 'prepaid' ? (int) ($selectedBundle['prepaid_discount'] ?? 0) : 0;
-        $finalPrice = max(1000, $originalPrice - $prepaidDiscount);
+        $finalPrice = max(1000, $priceAfterCoupon - $prepaidDiscount);
         $formattedFinalPrice = '$' . number_format($finalPrice, 0, ',', '.') . ' COP';
         $paymentMethodLabel = $paymentMode === 'prepaid'
             ? 'Pago Anticipado Nequi / Llave Bre-B (con descuento)'
@@ -274,6 +288,9 @@ class BioLabController extends Controller
             'bundle_title' => $selectedBundle['title'],
             'total_cop' => $finalPrice,
             'original_total_cop' => $originalPrice,
+            'coupon_code' => $validVipCoupon,
+            'coupon_discount_cop' => $couponDiscount,
+            'is_recompra' => (bool) $request->boolean('is_recompra') || $validVipCoupon !== null,
             'prepaid_discount_cop' => $prepaidDiscount,
             'formatted_total' => $formattedFinalPrice,
             'payment_mode' => $paymentMode,
@@ -714,6 +731,40 @@ class BioLabController extends Controller
             };
             $todayChannels = $aggregateChannels($todayOrders, $todayLeads);
             $allChannels = $aggregateChannels($orders, $leads);
+
+            $dropiStore = PersistentJsonStore::get('biolab_dropi_orders_cache', 'biolab_dropi_orders.json', []);
+            $dropiOrders = is_array($dropiStore['orders'] ?? null) ? $dropiStore['orders'] : [];
+            $dropiSyncedAt = $dropiStore['synced_at'] ?? null;
+            $recompraLog = PersistentJsonStore::get('biolab_recompra_log', 'biolab_recompra_log.json', []);
+
+            // Enriquecer tarjetas locales con estado real en Dropi (última orden por celular)
+            $dropiByPhone = [];
+            foreach ($dropiOrders as $do) {
+                $dp = $this->normalizeCoPhone((string) ($do['customer_phone'] ?? ''));
+                if ($dp === '') {
+                    continue;
+                }
+                if (!isset($dropiByPhone[$dp])) {
+                    $dropiByPhone[$dp] = $do;
+                }
+            }
+            $attachDropi = function (array $list) use ($dropiByPhone): array {
+                return array_map(function ($o) use ($dropiByPhone) {
+                    $p = $this->normalizeCoPhone((string) ($o['customer_phone'] ?? ''));
+                    if ($p !== '' && isset($dropiByPhone[$p])) {
+                        $d = $dropiByPhone[$p];
+                        $o['dropi_order_id'] = (string) ($d['order_id'] ?? '');
+                        $o['dropi_status'] = strtoupper(trim((string) ($d['status'] ?? '')));
+                        $o['dropi_tracking_code'] = (string) ($d['tracking_code'] ?? '');
+                        $o['dropi_carrier'] = (string) ($d['shipping_company'] ?? '');
+                    }
+                    return $o;
+                }, $list);
+            };
+            $orders = $attachDropi($orders);
+            $todayOrders = $attachDropi($todayOrders);
+
+            $recompraData = $this->buildRecompraDashboardData($orders, $dropiOrders, $recompraLog, $dropiSyncedAt);
         }
 
         if ($request->query('format') === 'json') {
@@ -753,6 +804,7 @@ class BioLabController extends Controller
             'allHeatmap' => $allHeatmap ?? [],
             'todayChannels' => $todayChannels ?? [],
             'allChannels' => $allChannels ?? [],
+            'recompraData' => $recompraData ?? ['synced_at' => null, 'needs_sync' => true, 'stats' => ['total_dropi' => 0, 'delivered_orders' => 0, 'delivered_rate_pct' => 0, 'unique_customers' => 0, 'ready_count' => 0, 'upcoming_count' => 0, 'contacted_count' => 0, 'potential_revenue_cop' => 0], 'customers' => []],
             'todayDate' => isset($bogotaNow) ? $bogotaNow->format('d/m/Y') : now()->format('d/m/Y'),
             'vapidPublicKey' => $vapidPublicKey,
             'financeConfig' => $financeConfig,
@@ -1693,5 +1745,405 @@ class BioLabController extends Controller
             Log::warning("n8n SalvaOrden webhook error ({$event}): " . $e->getMessage());
             return ['ok' => false, 'error' => $e->getMessage()];
         }
+    }
+
+    private function normalizeCoPhone(string $raw): string
+    {
+        $digits = preg_replace('/\D+/', '', $raw);
+        if (str_starts_with($digits, '57') && strlen($digits) === 12) {
+            $digits = substr($digits, 2);
+        }
+        return strlen($digits) === 10 && str_starts_with($digits, '3') ? $digits : '';
+    }
+
+    /**
+     * Sincroniza órdenes reales desde Dropi MCP (vía n8n webhook dropi-sync-orders) y guarda en PostgreSQL durable
+     */
+    public function syncDropiOrders(Request $request)
+    {
+        $pin = (string) $request->input('pin', '');
+        $secret = (string) $request->header('X-Biolab-Secret', $request->input('secret', ''));
+        $expectedSecret = trim((string) config('services.n8n.biolab_webhook_secret', 'biolab-salvaorden-2026'));
+
+        if ($pin !== '2026' && ($expectedSecret === '' || !hash_equals($expectedSecret, $secret))) {
+            return response()->json(['ok' => false, 'error' => 'No autorizado'], 401);
+        }
+
+        $days = max(7, min(89, (int) $request->input('days', 89)));
+        $syncUrl = trim((string) config('services.n8n.dropi_sync_webhook_url', 'https://n8n.avipetapp.com/webhook/dropi-sync-orders'));
+
+        try {
+            $client = new \GuzzleHttp\Client([
+                'timeout' => 35.0,
+                'connect_timeout' => 5.0,
+                'http_errors' => false,
+            ]);
+            $res = $client->post($syncUrl, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'X-Biolab-Secret' => $expectedSecret,
+                ],
+                'json' => ['days' => $days],
+            ]);
+
+            $status = $res->getStatusCode();
+            $decoded = json_decode((string) $res->getBody(), true);
+            if ($status < 200 || $status >= 300 || !is_array($decoded) || empty($decoded['ok'])) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'Dropi sync respondió HTTP ' . $status,
+                ], 502);
+            }
+
+            $orders = is_array($decoded['orders'] ?? null) ? $decoded['orders'] : [];
+            $syncedAt = now()->toIso8601String();
+            PersistentJsonStore::put('biolab_dropi_orders_cache', [
+                'synced_at' => $syncedAt,
+                'days' => $days,
+                'count' => count($orders),
+                'orders' => $orders,
+            ], 'biolab_dropi_orders.json', false);
+
+            $deliveredCount = count(array_filter($orders, fn ($o) => strtoupper(trim((string) ($o['status'] ?? ''))) === 'ENTREGADO'));
+
+            return response()->json([
+                'ok' => true,
+                'synced_at' => $syncedAt,
+                'total_orders' => count($orders),
+                'delivered_orders' => $deliveredCount,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('BioLab syncDropiOrders error: ' . $e->getMessage());
+            return response()->json(['ok' => false, 'error' => $e->getMessage()], 502);
+        }
+    }
+
+    /**
+     * Marca o desmarca un cliente entregado en Dropi como contactado para recompra
+     */
+    public function markRecompraContacted(Request $request)
+    {
+        if ((string) $request->input('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        $phone = $this->normalizeCoPhone((string) $request->input('customer_phone', ''));
+        if ($phone === '') {
+            return response()->json(['ok' => false, 'error' => 'Teléfono inválido'], 422);
+        }
+
+        $channel = trim((string) $request->input('channel', 'whatsapp'));
+        $dropiOrderId = trim((string) $request->input('dropi_order_id', ''));
+        $unmark = (bool) $request->boolean('unmark', false);
+
+        $log = PersistentJsonStore::get('biolab_recompra_log', 'biolab_recompra_log.json', []);
+        if ($unmark) {
+            unset($log[$phone]);
+        } else {
+            $log[$phone] = [
+                'contacted_at' => now()->toIso8601String(),
+                'channel' => $channel,
+                'dropi_order_id' => $dropiOrderId,
+            ];
+        }
+        PersistentJsonStore::put('biolab_recompra_log', $log, 'biolab_recompra_log.json', true);
+
+        return response()->json([
+            'ok' => true,
+            'phone' => $phone,
+            'contacted' => !$unmark,
+            'entry' => $log[$phone] ?? null,
+        ]);
+    }
+
+    /**
+     * Envía correo de marca con link prellenado + 10% OFF VIP a un cliente entregado en Dropi que tenga email registrado
+     */
+    public function sendRecompraEmail(Request $request)
+    {
+        if ((string) $request->input('pin', '') !== '2026') {
+            return response()->json(['ok' => false, 'error' => 'PIN inválido'], 401);
+        }
+
+        $email = trim((string) $request->input('customer_email', ''));
+        $phone = $this->normalizeCoPhone((string) $request->input('customer_phone', ''));
+        $name = trim((string) $request->input('customer_name', 'Cliente AVIPET BioLab'));
+        $city = trim((string) $request->input('city', ''));
+        $reorderUrl = trim((string) $request->input('reorder_url', ''));
+        $dropiOrderId = trim((string) $request->input('dropi_order_id', ''));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['ok' => false, 'error' => 'Correo electrónico no válido'], 422);
+        }
+        if ($reorderUrl === '') {
+            $reorderUrl = 'https://avipetapp.com/biolab/dermo-gut-superboost?recompra=1&cupon=VIP10&pack=duo';
+        }
+
+        $firstName = explode(' ', $name)[0] ?: 'Hola';
+        $subject = "{$firstName}, tu 10% OFF exclusivo de cliente AVIPET BioLab® (envío gratis)";
+        $body = "Hola {$firstName},\n\n"
+            . "Te escribimos de AVIPET BioLab® para saber cómo ha evolucionado tu mascota con Dermo & Gut Superboost (piel, picazón, pelaje y digestión).\n\n"
+            . "Calculamos que ya estás cerca de terminar tu presentación actual, así que activamos tu beneficio exclusivo de cliente recurrente:\n\n"
+            . "• 10% OFF adicional con el código VIP10 (ya aplicado en tu enlace)\n"
+            . "• 1 Bolsa (250 g): $62.900 COP  |  Pack Dúo (2 Bolsas): $98.900 COP  |  Pack Trío (3 Bolsas): $134.900 COP\n"
+            . "• Envío GRATIS a " . ($city !== '' ? $city : 'toda Colombia') . " y Pago Contraentrega\n\n"
+            . "Reordena en 2 clics con tus datos prellenados aquí:\n"
+            . "{$reorderUrl}\n\n"
+            . "Si tienes alguna duda sobre dosificación o prefieres pedir directo por WhatsApp, escríbenos al +57 323 581 3942.\n\n"
+            . "Un abrazo,\n"
+            . "Equipo AVIPET BioLab® · AviPetApp (RN NODIA AI S.A.S.)\n";
+
+        try {
+            Mail::raw($body, function ($message) use ($email, $subject) {
+                $message->to($email)->subject($subject);
+            });
+
+            if ($phone !== '') {
+                $log = PersistentJsonStore::get('biolab_recompra_log', 'biolab_recompra_log.json', []);
+                $log[$phone] = [
+                    'contacted_at' => now()->toIso8601String(),
+                    'channel' => 'email',
+                    'dropi_order_id' => $dropiOrderId,
+                ];
+                PersistentJsonStore::put('biolab_recompra_log', $log, 'biolab_recompra_log.json', true);
+            }
+
+            return response()->json(['ok' => true, 'email' => $email]);
+        } catch (\Throwable $e) {
+            Log::warning('BioLab sendRecompraEmail error: ' . $e->getMessage());
+            return response()->json(['ok' => false, 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Construye el motor de recompra únicamente con pedidos confirmados ENTREGADO en Dropi
+     */
+    private function buildRecompraDashboardData(array $localOrders, array $dropiOrders, array $recompraLog, ?string $syncedAt): array
+    {
+        $nowBogota = now('America/Bogota');
+        $needsSync = true;
+        if ($syncedAt) {
+            try {
+                $needsSync = \Carbon\Carbon::parse($syncedAt)->diffInHours(now()) >= 6;
+            } catch (\Throwable $e) {
+                $needsSync = true;
+            }
+        }
+
+        // Índice de correos/direcciones/mascotas locales por teléfono
+        $localMetaByPhone = [];
+        foreach ($localOrders as $lo) {
+            $lp = $this->normalizeCoPhone((string) ($lo['customer_phone'] ?? ''));
+            if ($lp === '') {
+                continue;
+            }
+            if (!isset($localMetaByPhone[$lp])) {
+                $localMetaByPhone[$lp] = [
+                    'email' => $lo['customer_email'] ?? null,
+                    'address' => $lo['address'] ?? null,
+                    'pet_name' => $lo['pet_name'] ?? null,
+                    'pet_type' => $lo['pet_type'] ?? null,
+                ];
+            } else {
+                if (empty($localMetaByPhone[$lp]['email']) && !empty($lo['customer_email'])) {
+                    $localMetaByPhone[$lp]['email'] = $lo['customer_email'];
+                }
+                if (empty($localMetaByPhone[$lp]['address']) && !empty($lo['address'])) {
+                    $localMetaByPhone[$lp]['address'] = $lo['address'];
+                }
+            }
+        }
+
+        $totalDropi = count($dropiOrders);
+        $deliveredCount = 0;
+        $byPhone = [];
+
+        foreach ($dropiOrders as $do) {
+            $status = strtoupper(trim((string) ($do['status'] ?? '')));
+            if ($status !== 'ENTREGADO') {
+                continue;
+            }
+            $deliveredCount++;
+            $phone = $this->normalizeCoPhone((string) ($do['customer_phone'] ?? ''));
+            if ($phone === '') {
+                continue;
+            }
+
+            $createdStr = (string) ($do['created_at'] ?? '');
+            try {
+                $createdAt = \Carbon\Carbon::parse($createdStr, 'America/Bogota');
+            } catch (\Throwable $e) {
+                $createdAt = $nowBogota->copy();
+            }
+
+            $total = (int) round((float) ($do['total'] ?? 69900));
+            $bags = $total >= 135000 ? 3 : ($total >= 95000 ? 2 : 1);
+
+            if (!isset($byPhone[$phone])) {
+                $byPhone[$phone] = [
+                    'customer_phone' => $phone,
+                    'customer_name' => trim((string) ($do['customer_name'] ?? 'Cliente')),
+                    'city' => ucwords(strtolower(trim((string) ($do['city'] ?? '')))),
+                    'latest_order_id' => (string) ($do['order_id'] ?? ''),
+                    'latest_tracking_code' => (string) ($do['tracking_code'] ?? ''),
+                    'latest_carrier' => (string) ($do['shipping_company'] ?? ''),
+                    'latest_total' => $total,
+                    'latest_bags' => $bags,
+                    'latest_created_at' => $createdAt,
+                    'delivered_orders_count' => 1,
+                    'total_spent_cop' => $total,
+                ];
+            } else {
+                $byPhone[$phone]['delivered_orders_count']++;
+                $byPhone[$phone]['total_spent_cop'] += $total;
+                if ($createdAt->greaterThan($byPhone[$phone]['latest_created_at'])) {
+                    $byPhone[$phone]['customer_name'] = trim((string) ($do['customer_name'] ?? $byPhone[$phone]['customer_name']));
+                    $byPhone[$phone]['city'] = ucwords(strtolower(trim((string) ($do['city'] ?? $byPhone[$phone]['city']))));
+                    $byPhone[$phone]['latest_order_id'] = (string) ($do['order_id'] ?? '');
+                    $byPhone[$phone]['latest_tracking_code'] = (string) ($do['tracking_code'] ?? '');
+                    $byPhone[$phone]['latest_carrier'] = (string) ($do['shipping_company'] ?? '');
+                    $byPhone[$phone]['latest_total'] = $total;
+                    $byPhone[$phone]['latest_bags'] = $bags;
+                    $byPhone[$phone]['latest_created_at'] = $createdAt;
+                }
+            }
+        }
+
+        $customers = [];
+        $readyCount = 0;
+        $upcomingCount = 0;
+        $contactedCount = 0;
+
+        foreach ($byPhone as $phone => $c) {
+            // Fecha estimada de entrega física = fecha despacho Dropi + 3 días hábiles promedio en Colombia
+            $estDeliveredAt = $c['latest_created_at']->copy()->addDays(3);
+            $daysSinceDispatch = max(0, (int) $c['latest_created_at']->diffInDays($nowBogota, false));
+            $daysSinceDelivery = max(0, (int) $estDeliveredAt->diffInDays($nowBogota, false));
+
+            // Ventana inteligente según cantidad de bolsas entregadas
+            $bags = (int) $c['latest_bags'];
+            $readyFromDay = $bags === 3 ? 75 : ($bags === 2 ? 50 : 27);
+            $upcomingFromDay = max(18, $readyFromDay - 7);
+
+            $contactEntry = $recompraLog[$phone] ?? null;
+            $isContacted = false;
+            $contactedAtLabel = null;
+            $contactedChannel = null;
+            if (is_array($contactEntry) && !empty($contactEntry['contacted_at'])) {
+                try {
+                    $cAt = \Carbon\Carbon::parse($contactEntry['contacted_at'])->timezone('America/Bogota');
+                    // Si el contacto fue posterior a la última orden entregada (o en los últimos 21 días), cuenta como contactado
+                    if ($cAt->greaterThanOrEqualTo($c['latest_created_at'])) {
+                        $isContacted = true;
+                        $contactedAtLabel = $cAt->format('d/m/Y h:i A');
+                        $contactedChannel = $contactEntry['channel'] ?? 'whatsapp';
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
+            if ($isContacted) {
+                $stage = 'contacted';
+                $contactedCount++;
+            } elseif ($daysSinceDelivery >= $readyFromDay) {
+                $stage = 'ready';
+                $readyCount++;
+            } elseif ($daysSinceDelivery >= $upcomingFromDay) {
+                $stage = 'upcoming';
+                $upcomingCount++;
+            } else {
+                $stage = 'in_use';
+            }
+
+            $localMeta = $localMetaByPhone[$phone] ?? [];
+            $recommendedPack = $bags === 1 ? 'duo' : ($bags === 2 ? 'duo' : 'trio');
+            $queryParams = array_filter([
+                'recompra' => '1',
+                'cupon' => 'VIP10',
+                'pack' => $recommendedPack,
+                'name' => $c['customer_name'],
+                'phone' => $phone,
+                'city' => $c['city'],
+                'email' => $localMeta['email'] ?? null,
+                'address' => $localMeta['address'] ?? null,
+                'utm_source' => 'recompra_dropi',
+                'utm_medium' => 'whatsapp_vip',
+            ], fn ($v) => $v !== null && $v !== '');
+
+            $reorderUrl = 'https://avipetapp.com/biolab/dermo-gut-superboost?' . http_build_query($queryParams);
+            $firstName = ucfirst(strtolower(explode(' ', trim($c['customer_name']))[0] ?: 'Hola'));
+            $bagLabel = $bags === 1 ? '1 bolsa (250 g)' : "{$bags} bolsas";
+
+            $waText = "Hola *{$firstName}* 🐾 Te escribimos de *AVIPET BioLab®*.\n\n"
+                . "¿Cómo ha seguido tu peludo con *Dermo & Gut Superboost* (piel, picazón, caída de pelo y digestión)?\n\n"
+                . "Vimos que hace aproximadamente *{$daysSinceDelivery} días* recibiste tu pedido ({$bagLabel}), así que seguramente ya estás cerca de terminarlo. Para que no interrumpas su progreso, te activamos un *10% OFF exclusivo de cliente VIP* (código *VIP10*):\n\n"
+                . "• 1 Bolsa (250 g): *\$62.900 COP* (envío gratis)\n"
+                . "• Pack Dúo (2 Bolsas): *\$98.900 COP* (envío gratis)\n"
+                . "• Pack Trío 90 días: *\$134.900 COP* (envío gratis)\n\n"
+                . "Aquí tienes tu enlace personal con tus datos prellenados y el descuento ya aplicado (pagas contraentrega en casa):\n"
+                . "{$reorderUrl}\n\n"
+                . "O si prefieres, respóndeme por aquí con *1, 2 o 3 bolsas* y te lo dejamos despachado hoy mismo. 🚚";
+
+            $customers[] = [
+                'customer_phone' => $phone,
+                'customer_name' => $c['customer_name'],
+                'city' => $c['city'],
+                'customer_email' => $localMeta['email'] ?? null,
+                'pet_name' => $localMeta['pet_name'] ?? null,
+                'latest_order_id' => $c['latest_order_id'],
+                'latest_tracking_code' => $c['latest_tracking_code'],
+                'latest_carrier' => $c['latest_carrier'],
+                'latest_total' => $c['latest_total'],
+                'latest_bags' => $bags,
+                'bag_label' => $bagLabel,
+                'delivered_orders_count' => $c['delivered_orders_count'],
+                'total_spent_cop' => $c['total_spent_cop'],
+                'dispatch_date' => $c['latest_created_at']->format('d/m/Y'),
+                'est_delivery_date' => $estDeliveredAt->format('d/m/Y'),
+                'days_since_dispatch' => $daysSinceDispatch,
+                'days_since_delivery' => $daysSinceDelivery,
+                'ready_from_day' => $readyFromDay,
+                'stage' => $stage,
+                'is_contacted' => $isContacted,
+                'contacted_at_label' => $contactedAtLabel,
+                'contacted_channel' => $contactedChannel,
+                'reorder_url' => $reorderUrl,
+                'wa_url' => 'https://wa.me/57' . $phone . '?text=' . rawurlencode($waText),
+            ];
+        }
+
+        // Ordenar: primero 'ready' (más días primero), luego 'upcoming', luego 'in_use', luego 'contacted'
+        $stagePriority = ['ready' => 1, 'upcoming' => 2, 'in_use' => 3, 'contacted' => 4];
+        usort($customers, function ($a, $b) use ($stagePriority) {
+            $pa = $stagePriority[$a['stage']] ?? 9;
+            $pb = $stagePriority[$b['stage']] ?? 9;
+            if ($pa !== $pb) {
+                return $pa <=> $pb;
+            }
+            return $b['days_since_delivery'] <=> $a['days_since_delivery'];
+        });
+
+        $deliveredRatePct = $totalDropi > 0 ? round(($deliveredCount / $totalDropi) * 100, 1) : 0;
+        // Ingreso potencial estimado si el 40% de los listos+próximos reordena Pack Dúo VIP ($98.900)
+        $potentialRevenueCop = (int) round(($readyCount + $upcomingCount) * 0.40 * 98900);
+
+        return [
+            'synced_at' => $syncedAt,
+            'synced_at_label' => $syncedAt
+                ? \Carbon\Carbon::parse($syncedAt)->timezone('America/Bogota')->format('d/m/Y h:i A')
+                : null,
+            'needs_sync' => $needsSync,
+            'stats' => [
+                'total_dropi' => $totalDropi,
+                'delivered_orders' => $deliveredCount,
+                'delivered_rate_pct' => $deliveredRatePct,
+                'unique_customers' => count($customers),
+                'ready_count' => $readyCount,
+                'upcoming_count' => $upcomingCount,
+                'contacted_count' => $contactedCount,
+                'potential_revenue_cop' => $potentialRevenueCop,
+            ],
+            'customers' => $customers,
+        ];
     }
 }

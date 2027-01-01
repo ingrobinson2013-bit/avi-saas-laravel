@@ -191,6 +191,17 @@
                     </button>
                     <button
                         type="button"
+                        onclick="switchTab('recompra')"
+                        id="tab-btn-recompra"
+                        class="px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer"
+                    >
+                        <span>Recompra Dropi</span>
+                        <span class="bg-teal-50 text-[#0F766E] border border-teal-200 text-[11px] px-1.5 py-0.5 rounded-md font-semibold tabular-nums">
+                            {{ $recompraData['stats']['ready_count'] ?? 0 }}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
                         onclick="switchTab('costos')"
                         id="tab-btn-costos"
                         class="px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer"
@@ -610,6 +621,7 @@
                 </section>
             </div>
 
+            @include('partials.biolab_recompra_panel')
             @include('partials.biolab_finance_panel')
         </main>
 
@@ -627,22 +639,27 @@
             function switchTab(mode) {
                 const todayView = document.getElementById('view-today');
                 const allView = document.getElementById('view-all');
+                const recompraView = document.getElementById('view-recompra');
                 const costosView = document.getElementById('view-costos');
                 const btnToday = document.getElementById('tab-btn-today');
                 const btnAll = document.getElementById('tab-btn-all');
+                const btnRecompra = document.getElementById('tab-btn-recompra');
                 const btnCostos = document.getElementById('tab-btn-costos');
                 const indicator = document.getElementById('tab-indicator-text');
 
                 const inactiveCls = 'px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer';
                 const activeCls = 'px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#15213B] text-white cursor-pointer';
+                const activeRecompraCls = 'px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#0F9F9A] text-white cursor-pointer';
                 const activeCostosCls = 'px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#6D28D9] text-white cursor-pointer';
 
                 todayView?.classList.add('hidden');
                 allView?.classList.add('hidden');
+                recompraView?.classList.add('hidden');
                 costosView?.classList.add('hidden');
 
                 if (btnToday) btnToday.className = inactiveCls;
                 if (btnAll) btnAll.className = inactiveCls;
+                if (btnRecompra) btnRecompra.className = inactiveCls;
                 if (btnCostos) btnCostos.className = inactiveCls;
 
                 currentActiveTab = mode;
@@ -657,6 +674,11 @@
                     if (btnAll) btnAll.className = activeCls;
                     if (indicator) indicator.textContent = 'Histórico consolidado de todas las campañas y canales';
                     localStorage.setItem('biolab_panel_tab', 'all');
+                } else if (mode === 'recompra') {
+                    recompraView?.classList.remove('hidden');
+                    if (btnRecompra) btnRecompra.className = activeRecompraCls;
+                    if (indicator) indicator.textContent = 'Clientes entregados en Dropi listos para recompra con 10% OFF';
+                    localStorage.setItem('biolab_panel_tab', 'recompra');
                 } else {
                     costosView?.classList.remove('hidden');
                     if (btnCostos) btnCostos.className = activeCostosCls;
@@ -1022,7 +1044,7 @@
                     switchTab('costos');
                 } else if (forcedDefaultTab === 'all') {
                     switchTab('all');
-                } else if (saved === 'all' || saved === 'costos') {
+                } else if (saved === 'all' || saved === 'costos' || saved === 'recompra') {
                     switchTab(saved);
                 } else {
                     switchTab('today');

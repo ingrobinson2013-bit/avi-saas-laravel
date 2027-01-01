@@ -33,6 +33,7 @@ return [
         'enrollment_webhook_url' => env('N8N_ENROLLMENT_WEBHOOK_URL'),
         'biolab_webhook_url' => env('N8N_BIOLAB_WEBHOOK_URL', 'https://n8n.avipetapp.com/webhook/biolab-evento'),
         'biolab_webhook_secret' => env('N8N_BIOLAB_WEBHOOK_SECRET', 'biolab-salvaorden-2026'),
+        'dropi_sync_webhook_url' => env('N8N_DROPI_SYNC_WEBHOOK_URL', 'https://n8n.avipetapp.com/webhook/dropi-sync-orders'),
     ],
     'analytics' => [
         'google_tag_id' => env('GOOGLE_TAG_ID') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T'),

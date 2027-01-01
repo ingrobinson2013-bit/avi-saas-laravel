@@ -48,6 +48,15 @@
     $srcParam = $order['utm_source'] ?? '';
     $channelKey = \App\Http\Controllers\BioLabController::resolveTrafficChannel($order);
     $channelMeta = \App\Http\Controllers\BioLabController::trafficChannelMeta($channelKey);
+    $dropiStatus = strtoupper(trim((string) ($order['dropi_status'] ?? '')));
+    $dropiTracking = trim((string) ($order['dropi_tracking_code'] ?? ''));
+    $dropiBadgeCls = match (true) {
+        $dropiStatus === 'ENTREGADO' => 'bg-teal-50 text-[#0F766E] border-teal-200',
+        in_array($dropiStatus, ['NOVEDAD', 'RECHAZADO', 'DEVOLUCION', 'CANCELADO'], true) => 'bg-red-50 text-[#B91C1C] border-red-200',
+        $dropiStatus !== '' => 'bg-cyan-50 text-[#0E7490] border-cyan-200',
+        default => '',
+    };
+    $couponCode = $order['coupon_code'] ?? null;
 @endphp
 
 <article class="bg-white border border-slate-200 border-l-4 border-l-[#0F9F9A] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -65,6 +74,16 @@
                 @else
                     <span class="text-[11px] font-medium text-[#5C6B85] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
                         Contraentrega
+                    </span>
+                @endif
+                @if($dropiStatus !== '')
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border {{ $dropiBadgeCls }}">
+                        Dropi: {{ $dropiStatus }}{{ $dropiTracking !== '' ? ' · ' . $dropiTracking : '' }}
+                    </span>
+                @endif
+                @if($couponCode)
+                    <span class="text-[11px] font-semibold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                        Cupón {{ $couponCode }}
                     </span>
                 @endif
             </div>

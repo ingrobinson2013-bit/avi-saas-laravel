@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
 
@@ -224,6 +224,39 @@ const FAQS = [
 ];
 
 export default function DermoGutSuperboost({ product }: Props) {
+    const initialQuery = useMemo(() => {
+        if (typeof window === 'undefined') {
+            return {
+                pack: '',
+                coupon: '',
+                isRecompra: false,
+                name: '',
+                phone: '',
+                city: '',
+                email: '',
+                address: '',
+            };
+        }
+        const sp = new URLSearchParams(window.location.search);
+        const rawCoupon = (sp.get('cupon') || sp.get('coupon') || '').trim().toUpperCase();
+        const isRecompra = sp.get('recompra') === '1' || rawCoupon === 'VIP10' || rawCoupon === 'VOLVER10';
+        const validCoupon = ['VIP10', 'VOLVER10'].includes(rawCoupon) ? rawCoupon : (isRecompra ? 'VIP10' : '');
+        return {
+            pack: (sp.get('pack') || '').toLowerCase(),
+            coupon: validCoupon,
+            isRecompra,
+            name: (sp.get('name') || sp.get('nombre') || '').trim(),
+            phone: (sp.get('phone') || sp.get('tel') || sp.get('celular') || '').replace(/\D+/g, '').replace(/^57/, ''),
+            city: (sp.get('city') || sp.get('ciudad') || '').trim(),
+            email: (sp.get('email') || '').trim(),
+            address: (sp.get('address') || sp.get('direccion') || '').trim(),
+        };
+    }, []);
+
+    const vipDiscountRate = initialQuery.coupon ? 0.1 : 0;
+    const applyVipPrice = (basePrice: number) =>
+        vipDiscountRate > 0 ? Math.round((basePrice * (1 - vipDiscountRate)) / 100) * 100 : basePrice;
+
     const packages: PackageItem[] = [
         {
             id: '1_bolsa',
@@ -232,13 +265,13 @@ export default function DermoGutSuperboost({ product }: Props) {
             bags: 1,
             weight: '250g',
             doses: 50,
-            price: 69900,
+            price: applyVipPrice(69900),
             compareAt: 87700,
-            unitPrice: 69900,
-            savings: 17800,
-            discountPct: 20,
+            unitPrice: applyVipPrice(69900),
+            savings: 87700 - applyVipPrice(69900),
+            discountPct: vipDiscountRate > 0 ? 28 : 20,
             prepaidDiscount: 5000,
-            badge: '20% OFF HOY',
+            badge: vipDiscountRate > 0 ? 'CLIENTE VIP · 10% OFF EXTRA' : '20% OFF HOY',
             popular: false,
             perks: [
                 '1 Bolsa de 250g (50 dosis)',
@@ -249,20 +282,23 @@ export default function DermoGutSuperboost({ product }: Props) {
         {
             id: '2_bolsas',
             name: 'Pack Dúo Clínico • 2 Bolsas (60 a 100 Días)',
-            subtitle: '500g (100 dosis) • Te sale a $54.950 c/u (2.ª bolsa a $40.000)',
+            subtitle:
+                vipDiscountRate > 0
+                    ? '500g (100 dosis) • Precio VIP Cliente ($49.450 c/u con 10% OFF)'
+                    : '500g (100 dosis) • Te sale a $54.950 c/u (2.ª bolsa a $40.000)',
             bags: 2,
             weight: '500g',
             doses: 100,
-            price: 109900,
+            price: applyVipPrice(109900),
             compareAt: 175400,
-            unitPrice: 54950,
-            savings: 65500,
-            discountPct: 37,
+            unitPrice: Math.round(applyVipPrice(109900) / 2),
+            savings: 175400 - applyVipPrice(109900),
+            discountPct: vipDiscountRate > 0 ? 44 : 37,
             prepaidDiscount: 10000,
-            badge: '🔥 MÁS VENDIDO • 2.ª A $40.000 (-37%)',
+            badge: vipDiscountRate > 0 ? 'RECOMPRA VIP · 10% OFF EXTRA' : '🔥 MÁS VENDIDO • 2.ª A $40.000 (-37%)',
             popular: true,
             perks: [
-                '2 Bolsas de 250g (Ahorras $29.900 vs. sueltas)',
+                '2 Bolsas de 250g (Ahorras vs. compra individual)',
                 '🩺 Comunidad VIP con Médica Veterinaria',
                 'Envío GRATIS + Guía PDF + Despacho Prioritario',
             ],
@@ -270,21 +306,24 @@ export default function DermoGutSuperboost({ product }: Props) {
         {
             id: '3_bolsas',
             name: 'Tratamiento 90 Días • 3 Bolsas (Máximo Ahorro)',
-            subtitle: '750g (150 dosis) • ¡Menos de $50.000 c/u ($49.967)!',
+            subtitle:
+                vipDiscountRate > 0
+                    ? '750g (150 dosis) • Precio VIP Cliente ($44.967 c/u con 10% OFF)'
+                    : '750g (150 dosis) • ¡Menos de $50.000 c/u ($49.967)!',
             bags: 3,
             weight: '750g',
             doses: 150,
-            price: 149900,
+            price: applyVipPrice(149900),
             compareAt: 263100,
-            unitPrice: 49967,
-            savings: 113200,
-            discountPct: 43,
+            unitPrice: Math.round(applyVipPrice(149900) / 3),
+            savings: 263100 - applyVipPrice(149900),
+            discountPct: vipDiscountRate > 0 ? 49 : 43,
             prepaidDiscount: 10000,
-            badge: '🏆 MEJOR OPCIÓN • 43% OFF (<$50k c/u)',
+            badge: vipDiscountRate > 0 ? 'RECOMPRA VIP 90 DÍAS · 10% OFF' : '🏆 MEJOR OPCIÓN • 43% OFF (<$50k c/u)',
             popular: false,
             bestValue: true,
             perks: [
-                '3 Bolsas de 250g (Ahorras $59.800 vs. sueltas)',
+                '3 Bolsas de 250g (Máximo ahorro por dosis)',
                 '🩺 Comunidad VIP con Médica Veterinaria',
                 'Envío GRATIS + Guía PDF + Bono VIP Incluido',
             ],
@@ -292,11 +331,8 @@ export default function DermoGutSuperboost({ product }: Props) {
     ];
 
     const [selectedPkgId, setSelectedPkgId] = useState<'1_bolsa' | '2_bolsas' | '3_bolsas'>(() => {
-        if (typeof window !== 'undefined') {
-            const pack = new URLSearchParams(window.location.search).get('pack')?.toLowerCase();
-            if (pack === 'duo' || pack === '2' || pack === '2_bolsas') return '2_bolsas';
-            if (pack === 'trio' || pack === '3' || pack === '3_bolsas') return '3_bolsas';
-        }
+        if (initialQuery.pack === 'duo' || initialQuery.pack === '2' || initialQuery.pack === '2_bolsas') return '2_bolsas';
+        if (initialQuery.pack === 'trio' || initialQuery.pack === '3' || initialQuery.pack === '3_bolsas') return '3_bolsas';
         return '1_bolsa';
     });
     const selectedPkg = packages.find((p) => p.id === selectedPkgId) || packages[0];
@@ -328,13 +364,13 @@ export default function DermoGutSuperboost({ product }: Props) {
     const [formOpenedAt, setFormOpenedAt] = useState<number>(0);
     const [websiteUrlHoneypot, setWebsiteUrlHoneypot] = useState<string>(''); // Honeypot anti-bot
 
-    // Releasit COD Form Inputs
-    const [customerName, setCustomerName] = useState('');
-    const [customerPhone, setCustomerPhone] = useState('');
-    const [customerEmail, setCustomerEmail] = useState('');
+    // Releasit COD Form Inputs (prellenados automáticamente en links de Recompra VIP)
+    const [customerName, setCustomerName] = useState(initialQuery.name);
+    const [customerPhone, setCustomerPhone] = useState(initialQuery.phone);
+    const [customerEmail, setCustomerEmail] = useState(initialQuery.email);
     const [department, setDepartment] = useState('');
-    const [city, setCity] = useState('');
-    const [address, setAddress] = useState('');
+    const [city, setCity] = useState(initialQuery.city);
+    const [address, setAddress] = useState(initialQuery.address);
     const [neighborhood, setNeighborhood] = useState('');
     const [petType, setPetType] = useState<'Perro' | 'Gato' | 'Ambos'>('Perro');
     const [petName, setPetName] = useState('');
@@ -474,7 +510,12 @@ export default function DermoGutSuperboost({ product }: Props) {
             const medLower = (attr['utm_medium'] || '').toLowerCase();
             const refLower = rawReferrer.toLowerCase();
 
-            if (attr['srsltid'] || (srcLower === 'google_shopping' && medLower === 'free_listing')) {
+            if (initialQuery.isRecompra || srcLower.includes('recompra')) {
+                attr['traffic_channel'] = 'recompra_vip';
+                if (!attr['utm_source']) attr['utm_source'] = 'recompra_dropi';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'whatsapp_vip';
+                if (initialQuery.coupon) attr['coupon_code'] = initialQuery.coupon;
+            } else if (attr['srsltid'] || (srcLower === 'google_shopping' && medLower === 'free_listing')) {
                 attr['traffic_channel'] = 'google_shopping_free';
                 if (!attr['utm_source']) attr['utm_source'] = 'google_shopping';
                 if (!attr['utm_medium']) attr['utm_medium'] = 'free_listing';
@@ -520,6 +561,10 @@ export default function DermoGutSuperboost({ product }: Props) {
             if (Object.keys(merged).length > 0) {
                 sessionStorage.setItem('biolab_attribution', JSON.stringify(merged));
                 attributionRef.current = merged;
+            }
+            if (initialQuery.city) {
+                const inferred = inferDepartmentFromCity(initialQuery.city);
+                if (inferred) setDepartment(inferred);
             }
         } catch {}
 
@@ -821,6 +866,8 @@ export default function DermoGutSuperboost({ product }: Props) {
                 notes: notes.trim() || null,
                 order_bump: orderBump,
                 payment_mode: paymentMode,
+                coupon_code: initialQuery.coupon || null,
+                is_recompra: initialQuery.isRecompra,
                 payment_method:
                     paymentMode === 'prepaid'
                         ? 'Pago Anticipado Nequi / Llave Bre-B (con descuento)'
@@ -1011,6 +1058,30 @@ export default function DermoGutSuperboost({ product }: Props) {
                         </button>
                     </div>
                 </header>
+
+                {initialQuery.coupon && (
+                    <div className="bg-teal-50 border-b border-teal-200 px-3 sm:px-6 py-2.5">
+                        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <div className="flex flex-wrap items-center gap-2 text-[#15213B]">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#0F9F9A] text-white font-bold text-[11px] tracking-wide">
+                                    CLIENTE VIP · {initialQuery.coupon}
+                                </span>
+                                <span className="font-semibold">
+                                    {initialQuery.name ? `Hola ${initialQuery.name.split(' ')[0]}, ` : ''}
+                                    tienes <strong>10% OFF exclusivo de recompra</strong> aplicado automáticamente en todos los packs
+                                    {initialQuery.phone ? ' y tus datos ya están prellenados.' : '.'}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => openCodModal()}
+                                className="px-3 py-1.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs transition cursor-pointer shrink-0"
+                            >
+                                Confirmar recompra en 1 clic
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 <main>
                 {/* 3. HERO BUY-BOX FUNNEL (ABOVE THE FOLD) */}
