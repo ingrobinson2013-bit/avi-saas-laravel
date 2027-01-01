@@ -34,13 +34,22 @@ class TenantServicePageController extends Controller
             fn ($item) => $item['key'] !== $service['key']
         ));
 
-        return view('tenant_service_page', [
+        $isIndexable = TenantLocalSeoService::isIndexableTenant($tenant, $request->getHost());
+
+        $response = response()->view('tenant_service_page', [
             'tenant' => $tenant,
             'ctx' => $context,
             'service' => $service,
             'otherServices' => $otherServices,
             'plans' => $plans,
             'canonicalUrl' => $canonicalUrl,
+            'isIndexable' => $isIndexable,
         ]);
+
+        if (!$isIndexable) {
+            $response->header('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return $response;
     }
 }

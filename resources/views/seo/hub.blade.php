@@ -110,6 +110,7 @@
             <h2 class="text-lg font-black text-[#1E1446]">Artículos Pilares del Blog Veterinario</h2>
             <div class="flex flex-wrap gap-2 text-xs font-bold">
                 <a href="/blog/perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Mi Perro Se Lame las Patas Rojas</a>
+                <a href="/blog/dermatitis-atopica-acral-lamido-cheyletiella-perros-guia-tratamiento" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Dermatitis Atópica, Acral y Tricograma</a>
                 <a href="/blog/alergia-al-pollo-en-perros-sintomas-piel-que-darle" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Alergia al Pollo en Perros</a>
                 <a href="/blog/caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100">Caída de Pelo y Caspa en Perros</a>
                 <a href="/blog/fidelizacion-clientes-veterinaria-retencion-mascotas" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-900 hover:bg-indigo-100">Retención de Clientes en Clínica Veterinaria</a>

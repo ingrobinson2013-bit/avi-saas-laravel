@@ -357,6 +357,7 @@
                     'alergia-al-pollo-en-perros-sintomas-piel-que-darle' => ['symptom' => 'alergia-al-pollo', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Alergia al Pollo'],
                     'caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia' => ['symptom' => 'caida-de-pelo-y-caspa', 'city_problem' => 'vitaminas-caida-de-pelo', 'label' => 'Caída de Pelo y Caspa'],
                     'alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia' => ['symptom' => 'picazon-y-dermatitis', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Picazón y Dermatitis'],
+                    'dermatitis-atopica-acral-lamido-cheyletiella-perros-guia-tratamiento' => ['symptom' => 'picazon-y-dermatitis', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Dermatitis Atópica y Acral'],
                 ];
                 $progCtx = $progSymptomMap[$post['slug']] ?? ['symptom' => 'picazon-y-dermatitis', 'city_problem' => 'suplemento-alergia-picazon', 'label' => 'Piel y Alergias'];
                 $progBreeds = \App\Services\ProgrammaticSeoService::getBreeds();

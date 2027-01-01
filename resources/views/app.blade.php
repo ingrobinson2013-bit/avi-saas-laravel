@@ -45,11 +45,13 @@
             }
         }
 
+        $isStagingHost = str_starts_with($hostNoWww, 'staging.') || str_contains($cleanHost, '.run.app') || str_contains($cleanHost, 'easypanel.host');
         $isPublicLanding = request()->is('/') && !$currentTenant && !$isBioLabPage;
         if ($isBioLabStoreHome) {
-            $canonicalUrl = $isBioLabHost ? 'https://biolab.avipetapp.com/' : 'https://avipetapp.com/biolab';
+            // Unificar autoridad SEO BioLab en el subdirectorio raíz (biolab.avipetapp.com sigue 200 OK para Meta Ads sin redirección)
+            $canonicalUrl = 'https://avipetapp.com/biolab';
         } elseif ($isBioLabPage) {
-            $canonicalUrl = $isBioLabHost ? 'https://biolab.avipetapp.com/dermo-gut-superboost' : 'https://avipetapp.com/biolab/dermo-gut-superboost';
+            $canonicalUrl = 'https://avipetapp.com/biolab/dermo-gut-superboost';
         } else {
             $canonicalUrl = 'https://avipetapp.com/';
         }
@@ -88,8 +90,8 @@
     </script>
     @endif
     @if($isPublicLanding)
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="{{ $isStagingHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+    <meta name="googlebot" content="{{ $isStagingHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
     <meta name="description" content="Software de planes de salud veterinarios, membresías para mascotas y carnet digital con código QR en Colombia. Crea los planes preventivos de tu clínica veterinaria con IA, 0% de comisión por venta y 15 días de prueba gratis en AviPetApp.">
     <meta name="keywords" content="planes de salud veterinarios, software planes de salud veterinaria, software para veterinarias colombia, avipetapp, software con ia para veterinarias, planes de salud para mascotas, membresias veterinarias, carnet de vacunacion digital mascotas qr, fidelizacion clientes veterinaria">
     <meta name="author" content="AviPetApp">
@@ -275,9 +277,9 @@
     }
     </script>
     @elseif($isBioLabPage)
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="description" content="Suplemento biotecnológico 3 en 1 en polvo para perros y gatos en Colombia. Con Matriz de Micro-Proteína Novel Hipoalergénica y Ácido Láurico Dermo-Activo. Alivia picazón, dermatitis, lamido de patas, caída de pelo, heces blandas y mal aliento. 0% pollo, 0% res, sin gluten. Envío GRATIS + Pago Contraentrega + Comunidad VIP con Médica Veterinaria.">
+    <meta name="robots" content="{{ $isStagingHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+    <meta name="googlebot" content="{{ $isStagingHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+    <meta name="description" content="Suplemento biotecnológico 3 en 1 en polvo para perros y gatos en Colombia ($69.900). Micro-Proteína Novel 0% pollo, Ácido Láurico (1.8%) y Omega 3-6-9 (7.0%) para picazón, patas rojas, caída de pelo y digestión. Envío GRATIS contraentrega.">
     <meta name="keywords" content="suplemento dermatitis perros colombia, mi perro se rasca mucho y se lame las patas, suplemento hipoalergenico perros y gatos, alergia alimentaria perros sin pollo ni res, vitaminas caida de pelo perros, mal aliento perros y gatos remedio, prebioticos perros colombia, omega 3 6 9 mascotas, acido laurico perros, dermo gut superboost, avipet biolab">
     <meta name="author" content="AVIPET BioLab®">
     <link rel="canonical" href="{{ $canonicalUrl }}">
@@ -312,7 +314,7 @@
       "@@graph": [
         {
           "@@type": "Product",
-          "@@id": "https://biolab.avipetapp.com/dermo-gut-superboost#product",
+          "@@id": "https://avipetapp.com/biolab/dermo-gut-superboost#product",
           "name": "AVIPET BioLab® — Dermo & Gut Superboost (250g) | Suplemento 3 en 1 Piel, Pelo y Digestión para Perros y Gatos",
           "description": "Suplemento nutricional biotecnológico 3 en 1 en polvo para perros y gatos. Formulado con Matriz de Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 de Linaza Dorada (7.0%), Fibra Prebiótica, Cúrcuma y Clorofila. Alivia la picazón, lamido de patas (pododermatitis), caída de pelo, heces blandas y mal aliento. 100% libre de pollo, res, soya y gluten.",
           "sku": "AVIPET-BIOLAB-DGS-250G",
@@ -411,7 +413,7 @@
         },
         {
           "@@type": "FAQPage",
-          "@@id": "https://biolab.avipetapp.com/dermo-gut-superboost#faq",
+          "@@id": "https://avipetapp.com/biolab/dermo-gut-superboost#faq",
           "mainEntity": [
             {
               "@@type": "Question",
@@ -495,13 +497,13 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     @php
         if ($isBioLabStoreHome) {
-            $clinicPageTitle = 'AVIPET BioLab® | Suplementos para Perros y Gatos en Colombia ($69.900 Contraentrega)';
+            $clinicPageTitle = 'AVIPET BioLab® Colombia | Suplementos Perros ($69.900)';
             $favIcon = '/images/biolab/logo-avipet-biolab.webp?v=3';
         } elseif ($isBioLabPage) {
-            $clinicPageTitle = 'AVIPET BioLab® — Dermo & Gut Superboost (250g) | Alivio de Picazón, Pelo y Digestión ($69.900 Contraentrega)';
+            $clinicPageTitle = 'Dermo & Gut Superboost ($69.900) | Picazón y Piel Perros';
             $favIcon = '/images/biolab/logo-avipet-biolab.webp?v=3';
         } elseif ($isPublicLanding) {
-            $clinicPageTitle = 'Planes de Salud Veterinarios y Software con IA para Veterinarias | AviPetApp (AVIPET)';
+            $clinicPageTitle = 'Software Veterinario con IA y Planes de Salud | AviPetApp';
             $favIcon = '/brand/favicons/favicon.svg';
         } elseif (request()->is('super-admin*')) {
             $clinicPageTitle = 'Centro de control · AviPetApp Superadmin';

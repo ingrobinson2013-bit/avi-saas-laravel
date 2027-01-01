@@ -98,7 +98,7 @@
     <title>{{ $service['seo_title'] }}</title>
     <meta name="description" content="{{ $service['meta_description'] }}">
     <meta name="keywords" content="{{ $service['keywords'] }}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="{{ ($isIndexable ?? true) ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, nofollow' }}">
     <meta name="application-name" content="{{ $ctx['short_brand'] }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" type="image/webp" sizes="192x192" href="{{ $ctx['fav_icon'] }}">

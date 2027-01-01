@@ -8,6 +8,42 @@ use Illuminate\Support\Str;
 class TenantLocalSeoService
 {
     /**
+     * Determina si un tenant puede indexarse en Google.
+     * Bloquea automáticamente subdominios/tenants de prueba, demo, staging o inactivos
+     * para evitar dilución de calidad del dominio raíz avipetapp.com.
+     */
+    public static function isIndexableTenant(Tenant $tenant, ?string $host = null): bool
+    {
+        if (!$tenant->is_active) {
+            return false;
+        }
+
+        $cleanHost = strtolower(trim((string) ($host ?? request()->getHost())));
+        if (
+            str_starts_with($cleanHost, 'staging.')
+            || str_starts_with($cleanHost, 'test.')
+            || str_starts_with($cleanHost, 'demo.')
+            || str_contains($cleanHost, 'easypanel.host')
+            || str_contains($cleanHost, '.run.app')
+        ) {
+            return false;
+        }
+
+        $slug = strtolower(trim((string) $tenant->slug));
+        $name = strtolower(trim((string) $tenant->name));
+
+        if (
+            preg_match('/^(test|demo|staging|prueba|pruebas|ejemplo|sandbox|qa|dev|temp)([-_0-9].*)?$/i', $slug)
+            || preg_match('/[-_](test|demo|staging|prueba|sandbox)$/i', $slug)
+            || in_array($name, ['test', 'demo', 'prueba', 'pruebas', 'clinica prueba', 'test clinic'], true)
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Extrae contexto de marca blanca y ubicación real de la clínica (con soporte piloto y aislamiento multi-tenant).
      */
     public static function getTenantContext(Tenant $tenant): array
@@ -64,7 +100,7 @@ class TenantLocalSeoService
             'area_served' => $areaServed,
             'hours_label' => $tenant->branding['hours'] ?? 'Lunes a Sábado: 8:00 a.m. – 7:00 p.m.',
             'email' => $tenant->branding['email'] ?? ($isPilot ? 'contacto@vetpetpatitas.com' : 'contacto@avipetapp.com'),
-            'google_tag_id' => $tenant->branding['google_tag_id'] ?? env('GOOGLE_TAG_ID', 'G-YRPKPVXZ2T') ?: env('GOOGLE_ANALYTICS_ID', 'G-YRPKPVXZ2T'),
+            'google_tag_id' => $tenant->branding['google_tag_id'] ?? config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T'),
         ];
     }
 

@@ -156,7 +156,7 @@ $shoppingFeedHandler = function () {
     $xml .= '    <item>' . "\n";
     $xml .= '      <g:id>BIOLAB-DGS-250G</g:id>' . "\n";
     $xml .= '      <g:title>AVIPET BioLab® Dermo &amp; Gut Superboost (250g - 50 Dosis) | Suplemento Hipoalergénico Picazón y Piel Perros</g:title>' . "\n";
-    $xml .= '      <g:description>Suplemento biotecnológico 3 en 1 en polvo para picazón, pododermatitis, caída de pelo y digestión sensible. Con Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (4.5%), Omega 3-6-9 y Prebióticos. Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
+    $xml .= '      <g:description>Suplemento biotecnológico 3 en 1 en polvo para picazón, pododermatitis, caída de pelo y digestión sensible. Con Micro-Proteína Novel Hipoalergénica (40%), Ácido Láurico Dermo-Activo (1.8%), Omega 3-6-9 (7.0%) y Prebióticos. Envío gratis y pago contraentrega en toda Colombia.</g:description>' . "\n";
     $xml .= '      <g:link>https://avipetapp.com/biolab/dermo-gut-superboost</g:link>' . "\n";
     $xml .= '      <g:image_link>https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg</g:image_link>' . "\n";
     $xml .= '      <g:additional_image_link>https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg</g:additional_image_link>' . "\n";
@@ -240,10 +240,12 @@ Route::get('/', function () use ($resolveTenantFromHost, $isBioLabHost) {
     if ($tenant) {
         $plans = $tenant->plans()->with('planBenefits.benefitDefinition')->where('is_active', true)->get();
         $selectedTheme = request('theme') ?: ($tenant->branding['storefront_theme'] ?? 'classic');
-        if ($selectedTheme === 'modern') {
-            return view('tenant_storefront_modern', compact('tenant', 'plans'));
+        $viewName = $selectedTheme === 'modern' ? 'tenant_storefront_modern' : 'tenant_storefront';
+        $response = response()->view($viewName, compact('tenant', 'plans'));
+        if (!\App\Services\TenantLocalSeoService::isIndexableTenant($tenant, request()->getHost())) {
+            $response->header('X-Robots-Tag', 'noindex, nofollow');
         }
-        return view('tenant_storefront', compact('tenant', 'plans'));
+        return $response;
     }
     return \Inertia\Inertia::render('Landing/B2BLanding');
 });
@@ -804,13 +806,13 @@ Route::get('/sitemap.xml', function () use ($resolveTenantFromHost, $isBioLabHos
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         $xml .= "  <url>\n";
-        $xml .= "    <loc>https://biolab.avipetapp.com/</loc>\n";
+        $xml .= "    <loc>https://avipetapp.com/biolab</loc>\n";
         $xml .= "    <lastmod>{$today}</lastmod>\n";
         $xml .= "    <changefreq>daily</changefreq>\n";
         $xml .= "    <priority>1.0</priority>\n";
         $xml .= "  </url>\n";
         $xml .= "  <url>\n";
-        $xml .= "    <loc>https://biolab.avipetapp.com/dermo-gut-superboost</loc>\n";
+        $xml .= "    <loc>https://avipetapp.com/biolab/dermo-gut-superboost</loc>\n";
         $xml .= "    <lastmod>{$today}</lastmod>\n";
         $xml .= "    <changefreq>daily</changefreq>\n";
         $xml .= "    <priority>0.95</priority>\n";
@@ -827,6 +829,14 @@ Route::get('/sitemap.xml', function () use ($resolveTenantFromHost, $isBioLabHos
 
     // Si se consulta desde el subdominio o dominio propio de una clínica activa
     if ($tenantHost) {
+        if (!\App\Services\TenantLocalSeoService::isIndexableTenant($tenantHost, request()->getHost())) {
+            $emptyXml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>';
+            return response($emptyXml, 200, [
+                'Content-Type' => 'application/xml; charset=utf-8',
+                'X-Robots-Tag' => 'noindex, nofollow',
+            ]);
+        }
+
         $canonicalTenantBase = rtrim($tenantHost->base_url, '/');
         $canonicalTenantUrl = $canonicalTenantBase . '/';
         $lastmod = $today;

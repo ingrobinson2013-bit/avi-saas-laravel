@@ -13,15 +13,15 @@ class BlogService
             [
                 'slug' => 'planes-de-salud-preventiva-veterinaria-ingresos-recurrentes',
                 'cluster' => 'saas',
-                'seo_title' => 'Planes de Salud Veterinarios: Cómo Crear Membresías (2026)',
+                'seo_title' => 'Planes de Salud Veterinarios: Cómo Crear Membresías (2027)',
                 'title' => 'Planes de Salud Veterinarios: Cómo Crear Membresías Preventivas en tu Clínica y Facturar Ingresos Recurrentes',
-                'excerpt' => 'Guía paso a paso para estructurar planes de salud veterinarios (perros y gatos) en Colombia: tablas de precios en pesos, margen del 65%, carnet digital QR y recaudo mensual recurrente.',
+                'excerpt' => 'Guía paso a paso para estructurar planes de salud veterinarios (perros y gatos) en Colombia (2027): tablas de precios en pesos, margen del 65%, carnet digital QR y recaudo mensual recurrente.',
                 'category' => 'Rentabilidad & Negocio',
                 'read_time' => '7 min de lectura',
                 'author' => 'Robinson R. & Equipo AviPetApp',
                 'author_role' => 'Ingeniero en Telecomunicaciones & Estratega SaaS',
                 'published_at' => '2026-10-01',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => 'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=1200&q=80',
                 'keywords' => [
                     'avipetapp',
@@ -188,15 +188,15 @@ HTML,
             [
                 'slug' => 'fidelizacion-clientes-veterinaria-retencion-mascotas',
                 'cluster' => 'saas',
-                'seo_title' => 'Retención de Clientes en Clínica Veterinaria: 5 Claves 2026',
-                'title' => 'Retención de Clientes en Clínica Veterinaria (Guía 2026): El Secreto de los Planes de Salud',
-                'excerpt' => '¿Pierdes clientes tras la primera consulta? Descubre 5 estrategias de retención de clientes en clínica veterinaria: Carnet QR, WhatsApp y Planes de Salud.',
+                'seo_title' => 'Retención de Clientes en Clínica Veterinaria: Guía 2027',
+                'title' => 'Retención de Clientes en Clínica Veterinaria (Guía 2027): Protocolo 90 Días, KPIs y Planes de Salud',
+                'excerpt' => 'Cómo elevar la retención de clientes en tu clínica veterinaria del 35% al 85% en 2027: fórmula real de retención, protocolo 90 días, WhatsApp, Carnet QR y Planes de Salud.',
                 'category' => 'Fidelización & Retención',
-                'read_time' => '7 min de lectura',
+                'read_time' => '9 min de lectura',
                 'author' => 'Robinson R. & Equipo AviPetApp',
                 'author_role' => 'Ingeniero en Telecomunicaciones & Estratega SaaS',
                 'published_at' => '2026-10-03',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1200&q=80',
                 'keywords' => [
                     'retención de clientes en clínica veterinaria',
@@ -426,6 +426,33 @@ Implementar un <a href="/software-planes-salud-veterinaria" class="text-violet-7
     <li>Enviar un recibo de atención al WhatsApp del tutor al instante.</li>
 </ul>
 
+<h2 id="formula-protocolo-90-dias" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">6. Fórmula de Tasa de Retención Veterinaria y Protocolo de 90 Días</h2>
+<p class="text-slate-700 leading-relaxed mb-4">
+Para mejorar la <strong>fidelización de clientes en tu veterinaria</strong> primero debes medirla con exactitud cada trimestre usando la fórmula estándar de gestión clínica:
+</p>
+<div class="bg-slate-900 text-emerald-300 font-mono text-xs sm:text-sm p-5 rounded-2xl my-5 leading-relaxed">
+    Tasa de Retención (%) = [ (Clientes al final del periodo − Clientes nuevos captados) ÷ Clientes al inicio ] × 100<br>
+    <span class="text-slate-300">Ejemplo real: Inicias el año con 300 clientes activos, captas 120 nuevos y cierras con 280 activos → (280 − 120) ÷ 300 = <strong>53.3% de retención</strong> (perdiste 140 familias por falta de seguimiento).</span>
+</div>
+<p class="text-slate-700 leading-relaxed mb-4">
+Para llevar este indicador por encima del <strong>80% en 2027</strong>, aplica el <strong>Protocolo de Retención de 90 Días</strong> con cada paciente nuevo que pisa tu consultorio:
+</p>
+<ol class="list-decimal pl-6 space-y-2.5 text-slate-700 mb-6">
+    <li><strong>Día 0 (En recepción):</strong> Entrega su <a href="/carnet-vacunacion-digital-mascotas-qr" class="text-violet-700 font-bold underline">Carnet Digital QR por WhatsApp</a> en lugar de cartón y ofrece el Plan de Salud Preventiva mostrando el ahorro anual en vacunas y controles.</li>
+    <li><strong>Día 1 (24 horas post-consulta):</strong> Mensaje cálido de seguimiento clínico preguntando cómo evolucionó la mascota (sin vender nada; construye confianza médica).</li>
+    <li><strong>Día 30 (Control preventivo):</strong> Recordatorio automatizado de desparasitación o próxima dosis vacunal con enlace directo para agendar.</li>
+    <li><strong>Día 90 (Chequeo de bienestar):</strong> Invitación a control de peso, revisión dental (profilaxis) o baño dermatológico con beneficio preferencial de membresía.</li>
+</ol>
+
+<h2 id="errores-fidelizacion" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">7. Los 5 Errores que Destruyen la Retención de Clientes en una Clínica Veterinaria</h2>
+<ul class="list-disc pl-6 space-y-2 text-slate-700 mb-6">
+    <li><strong>Esperar a que el tutor llame por urgencia:</strong> Sin contacto preventivo, el cliente se siente un número más y busca la clínica más barata en Google cuando necesita una vacuna.</li>
+    <li><strong>No registrar la fecha exacta de la próxima vacuna o antiparasitario:</strong> Cada dosis sin recordatorio programado es una visita perdida hacia pet shops o competidores.</li>
+    <li><strong>Cobrar todo de golpe en una sola consulta:</strong> Dividir la medicina preventiva en una cuota mensual de $49.000 COP reduce la fricción de precio y asegura permanencia todo el año.</li>
+    <li><strong>No tener una ficha web ni WhatsApp rápido:</strong> Si el cliente busca tu clínica y no encuentra horarios ni canal de agendamiento claro, reserva en otra veterinaria.</li>
+    <li><strong>Administrar beneficios en cuaderno o Excel:</strong> Genera discusiones en mostrador y fugas de ingresos. Un <a href="/crear-clinica-veterinaria-gratis" class="text-violet-700 font-bold underline">software veterinario con prueba gratis de 15 días</a> elimina el error humano desde el primer día.</li>
+</ul>
+
 <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 my-8">
     <h3 class="text-xl font-bold text-blue-900 mb-2">Convierte a tu Clínica en un Hábito, no en una Emergencia</h3>
     <p class="text-blue-800 text-sm leading-relaxed mb-4">
@@ -440,15 +467,15 @@ HTML,
             [
                 'slug' => 'mejores-software-veterinarios-colombia-comparativa-2026',
                 'cluster' => 'saas',
-                'seo_title' => '5 Mejores Software Veterinarios en Colombia (Precios 2026)',
-                'title' => 'Los 5 Mejores Software Veterinarios en Colombia (2026): Comparativa de Precios y Funciones',
-                'excerpt' => 'Comparativa actualizada de software veterinario en Colombia (2026): precios en pesos, historias clínicas, planes de salud para mascotas, carnet digital QR en WhatsApp y herramientas con IA.',
+                'seo_title' => '5 Mejores Software Veterinarios en Colombia (Precios 2027)',
+                'title' => 'Los 5 Mejores Software Veterinarios en Colombia (2027): Comparativa de Precios y Funciones',
+                'excerpt' => 'Comparativa actualizada de software veterinario en Colombia (2027): precios en pesos, prueba gratis 15 días, planes de salud, carnet digital QR en WhatsApp e IA.',
                 'category' => 'Tecnología & Software',
                 'read_time' => '8 min de lectura',
                 'author' => 'Robinson R. & Equipo AviPetApp',
                 'author_role' => 'Ingeniero en Telecomunicaciones & CEO NODIA',
                 'published_at' => '2026-10-05',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => 'https://images.unsplash.com/photo-1516715094483-75da7dee9758?auto=format&fit=crop&w=1200&q=80',
                 'keywords' => [
                     'software veterinario',
@@ -633,15 +660,15 @@ HTML,
             [
                 'slug' => 'como-calcular-precio-planes-salud-veterinaria-plantilla-costos',
                 'cluster' => 'saas',
-                'seo_title' => 'Cómo Calcular Precios en tu Veterinaria + Calculadora 2026',
-                'title' => 'Cómo Calcular Precios en tu Veterinaria y Planes de Salud: Calculadora y Plantilla de Costos (Colombia 2026)',
-                'excerpt' => 'Calculadora interactiva y plantilla en pesos colombianos para calcular precios en tu clínica veterinaria: costos reales de vacunas, desparasitación, consulta médica y margen neto del 65%.',
+                'seo_title' => 'Cómo Calcular Precios en tu Veterinaria + Calculadora 2027',
+                'title' => 'Cómo Calcular Precios en tu Veterinaria y Planes de Salud: Calculadora y Plantilla de Costos (Colombia 2027)',
+                'excerpt' => 'Calculadora interactiva y plantilla en pesos colombianos (2027) para calcular precios en tu clínica veterinaria: costos reales de vacunas, consulta médica y margen neto del 65%.',
                 'category' => 'Finanzas & Rentabilidad',
                 'read_time' => '9 min de lectura',
                 'author' => 'Robinson R. & Equipo AviPetApp',
                 'author_role' => 'Ingeniero en Telecomunicaciones & Director Técnico',
                 'published_at' => '2026-10-08',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80',
                 'keywords' => [
                     'avipetapp',
@@ -884,15 +911,15 @@ HTML,
             [
                 'slug' => 'alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia',
                 'cluster' => 'biolab',
-                'seo_title' => 'Dermatitis y Picazón en Perros: Guía y Suplemento Natural',
-                'title' => 'Alergia, Dermatitis y Caída de Pelo en Perros: Guía del Eje Intestino-Piel y Suplemento Hipoalergénico en Colombia',
-                'excerpt' => '¿Por qué tu perro se rasca sin parar? Conoce el eje intestino-piel y el topper hipoalergénico AVIPET BioLab® ($69.900 con envío gratis y pago contraentrega).',
+                'seo_title' => 'Dermatitis y Picazón en Perros: Guía y Alivio (2027)',
+                'title' => 'Alergia, Dermatitis Atópica y Caída de Pelo en Perros: Guía del Eje Intestino-Piel y Suplemento Hipoalergénico (Colombia 2027)',
+                'excerpt' => '¿Tu perro se rasca sin parar? Conoce el eje intestino-piel, la dermatitis atópica y el topper hipoalergénico AVIPET BioLab® ($69.900 envío gratis contraentrega).',
                 'category' => 'Nutrición Clínica & BioLab®',
                 'read_time' => '6 min de lectura',
                 'author' => 'División Científica AVIPET BioLab®',
                 'author_role' => 'Biotecnología Nutricional & Salud Dermo-Digestiva',
                 'published_at' => '2026-10-25',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => '/images/biolab/hero-estudio-1-bolsa.webp',
                 'keywords' => [
                     'alergia en perros piel',
@@ -1009,15 +1036,15 @@ HTML,
             [
                 'slug' => 'perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion',
                 'cluster' => 'biolab',
-                'seo_title' => 'Mi Perro Se Lame las Patas Rojas: Causas y Alivio (2026)',
-                'title' => 'Mi Perro Se Lame Mucho las Patas Rojas y Se Muerde: Causas, Pododermatitis y Tratamiento en Colombia (2026)',
-                'excerpt' => '¿Tu perro se lame las patas y las tiene rojas? Descubre las causas reales (alergia y levaduras) y cómo aliviarlo desde la raíz. Envío gratis Colombia $69.900.',
+                'seo_title' => 'Mi Perro Se Lame las Patas Rojas: Causas y Alivio (2027)',
+                'title' => 'Mi Perro Se Lame Mucho las Patas Rojas y Se Muerde: Pododermatitis, Dermatitis Acral por Lamido y Solución (2027)',
+                'excerpt' => '¿Tu perro tiene las patas rojas y no deja de lamerse? Diferencia pododermatitis por levaduras de dermatitis acral por lamido y alívialo desde la raíz ($69.900).',
                 'category' => 'Dermatología Canina & BioLab®',
-                'read_time' => '7 min de lectura',
+                'read_time' => '8 min de lectura',
                 'author' => 'División Científica AVIPET BioLab®',
                 'author_role' => 'Biotecnología Nutricional & Salud Dermo-Digestiva',
                 'published_at' => '2026-11-11',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => '/images/biolab/empaque-frente-reverso.jpg',
                 'keywords' => [
                     'mi perro se lame mucho las patas',
@@ -1139,8 +1166,16 @@ A diferencia de los medicamentos corticoesteroides que deprimen el sistema inmun
 <ul class="list-disc pl-6 space-y-2 text-slate-700 mb-6">
     <li><strong>Ácido Láurico Dermo-Activo (1.8%):</strong> En el organismo se convierte en monolaurina, un lípido bioactivo que destruye la membrana lipídica de las levaduras (Malassezia) y bacterias oportunistas en las patas.</li>
     <li><strong>Matriz de Micro-Proteína Novel (40%):</strong> Cero pollo, res, soya o gluten. Fuente de aminoácidos puros que detienen la respuesta autoinmune cutánea.</li>
-    <li><strong>Omega 3-6-9 de Linaza Dorada:</strong> Desinflama la dermis y repara la almohadilla plantar reseca.</li>
+    <li><strong>Omega 3-6-9 de Linaza Dorada (7.0%):</strong> Desinflama la dermis y repara la almohadilla plantar reseca.</li>
 </ul>
+
+<h2 id="dermatitis-acral-lamido" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">3. ¿Pododermatitis Alérgica o Dermatitis Acral por Lamido?</h2>
+<p class="text-slate-700 leading-relaxed mb-4">
+Cuando el lamido lleva semanas sin controlarse, muchos perros desarrollan <strong>dermatitis acral por lamido</strong> (también llamada <em>granuloma por lamido</em>): una placa engrosada, sin pelo, roja o ulcerada en la parte frontal de la muñeca o el tarso. Aunque suele agravarse por ansiedad, en la mayoría de los casos el detonante inicial es una <strong>alergia alimentaria, dermatitis atópica o infección secundaria por bacterias y levaduras</strong>.
+</p>
+<p class="text-slate-700 leading-relaxed mb-6">
+Por eso el médico veterinario suele confirmar el origen con un <strong>tricograma o citología cutánea</strong>, mientras en casa blindas el eje intestino-piel eliminando proteínas reactivas y reforzando la barrera lipídica. Conoce más en nuestra guía clínica de <a href="/blog/dermatitis-atopica-acral-lamido-cheyletiella-perros-guia-tratamiento" class="text-emerald-800 font-bold underline">dermatitis atópica, acral por lamido, tricograma y Cheyletiella en perros</a>.
+</p>
 
 <div id="pedido-contraentrega-patas" class="bg-emerald-50 rounded-2xl p-6 sm:p-8 my-8 border-2 border-emerald-300 flex flex-col gap-5">
     <div class="space-y-2">
@@ -1164,15 +1199,15 @@ HTML,
             [
                 'slug' => 'alergia-al-pollo-en-perros-sintomas-piel-que-darle',
                 'cluster' => 'biolab',
-                'seo_title' => 'Alergia al Pollo en Perros: Síntomas y Qué Darle (Guía)',
-                'title' => 'Alergia al Pollo en Perros: Síntomas en Piel, Qué Concentrado o Suplemento Darle y Proteína Novel (Colombia)',
-                'excerpt' => '5 síntomas clave de alergia al pollo en perros (otitis, patas rojas, picazón) y qué suplemento sin pollo darle. AVIPET BioLab® $69.900 envío gratis contraentrega.',
+                'seo_title' => 'Alergia al Pollo en Perros: Síntomas y Qué Darle (2027)',
+                'title' => 'Alergia al Pollo en Perros (2027): Síntomas en Piel, Qué Concentrado o Suplemento Darle y Proteína Novel',
+                'excerpt' => '5 señales de que el pollo le da alergia a tu perro (otitis, patas rojas, picazón) y qué suplemento 0% pollo darle. AVIPET BioLab® $69.900 envío gratis contraentrega.',
                 'category' => 'Nutrición Clínica & Alergias',
                 'read_time' => '6 min de lectura',
                 'author' => 'División Científica AVIPET BioLab®',
                 'author_role' => 'Biotecnología Nutricional & Salud Dermo-Digestiva',
                 'published_at' => '2026-11-11',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => '/images/biolab/funnel-antes-despues.png',
                 'keywords' => [
                     'alergia al pollo en perros sintomas',
@@ -1238,15 +1273,15 @@ HTML,
             [
                 'slug' => 'caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia',
                 'cluster' => 'biolab',
-                'seo_title' => 'Caída de Pelo y Caspa en Perros: Qué Vitaminas Darle',
-                'title' => 'Caída de Pelo Excesiva en Perros, Caspa y Pelaje Opaco: Causas, Vitaminas y Suplementos en Colombia',
-                'excerpt' => '¿Tu perro bota mucho pelo y tiene caspa? Conoce las causas reales y el suplemento con Omega 3-6-9 y Ácido Láurico ($69.900 envío gratis contraentrega).',
+                'seo_title' => 'Caída de Pelo y Caspa en Perros: Qué Vitaminas Darle (2027)',
+                'title' => 'Caída de Pelo Excesiva en Perros, Caspa y Pelaje Opaco: Causas, Vitaminas y Suplementos (Colombia 2027)',
+                'excerpt' => '¿Tu perro bota mucho pelo y tiene caspa? Conoce las causas reales (déficit de Omega o Cheyletiella) y el suplemento AVIPET BioLab® ($69.900 envío gratis contraentrega).',
                 'category' => 'Salud Capilar & Piel Canina',
                 'read_time' => '6 min de lectura',
                 'author' => 'División Científica AVIPET BioLab®',
                 'author_role' => 'Biotecnología Nutricional & Salud Dermo-Digestiva',
                 'published_at' => '2026-11-11',
-                'updated_at' => '2026-11-27',
+                'updated_at' => '2027-01-01',
                 'image' => '/images/biolab/funnel-pack-trio.png',
                 'keywords' => [
                     'caida de pelo en perros que darle',
@@ -1294,6 +1329,127 @@ Mientras que la muda normal ocurre de forma homogénea, la caída patológica vi
             🚚 Pedir Contraentrega ($69.900 COP) →
         </a>
         <a href="https://wa.me/573235813942?text=Hola%20AVIPET%20BioLab,%20mi%20perro%20bota%20mucho%20pelo%20y%20quiero%20pedir%20Dermo%20%26%20Gut%20Superboost%20(%2469.900%20contraentrega)" target="_blank" class="inline-flex items-center justify-center px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-emerald-400/40 font-black text-sm rounded-xl transition">
+            📲 Pedir Contraentrega por WhatsApp
+        </a>
+    </div>
+</div>
+HTML,
+            ],
+            [
+                'slug' => 'dermatitis-atopica-acral-lamido-cheyletiella-perros-guia-tratamiento',
+                'cluster' => 'biolab',
+                'seo_title' => 'Dermatitis Atópica, Acral y Tricograma en Perros (2027)',
+                'title' => 'Dermatitis Atópica, Dermatitis Acral por Lamido, Cheyletiella y Tricograma en Perros: Guía Clínica y Soporte Nutricional (2027)',
+                'excerpt' => 'Guía veterinaria 2027 sobre dermatitis atópica en perros, dermatitis acral por lamido, caspa Cheyletiella, acantosis, qué revela un tricograma y cómo apoyar la piel desde el intestino.',
+                'category' => 'Dermatología Clínica & BioLab®',
+                'read_time' => '8 min de lectura',
+                'author' => 'División Científica AVIPET BioLab®',
+                'author_role' => 'Biotecnología Nutricional & Salud Dermo-Digestiva',
+                'published_at' => '2027-01-01',
+                'updated_at' => '2027-01-01',
+                'image' => '/images/biolab/hero-estudio-1-bolsa.webp',
+                'keywords' => [
+                    'dermatitis acral por lamido',
+                    'atopica perros',
+                    'dermatitis atopica en perros',
+                    'tricograma perro',
+                    'cheyletiella en perros',
+                    'acantosis en perros',
+                    'bifidobacterium animalis perros',
+                    'alimento para perros con problemas de piel',
+                    'suplemento piel perros colombia'
+                ],
+                'faqs' => [
+                    [
+                        'question' => '¿Para qué sirve un tricograma en perros con picazón o caída de pelo?',
+                        'answer' => 'El tricograma es un examen dermatológico rápido e indoloro en el que el veterinario observa pelos arrancados al microscopio para verificar si el perro se está rompiendo el pelo al morderse/lamerse, si existen esporas de hongos (dermatofitos), ácaros como Demodex o alteraciones en la fase de crecimiento folicular.'
+                    ],
+                    [
+                        'question' => '¿Qué es la dermatitis acral por lamido en perros?',
+                        'answer' => 'Es una lesión cutánea engrosada, roja y sin pelo causada por el lamido compulsivo repetitivo en una misma zona de la pata (carpo o tarso). Su tratamiento exitoso combina controlar la causa base (alergia alimentaria, dermatitis atópica o infección secundaria) con soporte nutricional para la barrera cutánea.'
+                    ],
+                    [
+                        'question' => '¿Cómo diferenciar la caspa común de la Cheyletiella en perros?',
+                        'answer' => 'La Cheyletiella ("caspa caminante") es un ácaro superficial muy contagioso que genera descamación seca abundante sobre el lomo y picazón variable. A diferencia de la seborrea nutricional, requiere diagnóstico veterinario por raspado o cinta adhesiva y antiparasitario específico, además de recuperación lipídica de la piel.'
+                    ],
+                    [
+                        'question' => '¿Qué es la acantosis nigricans (piel oscura y gruesa) en perros?',
+                        'answer' => 'La acantosis secundaria es el oscurecimiento y engrosamiento de la piel en axilas, ingle o cuello tras meses de inflamación crónica por alergias, dermatitis atópica o infecciones por Malassezia. Controlar la inflamación intestinal y tópica permite frenar su avance.'
+                    ],
+                    [
+                        'question' => '¿Cómo ayuda el eje intestino-piel y los prebióticos (junto con Bifidobacterium animalis) en perros atópicos?',
+                        'answer' => 'El 70% del sistema inmune canino reside en el intestino. Alimentar bacterias benéficas como Bifidobacterium animalis con prebióticos selectivos Gut-Care®, Omega 3-6-9 (7.0%), Ácido Láurico (1.8%) y Micro-Proteína Novel 0% pollo ayuda a modular la respuesta inflamatoria de la piel y fortalecer la barrera epidérmica.'
+                    ],
+                ],
+                'content' => <<<'HTML'
+<nav aria-label="Tabla de contenidos" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 my-6">
+    <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-3">Guía Dermatológica para Tutores y Clínicas (2027)</p>
+    <ol class="grid sm:grid-cols-2 gap-2 text-sm font-semibold text-slate-700 list-decimal pl-5">
+        <li><a href="#dermatitis-atopica-perros" class="hover:text-emerald-700 underline">Dermatitis atópica en perros: qué la dispara</a></li>
+        <li><a href="#acral-lamido" class="hover:text-emerald-700 underline">Dermatitis acral por lamido y acantosis (piel oscura)</a></li>
+        <li><a href="#tricograma-cheyletiella" class="hover:text-emerald-700 underline">Qué detecta un tricograma y la caspa Cheyletiella</a></li>
+        <li><a href="#microbiota-nutricion-piel" class="hover:text-emerald-700 underline">Microbiota (Bifidobacterium) y soporte nutricional 0% pollo</a></li>
+    </ol>
+</nav>
+
+<p class="lead text-lg text-slate-700 leading-relaxed font-medium mb-6">
+Cuando un perro lleva meses con rasquiña, piel oscurecida en las axilas, caspa persistente o heridas en las patas por lamerse sin parar, los baños cosméticos no alcanzan. Entender el diagnóstico dermatológico correcto —desde un <strong>tricograma</strong> hasta el rol del eje intestino-piel— es la clave para romper el ciclo de recaídas.
+</p>
+
+<h2 id="dermatitis-atopica-perros" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">1. Dermatitis Atópica en Perros: Por Qué Vuelve Cada Mes</h2>
+<p class="text-slate-700 leading-relaxed mb-4">
+La <strong>dermatitis atópica canina</strong> es una predisposición genética en la que la barrera lipídica de la piel presenta micro-fisuras que dejan entrar ácaros del polvo, pólenes y bacterias, provocando picazón intensa en <strong>orejas, axilas, barriga y entre los dedos de las patas</strong>. Razas como <strong>Bulldog Francés, Pitbull, Shih Tzu, Poodle, Pug y Golden Retriever</strong> lideran la consulta dermatológica en Colombia.
+</p>
+<p class="text-slate-700 leading-relaxed mb-6">
+El enfoque veterinario moderno combina el manejo clínico indicado por tu médico tratante con <strong>reparación diaria de la barrera cutánea desde el alimento</strong>: ácidos grasos esenciales Omega 3-6-9 biodisponibles, proteína novel sin pollo ni res y prebióticos que modulan la hiperreactividad inmune.
+</p>
+
+<h2 id="acral-lamido" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">2. Dermatitis Acral por Lamido y Acantosis (Piel Negra y Gruesa)</h2>
+<div class="grid md:grid-cols-2 gap-4 my-6">
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+        <span class="inline-block bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-full mb-2">Lesión Localizada en Patas</span>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Dermatitis Acral por Lamido</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Placa alopécica, rojiza y engrosada en la cara frontal del carpo o tarso causada por lamido persistente. Antes de asumir que es "solo ansiedad", se debe descartar alergia alimentaria, dolor articular o sobrecrecimiento bacteriano/fúngico.
+        </p>
+    </div>
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+        <span class="inline-block bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full mb-2">Signo de Inflamación Crónica</span>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Acantosis en Perros (Piel Oscura)</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Piel gruesa, hiperpigmentada (gris o negra) y con olor fuerte en axilas, ingle o cuello. En la gran mayoría de los casos es <strong>acantosis secundaria</strong> a dermatitis alérgica crónica o infección por levaduras (<em>Malassezia</em>).
+        </p>
+    </div>
+</div>
+
+<h2 id="tricograma-cheyletiella" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">3. Qué Revela un Tricograma en Perros y Cómo Identificar Cheyletiella</h2>
+<p class="text-slate-700 leading-relaxed mb-4">
+Cuando llevas a tu perro a consulta por pérdida de pelo o caspa severa, el dermatólogo veterinario realiza pruebas simples y rápidas para no adivinar:
+</p>
+<ul class="list-disc pl-6 space-y-2 text-slate-700 mb-6">
+    <li><strong>Tricograma en perro:</strong> consiste en examinar una pequeña muestra de pelos bajo el microscopio. Permite confirmar si las puntas están fracturadas por rascado/lamido (prurito oculto), detectar hongos (tiña) o evaluar la raíz folicular en alopecias endocrinas o nutricionales.</li>
+    <li><strong>Cheyletiella en perros ("caspa caminante"):</strong> ácaro superficial que produce descamación blanca seca muy abundante en el lomo. Requiere desparasitación externa dirigida por tu veterinario y limpieza del entorno, seguida de soporte de Omega 3-6-9 para regenerar la epidermis descamada.</li>
+</ul>
+
+<h2 id="microbiota-nutricion-piel" class="text-2xl font-bold text-slate-900 mt-8 mb-4 scroll-mt-24">4. Alimento para Perros con Problemas de Piel y Microbiota (Bifidobacterium)</h2>
+<p class="text-slate-700 leading-relaxed mb-4">
+Estudios veterinarios sobre el <strong>eje intestino-piel</strong> confirman que los perros con dermatitis atópica o alergias alimentarias presentan disbiosis intestinal (disminución de bacterias benéficas como <em>Bifidobacterium animalis</em>). Cuando fortaleces esa flora con <strong>prebióticos funcionales (MOS, Betaglucanos y fibra soluble de ahuyama)</strong> y eliminas proteínas reactivas como el pollo, el intestino reduce la cascada inflamatoria que termina en rascado y patas rojas.
+</p>
+<p class="text-slate-700 leading-relaxed mb-6">
+Si buscas reforzar el alimento diario de tu mascota sin gastar fortunas en dietas importadas, <strong>AVIPET BioLab® Dermo &amp; Gut Superboost (250g · 50 dosis)</strong> aporta 40% Micro-Proteína Novel 100% libre de pollo y res, <strong>7.0% Omega 3-6-9</strong> de Linaza Dorada, <strong>1.8% Ácido Láurico Dermo-Activo</strong> y complejo prebiótico Gut-Care®. Se mezcla en segundos con un poquito de agua tibia sobre su concentrado diario.
+</p>
+
+<div class="bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white rounded-2xl p-6 sm:p-8 my-8 border border-emerald-400/40 shadow-xl">
+    <span class="inline-block px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-black uppercase mb-2">🇨🇴 Envío Gratis Colombia · Pagas en Casa ($69.900)</span>
+    <h3 class="text-xl sm:text-2xl font-black mb-2">Refuerza la piel y microbiota de tu perro desde la raíz</h3>
+    <p class="text-xs sm:text-sm text-emerald-100 mb-5">
+        1 Bolsa de 250g (50 dosis): <strong>$69.900 COP</strong> · Pack Dúo (2 Bolsas): <strong>$109.900 COP</strong> · Tratamiento 90 Días (3 Bolsas): <strong>$149.900 COP</strong>. Incluye Guía Clínica PDF y acceso a Comunidad con Médica Veterinaria.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3">
+        <a href="/biolab/dermo-gut-superboost" class="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm rounded-xl shadow-lg transition">
+            🚚 Pedir Contraentrega ($69.900) →
+        </a>
+        <a href="https://wa.me/573235813942?text=Hola%20AVIPET%20BioLab,%20le%C3%AD%20la%20gu%C3%ADa%20de%20dermatitis%20at%C3%B3pica%20y%20quiero%20pedir%20Dermo%20%26%20Gut%20Superboost%20(%2469.900%20contraentrega)" target="_blank" class="inline-flex items-center justify-center px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-emerald-400/40 font-black text-sm rounded-xl transition">
             📲 Pedir Contraentrega por WhatsApp
         </a>
     </div>

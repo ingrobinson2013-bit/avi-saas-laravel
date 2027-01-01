@@ -1,13 +1,15 @@
 @php
     $gaId = config('services.analytics.google_tag_id', 'G-YRPKPVXZ2T');
     $isBreed = ($mode ?? 'breed') === 'breed';
+    $shortSymptom = $symptom['title_short'] ?? $symptom['short'];
     if ($isBreed) {
-        $pageTitle = "{$symptom['short']} en {$breed['name']}: Causas y Dosis";
-        $metaDesc = "{$symptom['short']} en {$breed['name']} ({$breed['weight_range']}): dosis exacta ({$breed['scoop_label']}), causas y solución hipoalergénica. \$69.900 envío gratis contraentrega.";
+        $shortBreed = $breed['slug'] === 'gatos' ? 'Gatos' : ($breed['slug'] === 'poodle' ? 'Poodle' : ($breed['slug'] === 'pug' ? 'Pug' : $breed['name']));
+        $pageTitle = "{$shortSymptom} en {$shortBreed}: Síntomas y Dosis";
+        $metaDesc = "{$symptom['short']} en {$breed['name']} ({$breed['weight_range']}): dosis exacta ({$breed['scoop_label']}), causas y alivio 0% pollo. \$69.900 envío gratis contraentrega.";
         $h1 = "{$symptom['title_prefix']} en {$breed['name']}";
         $subjectName = $breed['name'];
     } else {
-        $pageTitle = "{$symptom['short']} en {$city['name']} | Envío Gratis";
+        $pageTitle = "{$shortSymptom} Perros en {$city['name']} (\$69.900)";
         $metaDesc = "Compra AVIPET BioLab® Dermo & Gut Superboost en {$city['name']} (\$69.900 envío gratis contraentrega, {$city['delivery_eta']}). {$symptom['meta_hook']}";
         $h1 = "{$problem['title']} en {$city['name']}";
         $subjectName = $city['name'];
@@ -90,14 +92,30 @@
         '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => 'AVIPET BioLab® Dermo & Gut Superboost (250g)',
-        'description' => 'Suplemento nutricional biotecnológico 3 en 1 en polvo bio-activo hipoalergénico para piel, patas, pelaje y digestión de perros y gatos.',
+        'image' => [
+            'https://biolab.avipetapp.com/images/biolab/hero-estudio-1-bolsa.jpg',
+            'https://biolab.avipetapp.com/images/biolab/empaque-frente-reverso.jpg',
+        ],
+        'description' => 'Suplemento nutricional biotecnológico 3 en 1 en polvo bio-activo hipoalergénico para piel, patas, pelaje y digestión de perros y gatos. 0% pollo y sin granos.',
         'brand' => ['@type' => 'Brand', 'name' => 'AVIPET BioLab®'],
+        'aggregateRating' => [
+            '@type' => 'AggregateRating',
+            'ratingValue' => '4.9',
+            'bestRating' => '5.0',
+            'ratingCount' => '148',
+        ],
         'offers' => [
             '@type' => 'Offer',
             'priceCurrency' => 'COP',
             'price' => '69900',
+            'priceValidUntil' => '2027-12-31',
             'availability' => 'https://schema.org/InStock',
-            'url' => 'https://biolab.avipetapp.com/dermo-gut-superboost',
+            'url' => 'https://avipetapp.com/biolab/dermo-gut-superboost',
+            'shippingDetails' => [
+                '@type' => 'OfferShippingDetails',
+                'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => 'COP'],
+                'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'CO'],
+            ],
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
@@ -139,7 +157,7 @@
 
         <article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
             <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-1 rounded-full text-xs font-extrabold">
-                <span>🔬 Guía Veterinaria Colombia 2026</span>
+                <span>🔬 Guía Veterinaria Colombia 2027</span>
                 <span>•</span>
                 <span>0% Pollo • Polvo Bio-Activo</span>
             </div>
@@ -263,7 +281,7 @@
                 'lamido-de-patas' => ['/blog/perro-se-lame-las-patas-rojas-pododermatitis-alergia-solucion', 'Guía completa: Mi perro se lame mucho las patas rojas'],
                 'alergia-al-pollo' => ['/blog/alergia-al-pollo-en-perros-sintomas-piel-que-darle', 'Guía completa: Alergia al pollo en perros (síntomas y qué darle)'],
                 'caida-de-pelo-y-caspa' => ['/blog/caida-de-pelo-perros-caspa-pelaje-opaco-vitaminas-colombia', 'Guía completa: Caída de pelo y caspa en perros'],
-                'picazon-y-dermatitis' => ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa: Dermatitis, picazón y eje intestino-piel'],
+                'picazon-y-dermatitis' => ['/blog/dermatitis-atopica-acral-lamido-cheyletiella-perros-guia-tratamiento', 'Guía completa: Dermatitis atópica, acral por lamido y tricograma en perros'],
                 'heces-blandas-y-gastritis' => ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa: Eje intestino-piel y salud digestiva'],
             ];
             [$pillarUrl, $pillarLabel] = $pillarBlogMap[$symptom['slug']] ?? ['/blog/alergia-dermatitis-picazon-perros-suplemento-hipoalergenico-colombia', 'Guía completa de salud dermo-digestiva'];

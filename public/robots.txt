@@ -43,4 +43,3 @@ Disallow: /registro-clinica
 Disallow: /api/
 
 Sitemap: https://avipetapp.com/sitemap.xml
-Sitemap: https://biolab.avipetapp.com/sitemap.xml

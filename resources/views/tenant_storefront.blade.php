@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
+        $isIndexableTenant = \App\Services\TenantLocalSeoService::isIndexableTenant($tenant);
         $isPilot = ($tenant->slug === 'vet-pet-patitas');
         $canonicalUrl = rtrim($tenant->base_url, '/') . '/';
         $favIcon = $canonicalUrl . 'clinic-favicon.webp';
@@ -25,7 +26,7 @@
     <title>{{ $seoTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="keywords" content="veterinaria {{ strtolower($city ?: 'colombia') }}, veterinarias cajica, veterinaria a domicilio cajica chia, {{ strtolower($tenant->name) }}, clinica veterinaria {{ strtolower($city) }}, profilaxis perros, bano para gatos veterinaria, vacunas perros gatos {{ strtolower($city) }}, planes de salud mascotas, carnet digital mascotas">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="{{ $isIndexableTenant ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, nofollow' }}">
     <meta name="application-name" content="{{ $shortBrandName }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" type="image/webp" sizes="192x192" href="{{ $favIcon }}">
@@ -207,6 +208,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     @php
+        $isIndexableTenant = \App\Services\TenantLocalSeoService::isIndexableTenant($tenant);
         $isPilot = ($tenant->slug === 'vet-pet-patitas');
         $brandName = $tenant->branding['brand_name'] ?? $tenant->name ?? 'Vet-Pet Patitas';
         $primaryColor = $tenant->branding['primary_color'] ?? ($isPilot ? '#0080ff' : '#0D9488');
