@@ -373,11 +373,28 @@ export default function DermoGutSuperboost({ product }: Props) {
                     w.fbq('track', eventName, params || {});
                 }
             }
-            if (typeof w.gtag === 'function') {
-                w.gtag('event', eventName, params || {});
-            }
         } catch {
             // ignore tracking errors if blocked by browser extension
+        }
+    };
+
+    const getGa4Sku = (pkgId: string): string => {
+        if (pkgId === '2_bolsas') return 'BIOLAB-DGS-DUO-500G';
+        if (pkgId === '3_bolsas') return 'BIOLAB-DGS-TRIO-750G';
+        return 'BIOLAB-DGS-250G';
+    };
+
+    const trackGa4Ecommerce = (
+        eventName: 'view_item' | 'add_to_cart' | 'begin_checkout' | 'purchase',
+        payload: Record<string, any>
+    ) => {
+        try {
+            const w = window as any;
+            if (typeof w.gtag === 'function') {
+                w.gtag('event', eventName, payload);
+            }
+        } catch {
+            // ignore GA4 errors if blocked
         }
     };
 
@@ -427,12 +444,71 @@ export default function DermoGutSuperboost({ product }: Props) {
         try {
             const params = new URLSearchParams(window.location.search);
             const attr: Record<string, string> = {};
-            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ad_name', 'adset_name', 'campaign_name', 'fbclid'].forEach((k) => {
+            [
+                'utm_source',
+                'utm_medium',
+                'utm_campaign',
+                'utm_content',
+                'utm_term',
+                'ad_name',
+                'adset_name',
+                'campaign_name',
+                'fbclid',
+                'srsltid',
+                'gclid',
+                'gbraid',
+                'wbraid',
+            ].forEach((k) => {
                 const val = params.get(k);
                 if (val) attr[k] = val;
             });
             if (params.get('ad') && !attr['utm_content']) attr['utm_content'] = params.get('ad')!;
             if (params.get('adset') && !attr['utm_term']) attr['utm_term'] = params.get('adset')!;
+
+            const rawReferrer = (document.referrer || '').trim();
+            if (rawReferrer) {
+                attr['referrer'] = rawReferrer.slice(0, 300);
+            }
+
+            const srcLower = (attr['utm_source'] || '').toLowerCase();
+            const medLower = (attr['utm_medium'] || '').toLowerCase();
+            const refLower = rawReferrer.toLowerCase();
+
+            if (attr['srsltid'] || (srcLower === 'google_shopping' && medLower === 'free_listing')) {
+                attr['traffic_channel'] = 'google_shopping_free';
+                if (!attr['utm_source']) attr['utm_source'] = 'google_shopping';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'free_listing';
+            } else if (
+                attr['gclid'] ||
+                attr['gbraid'] ||
+                attr['wbraid'] ||
+                (srcLower.includes('google') && ['cpc', 'ppc', 'paid', 'paid_search', 'pmax', 'shopping_ads'].includes(medLower))
+            ) {
+                attr['traffic_channel'] = 'google_ads';
+                if (!attr['utm_source']) attr['utm_source'] = 'google';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'cpc';
+            } else if (
+                attr['fbclid'] ||
+                ['fb', 'facebook', 'ig', 'instagram', 'meta'].some((k) => srcLower.includes(k))
+            ) {
+                attr['traffic_channel'] = 'meta_ads';
+            } else if (refLower.includes('google.') && !refLower.includes('avipetapp.com')) {
+                attr['traffic_channel'] = 'google_organic';
+                if (!attr['utm_source']) attr['utm_source'] = 'google';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'organic';
+            } else if (
+                refLower.includes('avipetapp.com/blog') ||
+                refLower.includes('avipetapp.com/salud-mascotas') ||
+                srcLower.includes('avipetapp_seo')
+            ) {
+                attr['traffic_channel'] = 'seo_blog_interno';
+                if (!attr['utm_source']) attr['utm_source'] = 'avipetapp_seo';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'internal_seo';
+            } else if (refLower.includes('bing.') || refLower.includes('yahoo.') || refLower.includes('duckduckgo.')) {
+                attr['traffic_channel'] = 'google_organic';
+                if (!attr['utm_source']) attr['utm_source'] = 'search_organic';
+                if (!attr['utm_medium']) attr['utm_medium'] = 'organic';
+            }
 
             let saved: Record<string, string> = {};
             try {
@@ -490,6 +566,24 @@ export default function DermoGutSuperboost({ product }: Props) {
             content_type: 'product',
             value: 69900,
             currency: 'COP',
+        });
+
+        const initialPack = new URLSearchParams(window.location.search).get('pack')?.toLowerCase() || '';
+        const initialPkgId = initialPack === 'duo' ? '2_bolsas' : initialPack === 'trio' ? '3_bolsas' : '1_bolsa';
+        const initialPkg = packages.find((p) => p.id === initialPkgId) || packages[0];
+        trackGa4Ecommerce('view_item', {
+            currency: 'COP',
+            value: initialPkg.price,
+            items: [
+                {
+                    item_id: getGa4Sku(initialPkg.id),
+                    item_name: initialPkg.name,
+                    item_brand: 'AVIPET BioLab',
+                    item_category: 'Suplementos Mascotas',
+                    price: initialPkg.price,
+                    quantity: 1,
+                },
+            ],
         });
 
         try {
@@ -632,6 +726,22 @@ export default function DermoGutSuperboost({ product }: Props) {
         };
         trackMetaPixel('AddToCart', eventPayload);
         trackMetaPixel('InitiateCheckout', eventPayload);
+        const ga4CheckoutPayload = {
+            currency: 'COP',
+            value: targetPkg.price,
+            items: [
+                {
+                    item_id: getGa4Sku(targetPkg.id),
+                    item_name: targetPkg.name,
+                    item_brand: 'AVIPET BioLab',
+                    item_category: 'Suplementos Mascotas',
+                    price: targetPkg.price,
+                    quantity: 1,
+                },
+            ],
+        };
+        trackGa4Ecommerce('add_to_cart', ga4CheckoutPayload);
+        trackGa4Ecommerce('begin_checkout', ga4CheckoutPayload);
     };
 
     const inferDepartmentFromCity = (rawCity: string): string => {
@@ -773,6 +883,23 @@ export default function DermoGutSuperboost({ product }: Props) {
                 trackMetaPixel('Purchase', conversionPayload, response.data.order_code);
                 trackMetaPixel('SubmitApplication', conversionPayload);
                 trackMetaPixel('Lead', conversionPayload);
+                trackGa4Ecommerce('purchase', {
+                    transaction_id: response.data.order_code,
+                    currency: 'COP',
+                    value: purchaseValue,
+                    shipping: 0,
+                    payment_type: paymentMode === 'prepaid' ? 'anticipado_nequi_breb' : 'contraentrega',
+                    items: [
+                        {
+                            item_id: getGa4Sku(selectedPkg.id),
+                            item_name: selectedPkg.name,
+                            item_brand: 'AVIPET BioLab',
+                            item_category: 'Suplementos Mascotas',
+                            price: purchaseValue,
+                            quantity: 1,
+                        },
+                    ],
+                });
 
                 // Respaldo inmediato vía GET Image Pixel por si el navegador in-app de Facebook cambia rápido a WhatsApp
                 try {

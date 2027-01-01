@@ -17,6 +17,92 @@ use Inertia\Inertia;
 class BioLabController extends Controller
 {
     /**
+     * Clasifica el canal real de adquisición de un pedido o carrito (Google Shopping Gratis, Google SEO, Google Ads, Meta Ads, Blog Interno o Directo)
+     */
+    public static function resolveTrafficChannel(array $item): string
+    {
+        $explicit = strtolower(trim((string) ($item['traffic_channel'] ?? '')));
+        if (in_array($explicit, ['google_shopping_free', 'google_ads', 'google_organic', 'seo_blog_interno', 'meta_ads', 'direct'], true)) {
+            return $explicit;
+        }
+
+        $src = strtolower(trim((string) ($item['utm_source'] ?? '')));
+        $med = strtolower(trim((string) ($item['utm_medium'] ?? '')));
+        $ref = strtolower(trim((string) ($item['referrer'] ?? '')));
+        $host = strtolower(trim((string) ($item['host'] ?? '')));
+
+        if (!empty($item['srsltid']) || ($src === 'google_shopping' && $med === 'free_listing')) {
+            return 'google_shopping_free';
+        }
+        if (
+            !empty($item['gclid'])
+            || !empty($item['gbraid'])
+            || !empty($item['wbraid'])
+            || (str_contains($src, 'google') && in_array($med, ['cpc', 'ppc', 'paid', 'paid_search', 'pmax', 'shopping_ads'], true))
+        ) {
+            return 'google_ads';
+        }
+        if (
+            !empty($item['fbclid'])
+            || !empty($item['utm_content'])
+            || !empty($item['ad_name'])
+            || str_contains($src, 'fb')
+            || str_contains($src, 'facebook')
+            || str_contains($src, 'ig')
+            || str_contains($src, 'instagram')
+            || str_contains($src, 'meta')
+        ) {
+            return 'meta_ads';
+        }
+        if (str_contains($ref, 'avipetapp.com/blog') || str_contains($ref, 'avipetapp.com/salud-mascotas') || str_contains($src, 'avipetapp_seo')) {
+            return 'seo_blog_interno';
+        }
+        if (str_contains($ref, 'google.') || ($src === 'google' && $med === 'organic') || $src === 'search_organic') {
+            return 'google_organic';
+        }
+        if (str_starts_with($host, 'biolab.')) {
+            return 'meta_ads';
+        }
+        return 'direct';
+    }
+
+    public static function trafficChannelMeta(string $channel): array
+    {
+        return match ($channel) {
+            'google_shopping_free' => [
+                'label' => 'Google Shopping Gratis',
+                'emoji' => '🛍️',
+                'badge_class' => 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40',
+            ],
+            'google_ads' => [
+                'label' => 'Google Ads',
+                'emoji' => '💰',
+                'badge_class' => 'bg-sky-500/20 text-sky-200 border border-sky-400/40',
+            ],
+            'google_organic' => [
+                'label' => 'Google Orgánico (SEO)',
+                'emoji' => '🔍',
+                'badge_class' => 'bg-teal-500/20 text-teal-200 border border-teal-400/40',
+            ],
+            'seo_blog_interno' => [
+                'label' => 'Blog / Guías SEO AviPetApp',
+                'emoji' => '🐾',
+                'badge_class' => 'bg-violet-500/20 text-violet-200 border border-violet-400/40',
+            ],
+            'meta_ads' => [
+                'label' => 'Meta Ads (FB / IG)',
+                'emoji' => '📣',
+                'badge_class' => 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40',
+            ],
+            default => [
+                'label' => 'Directo / WhatsApp',
+                'emoji' => '🌐',
+                'badge_class' => 'bg-slate-800 text-slate-300 border border-slate-700',
+            ],
+        };
+    }
+
+    /**
      * Renderiza la Tienda Oficial General (Flagship Storefront) en https://biolab.avipetapp.com
      */
     public function storeHome(Request $request)
@@ -208,7 +294,13 @@ class BioLabController extends Controller
             'utm_content' => $request->input('utm_content') ?: ($request->input('ad_name') ?: $request->input('ad')),
             'utm_term' => $request->input('utm_term') ?: ($request->input('adset_name') ?: $request->input('adset')),
             'fbclid' => $request->input('fbclid'),
+            'srsltid' => $request->input('srsltid'),
+            'gclid' => $request->input('gclid') ?: ($request->input('gbraid') ?: $request->input('wbraid')),
+            'referrer' => $request->input('referrer'),
+            'traffic_channel' => $request->input('traffic_channel'),
         ];
+        $orderPayload['traffic_channel'] = self::resolveTrafficChannel($orderPayload);
+        $channelMeta = self::trafficChannelMeta($orderPayload['traffic_channel']);
 
         // 1. Guardar en almacén durable PostgreSQL (app_json_stores) + Cache y limpiar de carritos abandonados si estaba allí
         try {
@@ -245,7 +337,7 @@ class BioLabController extends Controller
         // 1.6 Notificación Push PWA en segundo plano a dispositivos suscritos
         try {
             $pushTag = $paymentMode === 'prepaid' ? '⚡ ANTICIPADO ' : '';
-            $pushBody = "{$pushTag}{$orderPayload['customer_name']} • {$orderPayload['formatted_total']} ({$orderPayload['city']}) — {$orderPayload['bundle_title']}";
+            $pushBody = "{$pushTag}{$orderPayload['customer_name']} • {$orderPayload['formatted_total']} ({$orderPayload['city']}) — {$channelMeta['emoji']} {$channelMeta['label']}";
             WebPushService::sendToAll([
                 'title' => $paymentMode === 'prepaid' ? "⚡ ¡Pedido Anticipado {$orderCode}!" : "🛒 ¡Nuevo Pedido {$orderCode}!",
                 'body' => $pushBody,
@@ -300,6 +392,8 @@ class BioLabController extends Controller
                     . "Producto: AVIPET BioLab® — Dermo & Gut Superboost\n"
                     . "Presentación: {$selectedBundle['title']}\n"
                     . "Modalidad Dropi: {$orderPayload['dropi_shipping_type']}\n"
+                    . "Canal de Origen: {$channelMeta['emoji']} {$channelMeta['label']}" . (!empty($orderPayload['utm_campaign']) ? " ({$orderPayload['utm_campaign']})" : '') . "\n"
+                    . "Dominio de Entrada: {$orderPayload['host']}\n"
                     . "Bono Guía PDF + Despacho Prioritario: " . ($hasOrderBump ? 'SÍ INCLUIDO (GRATIS)' : 'No seleccionado') . "\n"
                     . "{$mailTotalLine}\n"
                     . "Método: {$orderPayload['payment_method']}\n\n"
@@ -397,10 +491,16 @@ class BioLabController extends Controller
             'utm_content' => $request->input('utm_content') ?: ($request->input('ad_name') ?: $request->input('ad')),
             'utm_term' => $request->input('utm_term') ?: ($request->input('adset_name') ?: $request->input('adset')),
             'fbclid' => $request->input('fbclid'),
+            'srsltid' => $request->input('srsltid'),
+            'gclid' => $request->input('gclid') ?: ($request->input('gbraid') ?: $request->input('wbraid')),
+            'referrer' => $request->input('referrer'),
+            'host' => $request->getHost(),
+            'traffic_channel' => $request->input('traffic_channel'),
             'whatsapp_recovery_url' => 'https://wa.me/57' . $cleanPhone . '?text=' . rawurlencode(
                 "Hola 🐾 Vimos que estabas pidiendo tu *DERMO & GUT SUPERBOOST®* de *AVIPET BioLab®* con Envío Gratis y Pago Contraentrega. ¿Te ayudo por aquí a confirmar tu dirección de entrega?"
             ),
         ];
+        $leadPayload['traffic_channel'] = self::resolveTrafficChannel($leadPayload);
 
         try {
             $leads = PersistentJsonStore::get('biolab_leads_cache', 'biolab_leads.json', []);
@@ -579,6 +679,35 @@ class BioLabController extends Controller
             $allHeatmap = $aggregateHeatmap($sessions);
             $todayHeatmap = $aggregateHeatmap($todaySessions);
             $heatmap = $todayHeatmap; // default
+
+            $aggregateChannels = function (array $ordersList, array $leadsList): array {
+                $buckets = [
+                    'google_shopping_free' => ['orders' => 0, 'revenue' => 0, 'leads' => 0],
+                    'google_seo' => ['orders' => 0, 'revenue' => 0, 'leads' => 0],
+                    'google_ads' => ['orders' => 0, 'revenue' => 0, 'leads' => 0],
+                    'meta_direct' => ['orders' => 0, 'revenue' => 0, 'leads' => 0],
+                ];
+                $mapBucket = function (string $ch): string {
+                    return match ($ch) {
+                        'google_shopping_free' => 'google_shopping_free',
+                        'google_organic', 'seo_blog_interno' => 'google_seo',
+                        'google_ads' => 'google_ads',
+                        default => 'meta_direct',
+                    };
+                };
+                foreach ($ordersList as $o) {
+                    $b = $mapBucket(self::resolveTrafficChannel($o));
+                    $buckets[$b]['orders']++;
+                    $buckets[$b]['revenue'] += (int) ($o['total_cop'] ?? 0);
+                }
+                foreach ($leadsList as $l) {
+                    $b = $mapBucket(self::resolveTrafficChannel($l));
+                    $buckets[$b]['leads']++;
+                }
+                return $buckets;
+            };
+            $todayChannels = $aggregateChannels($todayOrders, $todayLeads);
+            $allChannels = $aggregateChannels($orders, $leads);
         }
 
         if ($request->query('format') === 'json') {
@@ -616,6 +745,8 @@ class BioLabController extends Controller
             'allLeads' => $leads,
             'todayHeatmap' => $todayHeatmap ?? [],
             'allHeatmap' => $allHeatmap ?? [],
+            'todayChannels' => $todayChannels ?? [],
+            'allChannels' => $allChannels ?? [],
             'todayDate' => isset($bogotaNow) ? $bogotaNow->format('d/m/Y') : now()->format('d/m/Y'),
             'vapidPublicKey' => $vapidPublicKey,
             'financeConfig' => $financeConfig,
@@ -1444,6 +1575,10 @@ class BioLabController extends Controller
             'utm_content' => $targetLead['utm_content'] ?? null,
             'utm_term' => $targetLead['utm_term'] ?? null,
             'fbclid' => $targetLead['fbclid'] ?? null,
+            'srsltid' => $targetLead['srsltid'] ?? null,
+            'gclid' => $targetLead['gclid'] ?? null,
+            'referrer' => $targetLead['referrer'] ?? null,
+            'traffic_channel' => self::resolveTrafficChannel($targetLead),
         ];
 
         $capiResult = $this->sendMetaCapiPurchase($request, $orderPayload, (int) $selectedBundle['bags']);

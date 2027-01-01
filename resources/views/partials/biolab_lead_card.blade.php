@@ -30,6 +30,8 @@
     $adsetParam = $lead['utm_term'] ?? $lead['adset_name'] ?? $lead['adset'] ?? '';
     $campParam = $lead['utm_campaign'] ?? $lead['campaign_name'] ?? '';
     $srcParam = $lead['utm_source'] ?? '';
+    $channelKey = \App\Http\Controllers\BioLabController::resolveTrafficChannel($lead);
+    $channelMeta = \App\Http\Controllers\BioLabController::trafficChannelMeta($channelKey);
 @endphp
 
 <div class="bg-slate-900 border-2 border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
@@ -56,17 +58,16 @@
 
             <!-- ORIGIN ATTRIBUTION -->
             <div class="pt-2 mt-2 border-t border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="{{ $channelMeta['badge_class'] }} px-2 py-0.5 rounded-md font-extrabold">
+                    {{ $channelMeta['emoji'] }} {{ $channelMeta['label'] }}
+                </span>
                 @if($adParam)
                     <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-md font-bold">
                         🎯 Anuncio: <strong>{{ $adParam }}</strong>
                     </span>
-                @elseif($srcParam)
+                @elseif($srcParam && !in_array($channelKey, ['google_shopping_free', 'google_organic', 'google_ads', 'seo_blog_interno'], true))
                     <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-bold">
                         📢 Fuente: <strong>{{ $srcParam }}</strong>
-                    </span>
-                @else
-                    <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded-md font-semibold">
-                        🌐 Tráfico Meta Ads / Directo
                     </span>
                 @endif
                 @if($adsetParam)

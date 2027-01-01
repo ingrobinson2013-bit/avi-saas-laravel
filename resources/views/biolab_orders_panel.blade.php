@@ -240,6 +240,38 @@
                     </div>
                 </div>
 
+                <!-- CHANNEL ATTRIBUTION TODAY -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-300">
+                            📊 Ventas y Carritos por Canal (Hoy — Google vs Meta)
+                        </span>
+                        <span class="text-[11px] text-slate-400">Detecta automático <code class="text-emerald-300">srsltid</code>, <code class="text-sky-300">gclid</code>, SEO y Meta</span>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-emerald-300">🛍️ Google Shopping Gratis</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_shopping_free']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-teal-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-teal-300">🔍 Google SEO &amp; Blog</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_seo']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-sky-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-sky-300">💰 Google Ads</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_ads']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-indigo-300">📣 Meta Ads / Directo</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['meta_direct']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $todayChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- HEATMAP TODAY -->
                 <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -384,6 +416,37 @@
                             <span>Ganancia neta est.: <strong id="all-net-profit-inline" class="text-emerald-400 font-black">$0</strong></span>
                             <button type="button" onclick="switchTab('costos')" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">Costos →</button>
                         </p>
+                    </div>
+                </div>
+
+                <!-- CHANNEL ATTRIBUTION ALL -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-300">
+                            📊 Ventas y Carritos por Canal (Histórico — Google vs Meta)
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-emerald-300">🛍️ Google Shopping Gratis</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_shopping_free']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-teal-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-teal-300">🔍 Google SEO &amp; Blog</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_seo']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-sky-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-sky-300">💰 Google Ads</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_ads']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                        <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3">
+                            <p class="font-extrabold text-indigo-300">📣 Meta Ads / Directo</p>
+                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['meta_direct']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $allChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
                     </div>
                 </div>
 
