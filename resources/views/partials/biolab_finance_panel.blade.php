@@ -29,114 +29,102 @@
 <!-- VIEW: COSTOS DE PRODUCCIÓN, RENTABILIDAD Y PUNTO DE EQUILIBRIO -->
 <div id="view-costos" class="space-y-6 hidden">
     <!-- BARRA DE CONTROL Y GUARDADO -->
-    <div class="bg-gradient-to-r from-emerald-950/90 via-slate-900 to-indigo-950/90 border border-emerald-500/30 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div>
-            <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg sm:text-xl font-black text-white">
-                    💰 Panel de Costos de Producción, Ganancia y Punto de Equilibrio
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-base sm:text-lg font-bold tracking-tight text-[#15213B]">
+                    Costos de producción, márgenes y punto de equilibrio
                 </h2>
-                <span id="fin-dirty-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                    ● Cambios sin guardar
+                <span id="fin-dirty-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#B45309] border border-amber-200">
+                    Cambios sin guardar
                 </span>
-                <span id="fin-saved-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    ✅ Sincronizado
+                <span id="fin-saved-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200">
+                    Sincronizado
                 </span>
             </div>
-            <p class="text-xs text-slate-300 mt-1">
-                Edita tus insumos, empaque, flete contraentrega, devoluciones, CPA de Meta Ads y gastos fijos. Todo recalcula al instante y se guarda en la base de datos.
+            <p class="text-xs text-[#5C6B85] mt-1">
+                Ajusta insumos, empaque, logística contraentrega, tasa de devoluciones, CPA de pauta y gastos fijos. Todo se recalcula al instante.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <button
                 type="button"
                 onclick="copyFinanceSummary()"
-                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer"
+                class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-medium text-xs transition cursor-pointer"
             >
-                📋 Copiar Resumen
+                Copiar resumen
             </button>
             <button
                 type="button"
                 onclick="resetFinanceConfigServer()"
-                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 font-bold text-xs transition cursor-pointer"
+                class="px-3.5 py-2 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-[#5C6B85] hover:text-[#B91C1C] font-medium text-xs transition cursor-pointer"
             >
-                ↺ Restaurar Base
+                Restaurar base
             </button>
             <button
                 type="button"
                 id="fin-save-btn"
                 onclick="saveFinanceConfigServer()"
-                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition cursor-pointer"
+                class="px-4 py-2 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
             >
-                💾 Guardar Precios en Servidor
+                Guardar configuración
             </button>
         </div>
     </div>
 
     <!-- KPI RESUMEN EJECUTIVO -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
-                🧪 Costo Producción / Bolsa
-            </span>
-            <div id="kpi-cogs-bag" class="text-2xl sm:text-3xl font-black text-white mt-1 tabular-nums">$0</div>
-            <p id="kpi-cogs-sub" class="text-[11px] text-slate-400 mt-1">Materia prima + merma + empaque + M.O.</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="text-xs font-medium text-[#5C6B85]">Costo producción / bolsa</span>
+            <div id="kpi-cogs-bag" class="text-2xl font-bold tracking-tight text-[#15213B] mt-1.5 tabular-nums">$0</div>
+            <p id="kpi-cogs-sub" class="text-[11px] text-[#5C6B85] mt-1">Materia prima + merma + empaque + M.O.</p>
         </div>
 
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
-                💵 Ganancia Neta (1 Bolsa)
-            </span>
-            <div id="kpi-net-1bag" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 tabular-nums">$0</div>
-            <p id="kpi-net-1bag-sub" class="text-[11px] text-slate-400 mt-1">Margen neto: 0% • CPA máx: $0</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="text-xs font-medium text-[#5C6B85]">Utilidad neta (1 bolsa)</span>
+            <div id="kpi-net-1bag" class="text-2xl font-bold tracking-tight text-[#0F766E] mt-1.5 tabular-nums">$0</div>
+            <p id="kpi-net-1bag-sub" class="text-[11px] text-[#5C6B85] mt-1">Margen neto: 0% · CPA máx: $0</p>
         </div>
 
-        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">
-                🔥 Ganancia Promedio / Pedido
-            </span>
-            <div id="kpi-net-blended" class="text-2xl sm:text-3xl font-black text-indigo-300 mt-1 tabular-nums">$0</div>
-            <p id="kpi-net-blended-sub" class="text-[11px] text-slate-400 mt-1">Según tu mezcla de 1, 2 y 3 bolsas</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="text-xs font-medium text-[#5C6B85]">Utilidad promedio / pedido</span>
+            <div id="kpi-net-blended" class="text-2xl font-bold tracking-tight text-[#6D28D9] mt-1.5 tabular-nums">$0</div>
+            <p id="kpi-net-blended-sub" class="text-[11px] text-[#5C6B85] mt-1">Según mezcla de 1, 2 y 3 bolsas</p>
         </div>
 
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
-                ⚖️ Punto de Equilibrio / Mes
-            </span>
-            <div id="kpi-be-orders" class="text-2xl sm:text-3xl font-black text-amber-300 mt-1 tabular-nums">0 ped.</div>
-            <p id="kpi-be-sub" class="text-[11px] text-slate-400 mt-1">0 bolsas/mes • 0 ped/día</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="text-xs font-medium text-[#5C6B85]">Punto de equilibrio / mes</span>
+            <div id="kpi-be-orders" class="text-2xl font-bold tracking-tight text-[#15213B] mt-1.5 tabular-nums">0 ped.</div>
+            <p id="kpi-be-sub" class="text-[11px] text-[#5C6B85] mt-1">0 bolsas/mes · 0 ped/día</p>
         </div>
 
-        <div class="bg-slate-900 border border-fuchsia-500/40 rounded-2xl p-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-300">
-                📦 Recuperación Bulto 25kg
-            </span>
-            <div id="kpi-batch-payback" class="text-2xl sm:text-3xl font-black text-fuchsia-300 mt-1 tabular-nums">0 bolsas</div>
-            <p id="kpi-batch-sub" class="text-[11px] text-slate-400 mt-1">En ganancia neta real (post-envío/Ads)</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="text-xs font-medium text-[#5C6B85]">Recuperación bulto 25 kg</span>
+            <div id="kpi-batch-payback" class="text-2xl font-bold tracking-tight text-[#0E7490] mt-1.5 tabular-nums">0 bolsas</div>
+            <p id="kpi-batch-sub" class="text-[11px] text-[#5C6B85] mt-1">En ganancia neta real (post-envío/Ads)</p>
         </div>
     </div>
 
     <!-- SECCIÓN 1: FÓRMULA E INGREDIENTES (MATERIA PRIMA) -->
-    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-                <h3 class="text-base sm:text-lg font-black text-cyan-300 flex items-center gap-2">
-                    <span>🧬 1. Fórmula y Materia Prima por Bolsa</span>
-                </h3>
-                <p class="text-xs text-slate-400">
-                    Coloca cuánto pagas por cada bulto/kilo, su flete hasta Zipaquirá y cuántos gramos van en cada bolsa.
+                <h3 class="text-sm font-bold text-[#15213B]">1. Fórmula y materia prima por bolsa</h3>
+                <p class="text-xs text-[#5C6B85] mt-0.5">
+                    Costo de compra por bulto/kilo, flete de entrada y gramaje por bolsa.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
-                    <span class="text-slate-400 font-bold">Peso bolsa (g):</span>
-                    <input type="number" id="fin-target-grams" min="1" step="1" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-black text-white text-xs" oninput="onFinanceFieldChange()">
+                <div class="flex items-center gap-1.5 bg-[#F8FAFD] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                    <span class="text-[#5C6B85] font-medium">Peso bolsa (g):</span>
+                    <input type="number" id="fin-target-grams" min="1" step="1" class="w-16 bg-white border border-slate-300 rounded-md px-2 py-0.5 text-right font-semibold text-[#15213B] text-xs tabular-nums" oninput="onFinanceFieldChange()">
                 </div>
-                <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
-                    <span class="text-slate-400 font-bold">Merma (%):</span>
-                    <input type="number" id="fin-waste-pct" min="0" max="50" step="0.5" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-black text-amber-300 text-xs" oninput="onFinanceFieldChange()">
+                <div class="flex items-center gap-1.5 bg-[#F8FAFD] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                    <span class="text-[#5C6B85] font-medium">Merma (%):</span>
+                    <input type="number" id="fin-waste-pct" min="0" max="50" step="0.5" class="w-16 bg-white border border-slate-300 rounded-md px-2 py-0.5 text-right font-semibold text-[#B45309] text-xs tabular-nums" oninput="onFinanceFieldChange()">
                 </div>
-                <span id="fin-grams-status" class="text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    250 g / 250 g ✅
+                <span id="fin-grams-status" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-teal-50 text-[#0F766E] border border-teal-200 tabular-nums">
+                    250 g / 250 g
                 </span>
             </div>
         </div>
@@ -144,41 +132,41 @@
         <div class="overflow-x-auto -mx-2 px-2">
             <table class="w-full text-xs text-left border-collapse min-w-[820px]">
                 <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                        <th class="py-2 pr-2">Ingrediente / Proveedor</th>
-                        <th class="py-2 px-2 text-right">Compra (kg)</th>
-                        <th class="py-2 px-2 text-right">Precio Compra (COP)</th>
-                        <th class="py-2 px-2 text-right">Flete Entrada (COP)</th>
-                        <th class="py-2 px-2 text-right">$/kg Puesto</th>
-                        <th class="py-2 px-2 text-right">g / Bolsa</th>
-                        <th class="py-2 px-2 text-right">Costo / Bolsa</th>
-                        <th class="py-2 px-2 text-right">Rinde</th>
-                        <th class="py-2 pl-2 text-center">Lote</th>
-                        <th class="py-2 pl-1 text-center"></th>
+                    <tr class="text-[11px] font-semibold text-[#5C6B85] border-b border-slate-200 bg-[#F8FAFD]">
+                        <th class="py-2.5 pl-2 pr-2">Ingrediente / Proveedor</th>
+                        <th class="py-2.5 px-2 text-right">Compra (kg)</th>
+                        <th class="py-2.5 px-2 text-right">Precio compra (COP)</th>
+                        <th class="py-2.5 px-2 text-right">Flete entrada (COP)</th>
+                        <th class="py-2.5 px-2 text-right">$/kg puesto</th>
+                        <th class="py-2.5 px-2 text-right">g / bolsa</th>
+                        <th class="py-2.5 px-2 text-right">Costo / bolsa</th>
+                        <th class="py-2.5 px-2 text-right">Rinde</th>
+                        <th class="py-2.5 pl-2 text-center">Lote</th>
+                        <th class="py-2.5 pl-1 pr-2 text-center"></th>
                     </tr>
                 </thead>
-                <tbody id="fin-ingredients-tbody" class="divide-y divide-slate-800/80">
+                <tbody id="fin-ingredients-tbody" class="divide-y divide-slate-100">
                 </tbody>
             </table>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <button
                 type="button"
                 onclick="addFinanceIngredient()"
-                class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-black text-xs transition cursor-pointer"
+                class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#15213B] font-semibold text-xs transition cursor-pointer"
             >
-                + Agregar Ingrediente
+                + Agregar ingrediente
             </button>
             <div class="flex flex-wrap items-center gap-4 text-xs">
-                <div class="text-slate-300">
-                    Materia prima pura: <strong id="sum-raw-ingredients" class="text-white tabular-nums">$0</strong>
+                <div class="text-[#5C6B85]">
+                    Materia prima pura: <strong id="sum-raw-ingredients" class="text-[#15213B] tabular-nums">$0</strong>
                 </div>
-                <div class="text-slate-300">
-                    + Merma: <strong id="sum-waste-cost" class="text-amber-300 tabular-nums">$0</strong>
+                <div class="text-[#5C6B85]">
+                    Merma: <strong id="sum-waste-cost" class="text-[#B45309] tabular-nums">$0</strong>
                 </div>
-                <div class="bg-cyan-500/15 border border-cyan-500/30 px-3 py-1.5 rounded-xl text-cyan-200 font-black">
-                    Total Fórmula / Bolsa: <span id="sum-formula-total" class="text-white tabular-nums">$0</span>
+                <div class="bg-[#F4F7FC] border border-slate-200 px-3 py-1.5 rounded-lg text-[#15213B] font-bold">
+                    Total fórmula / bolsa: <span id="sum-formula-total" class="text-[#6D28D9] tabular-nums">$0</span>
                 </div>
             </div>
         </div>
@@ -187,142 +175,138 @@
     <!-- SECCIÓN 2 Y 3: EMPAQUE/PRODUCCIÓN + LOGÍSTICA CONTRAENTREGA Y PAUTA -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- SECCIÓN 2: EMPAQUE Y MANO DE OBRA POR BOLSA -->
-        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="border-b border-slate-800 pb-3 flex items-center justify-between gap-2">
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between gap-2">
                 <div>
-                    <h3 class="text-base font-black text-emerald-300">📦 2. Empaque y Mano de Obra (Por Bolsa)</h3>
-                    <p class="text-xs text-slate-400">Costos directos de armar y sellar cada unidad de 250g.</p>
+                    <h3 class="text-sm font-bold text-[#15213B]">2. Empaque y mano de obra (por bolsa)</h3>
+                    <p class="text-xs text-[#5C6B85] mt-0.5">Costos directos de armado y sellado por unidad de 250 g.</p>
                 </div>
-                <span id="sum-packaging-badge" class="text-xs font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full tabular-nums">
+                <span id="sum-packaging-badge" class="text-xs font-semibold bg-teal-50 text-[#0F766E] border border-teal-200 px-2.5 py-1 rounded-lg tabular-nums">
                     $0 / bolsa
                 </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Bolsa Doypack 250g (Zipper)</span>
-                    <input type="number" id="fin-pkg-doypack" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Bolsa Doypack 250 g (zipper)</span>
+                    <input type="number" id="fin-pkg-doypack" min="0" step="50" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Etiquetas (Frente + Respaldo)</span>
-                    <input type="number" id="fin-pkg-labels" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Etiquetas (frente y respaldo)</span>
+                    <input type="number" id="fin-pkg-labels" min="0" step="50" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Cuchara dosificadora (5g)</span>
-                    <input type="number" id="fin-pkg-scoop" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Cuchara dosificadora (5 g)</span>
+                    <input type="number" id="fin-pkg-scoop" min="0" step="50" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Mano de obra / Maquila / Sellado</span>
-                    <input type="number" id="fin-pkg-labor" min="0" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Mano de obra / sellado</span>
+                    <input type="number" id="fin-pkg-labor" min="0" step="100" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
-                    <span class="text-slate-400 font-bold block">Otros por bolsa (sello seguridad, sílica, sticker lote)</span>
-                    <input type="number" id="fin-pkg-other" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1 sm:col-span-2">
+                    <span class="text-[#5C6B85] font-medium block">Otros por bolsa (sello de seguridad, sílica, sticker de lote)</span>
+                    <input type="number" id="fin-pkg-other" min="0" step="50" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
             </div>
 
             <!-- PRECIOS DE VENTA SIMULABLES -->
-            <div class="border-t border-slate-800 pt-4 space-y-2.5">
-                <h4 class="text-xs font-black uppercase tracking-wider text-indigo-300">
-                    🏷️ Precios de Venta por Pack (Puedes simular cambios)
+            <div class="border-t border-slate-100 pt-4 space-y-2.5">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                    Precios de venta por presentación
                 </h4>
                 <div class="grid grid-cols-3 gap-2.5 text-xs">
-                    <label class="bg-slate-950/80 border border-indigo-500/30 rounded-xl p-2.5 space-y-1">
-                        <span class="text-indigo-200 font-bold block">1 Bolsa</span>
-                        <input type="number" id="fin-price-1" min="1000" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-emerald-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">1 Bolsa</span>
+                        <input type="number" id="fin-price-1" min="1000" step="500" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#0F766E] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
-                    <label class="bg-slate-950/80 border border-indigo-500/30 rounded-xl p-2.5 space-y-1">
-                        <span class="text-indigo-200 font-bold block">Pack Dúo (2)</span>
-                        <input type="number" id="fin-price-2" min="1000" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-emerald-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">Pack Dúo (2)</span>
+                        <input type="number" id="fin-price-2" min="1000" step="500" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#0F766E] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
-                    <label class="bg-slate-950/80 border border-indigo-500/30 rounded-xl p-2.5 space-y-1">
-                        <span class="text-indigo-200 font-bold block">Pack Trío (3)</span>
-                        <input type="number" id="fin-price-3" min="1000" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-emerald-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">Pack Trío (3)</span>
+                        <input type="number" id="fin-price-3" min="1000" step="500" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#0F766E] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
                 </div>
             </div>
         </section>
 
         <!-- SECCIÓN 3: LOGÍSTICA CONTRAENTREGA, DEVOLUCIONES Y PAUTA -->
-        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="border-b border-slate-800 pb-3 flex items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-base font-black text-amber-300">🚚 3. Logística Contraentrega y Pauta (Por Pedido)</h3>
-                    <p class="text-xs text-slate-400">Envío gratis al cliente, recaudo COD, devoluciones y CPA de Meta Ads.</p>
-                </div>
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="border-b border-slate-100 pb-3.5">
+                <h3 class="text-sm font-bold text-[#15213B]">3. Logística contraentrega y pauta (por pedido)</h3>
+                <p class="text-xs text-[#5C6B85] mt-0.5">Envío nacional gratuito al cliente, recaudo COD, devoluciones y CPA de adquisición.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Flete envío nacional promedio (COP)</span>
-                    <input type="number" id="fin-logi-shipping" min="0" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Flete nacional promedio (COP)</span>
+                    <input type="number" id="fin-logi-shipping" min="0" step="500" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Empaque despacho (vinipel/guía)</span>
-                    <input type="number" id="fin-logi-dpack" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Empaque despacho (vinipel / guía)</span>
+                    <input type="number" id="fin-logi-dpack" min="0" step="1" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Comisión recaudo COD (%)</span>
-                    <input type="number" id="fin-logi-cod-pct" min="0" max="30" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Comisión recaudo COD (%)</span>
+                    <input type="number" id="fin-logi-cod-pct" min="0" max="30" step="0.1" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Tarifa fija recaudo COD (COP)</span>
-                    <input type="number" id="fin-logi-cod-fixed" min="0" step="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Tarifa fija recaudo COD (COP)</span>
+                    <input type="number" id="fin-logi-cod-fixed" min="0" step="500" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-rose-500/30 rounded-xl p-3 space-y-1">
-                    <span class="text-rose-300 font-bold block">Tasa estimada devoluciones COD (%)</span>
-                    <input type="number" id="fin-logi-return-pct" min="0" max="80" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-rose-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-red-50/50 border border-red-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#B91C1C] font-semibold block">Tasa estimada devoluciones COD (%)</span>
+                    <input type="number" id="fin-logi-return-pct" min="0" max="80" step="1" class="w-full bg-white border border-red-200 rounded-lg px-3 py-1.5 font-bold text-[#B91C1C] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Multiplicador flete devolución (ej: 1.8x)</span>
-                    <input type="number" id="fin-logi-return-mult" min="0" max="4" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Multiplicador flete devolución (ej. 1.8x)</span>
+                    <input type="number" id="fin-logi-return-mult" min="0" max="4" step="0.1" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-amber-500/40 rounded-xl p-3 space-y-1">
-                    <span class="text-amber-300 font-black block">📣 CPA Pauta por Pedido (Meta Ads)</span>
-                    <input type="number" id="fin-mkt-cpa" min="0" step="500" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-3 py-2 font-black text-amber-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-violet-50/60 border border-violet-200 rounded-xl p-3 space-y-1">
+                    <span class="text-[#6D28D9] font-semibold block">CPA pauta por pedido (Meta / Google)</span>
+                    <input type="number" id="fin-mkt-cpa" min="0" step="500" class="w-full bg-white border border-violet-300 rounded-lg px-3 py-1.5 font-bold text-[#6D28D9] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span class="text-slate-400 font-bold block">Pasarela / Impuestos / Otros (%)</span>
-                    <input type="number" id="fin-logi-tax-pct" min="0" max="40" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <span class="text-[#5C6B85] font-medium block">Pasarela / impuestos / otros (%)</span>
+                    <input type="number" id="fin-logi-tax-pct" min="0" max="40" step="0.5" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
             </div>
         </section>
     </div>
 
-    <!-- SECCIÓN 4: TABLA COMPARATIVA DE RENTABILIDAD POR PACK (1, 2 Y 3 BOLSAS) -->
-    <section class="bg-slate-900 border border-emerald-500/30 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <!-- SECCIÓN 4: TABLA COMPARATIVA DE RENTABILIDAD POR PACK -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div>
-                <h3 class="text-base sm:text-lg font-black text-emerald-300">
-                    📊 4. ¿Cuánto te ganas REAL por cada Pack? (Unit Economics)
-                </h3>
-                <p class="text-xs text-slate-400">
+                <h3 class="text-sm font-bold text-[#15213B]">4. Rentabilidad unitaria por presentación (Unit Economics)</h3>
+                <p class="text-xs text-[#5C6B85] mt-0.5">
                     Incluye el impacto real de devoluciones (logística perdida + CPA diluido entre pedidos efectivamente entregados).
                 </p>
             </div>
-            <span class="text-xs font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 px-3 py-1 rounded-full">
-                ROAS de Equilibrio = Mínimo en Meta Ads para no perder
+            <span class="text-xs font-medium bg-[#F4F7FC] text-[#5C6B85] border border-slate-200 px-3 py-1 rounded-lg">
+                ROAS de equilibrio = mínimo en pauta para no perder
             </span>
         </div>
 
         <div class="overflow-x-auto -mx-2 px-2">
             <table class="w-full text-xs text-left border-collapse min-w-[780px]">
                 <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                        <th class="py-2.5 pr-3">Pack</th>
-                        <th class="py-2.5 px-2 text-right">Precio Venta</th>
+                    <tr class="text-[11px] font-semibold text-[#5C6B85] border-b border-slate-200 bg-[#F8FAFD]">
+                        <th class="py-2.5 pl-2 pr-3">Presentación</th>
+                        <th class="py-2.5 px-2 text-right">Precio venta</th>
                         <th class="py-2.5 px-2 text-right">Producción (COGS)</th>
                         <th class="py-2.5 px-2 text-right">Envío + COD</th>
-                        <th class="py-2.5 px-2 text-right">Impacto Devol.</th>
+                        <th class="py-2.5 px-2 text-right">Impacto devol.</th>
                         <th class="py-2.5 px-2 text-right">Pauta (CPA)</th>
-                        <th class="py-2.5 px-2 text-right text-emerald-300">Ganancia Neta / Pedido</th>
-                        <th class="py-2.5 px-2 text-right">Ganancia / Bolsa</th>
+                        <th class="py-2.5 px-2 text-right text-[#0F766E]">Utilidad / pedido</th>
+                        <th class="py-2.5 px-2 text-right">Utilidad / bolsa</th>
                         <th class="py-2.5 px-2 text-right">Margen</th>
-                        <th class="py-2.5 px-2 text-right text-amber-300">CPA Máx</th>
-                        <th class="py-2.5 pl-2 text-right text-cyan-300">ROAS Equil.</th>
+                        <th class="py-2.5 px-2 text-right">CPA máx</th>
+                        <th class="py-2.5 pl-2 pr-2 text-right">ROAS equil.</th>
                     </tr>
                 </thead>
-                <tbody id="fin-packs-tbody" class="divide-y divide-slate-800/80 tabular-nums">
+                <tbody id="fin-packs-tbody" class="divide-y divide-slate-100 tabular-nums">
                 </tbody>
             </table>
         </div>
@@ -330,43 +314,41 @@
 
     <!-- SECCIÓN 5: COSTOS FIJOS, PUNTO DE EQUILIBRIO Y SIMULADOR DE META -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- IZQUIERDA: COSTOS FIJOS MENSUALES + MEZCLA DE VENTAS + LOTE -->
-        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-5">
-            <div class="border-b border-slate-800 pb-3 flex items-center justify-between gap-2">
+        <!-- IZQUIERDA -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between gap-2">
                 <div>
-                    <h3 class="text-base font-black text-amber-300">🏢 5A. Costos Fijos Mensuales y Mezcla de Packs</h3>
-                    <p class="text-xs text-slate-400">Gastos que pagas vendas o no, más qué % de clientes lleva cada pack.</p>
+                    <h3 class="text-sm font-bold text-[#15213B]">5A. Costos fijos mensuales y mezcla de ventas</h3>
+                    <p class="text-xs text-[#5C6B85] mt-0.5">Gastos fijos operativos y participación de cada presentación.</p>
                 </div>
-                <span id="sum-fixed-badge" class="text-xs font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full tabular-nums">
+                <span id="sum-fixed-badge" class="text-xs font-semibold bg-amber-50 text-[#B45309] border border-amber-200 px-2.5 py-1 rounded-lg tabular-nums">
                     $0 / mes
                 </span>
             </div>
 
-            <!-- GASTOS FIJOS -->
-            <div class="space-y-2">
+            <div class="space-y-2.5">
                 <div id="fin-fixed-list" class="space-y-2"></div>
                 <button
                     type="button"
                     onclick="addFinanceFixedCost()"
-                    class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-black text-xs transition cursor-pointer"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#15213B] font-semibold text-xs transition cursor-pointer"
                 >
-                    + Agregar Gasto Fijo Mensual
+                    + Agregar gasto fijo mensual
                 </button>
             </div>
 
-            <!-- MEZCLA DE VENTAS -->
-            <div class="border-t border-slate-800 pt-4 space-y-2.5">
+            <div class="border-t border-slate-100 pt-4 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-200">
-                        🎯 Mezcla Estimada de Ventas (%)
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                        Mezcla estimada de ventas (%)
                     </h4>
                     <div class="flex items-center gap-2">
-                        <span id="fin-mix-sum-badge" class="text-[11px] font-black text-emerald-300">Suma: 100%</span>
+                        <span id="fin-mix-sum-badge" class="text-[11px] font-semibold text-[#0F766E]">Suma: 100%</span>
                         @if(($ordersSummary['all']['orders'] ?? 0) > 0)
                             <button
                                 type="button"
                                 onclick="applyRealOrdersMix()"
-                                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 cursor-pointer"
+                                class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[#6D28D9] cursor-pointer"
                             >
                                 Usar mezcla real ({{ $ordersSummary['all']['orders'] }} ped.)
                             </button>
@@ -374,246 +356,231 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 text-xs">
-                    <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                        <span class="text-slate-400 font-bold block">% 1 Bolsa</span>
-                        <input type="number" id="fin-mix-1" min="0" max="100" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">% 1 Bolsa</span>
+                        <input type="number" id="fin-mix-1" min="0" max="100" step="1" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
-                    <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                        <span class="text-slate-400 font-bold block">% Pack Dúo</span>
-                        <input type="number" id="fin-mix-2" min="0" max="100" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">% Pack Dúo</span>
+                        <input type="number" id="fin-mix-2" min="0" max="100" step="1" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
-                    <label class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                        <span class="text-slate-400 font-bold block">% Pack Trío</span>
-                        <input type="number" id="fin-mix-3" min="0" max="100" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-black text-white text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">% Pack Trío</span>
+                        <input type="number" id="fin-mix-3" min="0" max="100" step="1" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
                 </div>
             </div>
 
-            <!-- INVERSIÓN DEL LOTE / BULTO -->
-            <div class="border-t border-slate-800 pt-4 space-y-2.5 text-xs">
-                <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-xs font-black uppercase tracking-wider text-fuchsia-300">
-                        📦 Inversión de Bulto / Lote a Recuperar
+            <div class="border-t border-slate-100 pt-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                        Inversión de lote / bulto y meta mensual
                     </h4>
-                    <label class="flex items-center gap-1.5 text-slate-300 font-bold cursor-pointer">
-                        <input type="checkbox" id="fin-batch-auto" class="accent-fuchsia-500" onchange="onFinanceFieldChange()">
+                    <label class="flex items-center gap-1.5 text-[#5C6B85] font-medium cursor-pointer">
+                        <input type="checkbox" id="fin-batch-auto" class="accent-[#6D28D9]" onchange="onFinanceFieldChange()">
                         <span>Usar ingredientes marcados como "Lote"</span>
                     </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="bg-slate-950/80 border border-fuchsia-500/30 rounded-xl p-3 space-y-1">
-                        <span class="text-slate-400 font-bold block">Inversión bulto / lote (COP)</span>
-                        <input type="number" id="fin-batch-custom" min="0" step="10000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-black text-fuchsia-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3 space-y-1">
+                        <span class="text-[#5C6B85] font-medium block">Inversión bulto / lote (COP)</span>
+                        <input type="number" id="fin-batch-custom" min="0" step="10000" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-[#15213B] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
-                    <label class="bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3 space-y-1">
-                        <span class="text-emerald-300 font-black block">🚀 Meta Ganancia Libre / Mes (COP)</span>
-                        <input type="number" id="fin-target-profit" min="0" step="250000" class="w-full bg-slate-900 border border-emerald-500/50 rounded-lg px-3 py-2 font-black text-emerald-300 text-sm tabular-nums" oninput="onFinanceFieldChange()">
+                    <label class="bg-teal-50/50 border border-teal-200 rounded-xl p-3 space-y-1">
+                        <span class="text-[#0F766E] font-semibold block">Meta utilidad libre / mes (COP)</span>
+                        <input type="number" id="fin-target-profit" min="0" step="250000" class="w-full bg-white border border-teal-300 rounded-lg px-3 py-1.5 font-bold text-[#0F766E] text-sm tabular-nums" oninput="onFinanceFieldChange()">
                     </label>
                 </div>
             </div>
         </section>
 
-        <!-- DERECHA: RESULTADOS DE PUNTO DE EQUILIBRIO + SIMULADOR DE META -->
-        <section class="bg-slate-900 border border-indigo-500/40 rounded-3xl p-4 sm:p-5 space-y-4 flex flex-col justify-between">
-            <div class="space-y-4">
-                <div class="border-b border-slate-800 pb-3">
-                    <h3 class="text-base sm:text-lg font-black text-indigo-300">
-                        ⚖️ 5B. Buscador de Punto de Equilibrio y Meta Mensual
-                    </h3>
-                    <p class="text-xs text-slate-400">
-                        Números exactos considerando devoluciones, pauta y tu mezcla real de packs.
-                    </p>
-                </div>
+        <!-- DERECHA -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="border-b border-slate-100 pb-3.5">
+                <h3 class="text-sm font-bold text-[#15213B]">5B. Punto de equilibrio y proyección de meta</h3>
+                <p class="text-xs text-[#5C6B85] mt-0.5">
+                    Cálculo real descontando devoluciones, fletes, recaudo COD y adquisición.
+                </p>
+            </div>
 
-                <!-- ALERTA SI MARGEN NEGATIVO -->
-                <div id="fin-negative-alert" class="hidden bg-rose-950/70 border border-rose-500/60 rounded-2xl p-4 text-xs text-rose-200 font-bold">
-                    ⚠️ Con la configuración actual tu ganancia neta promedio por pedido es negativa o cero. Sube precios, reduce tu CPA de pauta, baja devoluciones o impulsa el Pack Dúo / Trío.
-                </div>
+            <div id="fin-negative-alert" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs text-[#B91C1C] font-semibold">
+                Con la configuración actual tu utilidad neta promedio por pedido es negativa o cero. Ajusta precios, CPA, tasa de devolución o mezcla hacia Pack Dúo / Trío.
+            </div>
 
-                <!-- BLOQUE 1: PUNTO DE EQUILIBRIO OPERATIVO MENSUAL -->
-                <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-black uppercase tracking-wider text-amber-300">
-                            ⚖️ Para quedar en $0 (Cubrir Gastos Fijos)
-                        </span>
-                        <span id="be-fixed-label" class="text-xs font-bold text-slate-400 tabular-nums">$0/mes</span>
+            <!-- BLOQUE 1: PUNTO DE EQUILIBRIO -->
+            <div class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[#15213B]">Punto de equilibrio (cubrir gastos fijos)</span>
+                    <span id="be-fixed-label" class="text-xs font-medium text-[#5C6B85] tabular-nums">$0/mes</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Pedidos / mes</div>
+                        <div id="be-placed-orders" class="text-lg font-bold text-[#15213B] tabular-nums">0</div>
+                        <div id="be-delivered-orders" class="text-[10px] text-[#0F766E] font-medium">0 entregados</div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Pedidos / Mes</div>
-                            <div id="be-placed-orders" class="text-lg font-black text-white tabular-nums">0</div>
-                            <div id="be-delivered-orders" class="text-[10px] text-emerald-400">0 entregados</div>
-                        </div>
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Pedidos / Día</div>
-                            <div id="be-daily-orders" class="text-lg font-black text-amber-300 tabular-nums">0.0</div>
-                            <div class="text-[10px] text-slate-500">promedio 30d</div>
-                        </div>
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Bolsas / Mes</div>
-                            <div id="be-bags" class="text-lg font-black text-cyan-300 tabular-nums">0</div>
-                            <div id="be-ads-budget" class="text-[10px] text-slate-400">Ads: $0</div>
-                        </div>
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Ventas Mínimas</div>
-                            <div id="be-revenue" class="text-sm sm:text-base font-black text-emerald-300 tabular-nums mt-0.5">$0</div>
-                            <div id="be-roas" class="text-[10px] text-indigo-300">ROAS mín: 0x</div>
-                        </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Pedidos / día</div>
+                        <div id="be-daily-orders" class="text-lg font-bold text-[#B45309] tabular-nums">0.0</div>
+                        <div class="text-[10px] text-[#5C6B85]">promedio 30 d</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Bolsas / mes</div>
+                        <div id="be-bags" class="text-lg font-bold text-[#0E7490] tabular-nums">0</div>
+                        <div id="be-ads-budget" class="text-[10px] text-[#5C6B85]">Ads: $0</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Ventas mín.</div>
+                        <div id="be-revenue" class="text-sm font-bold text-[#15213B] tabular-nums mt-0.5">$0</div>
+                        <div id="be-roas" class="text-[10px] text-[#6D28D9] font-medium">ROAS mín: 0x</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- BLOQUE 2: RECUPERACIÓN DEL BULTO DE 25KG Y UTILIDAD DEL LOTE COMPLETO -->
-                <div class="bg-slate-950/90 border border-fuchsia-500/30 rounded-2xl p-4 space-y-2.5">
-                    <div class="flex items-center justify-between flex-wrap gap-1">
-                        <span class="text-xs font-black uppercase tracking-wider text-fuchsia-300">
-                            📦 Payback del Lote / Bulto de Materia Prima
-                        </span>
-                        <span id="batch-investment-label" class="text-xs font-black text-fuchsia-200 tabular-nums">$0</span>
+            <!-- BLOQUE 2: PAYBACK DEL LOTE -->
+            <div class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                    <span class="text-xs font-semibold text-[#15213B]">Recuperación del lote / bulto principal</span>
+                    <span id="batch-investment-label" class="text-xs font-semibold text-[#6D28D9] tabular-nums">$0</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Recuperas el lote en</div>
+                        <div id="batch-payback-net" class="text-base font-bold text-[#15213B] tabular-nums mt-0.5">0 bolsas</div>
+                        <div id="batch-payback-gross" class="text-[10px] text-[#5C6B85]">Venta bruta: 0 bolsas</div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Recuperas el bulto en:</div>
-                            <div id="batch-payback-net" class="text-base font-black text-white tabular-nums mt-0.5">0 bolsas</div>
-                            <div id="batch-payback-gross" class="text-[10px] text-slate-400">En venta bruta: 0 bolsas</div>
-                        </div>
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Rendimiento del bulto:</div>
-                            <div id="batch-yield-bags" class="text-base font-black text-cyan-300 tabular-nums mt-0.5">0 bolsas</div>
-                            <div id="batch-full-cogs" class="text-[10px] text-slate-400">Costo total lote: $0</div>
-                        </div>
-                        <div class="bg-slate-900 rounded-xl p-2.5 border border-emerald-500/30">
-                            <div class="text-[10px] text-emerald-300 font-bold">Ganancia libre del bulto:</div>
-                            <div id="batch-total-profit" class="text-base font-black text-emerald-400 tabular-nums mt-0.5">$0</div>
-                            <div class="text-[10px] text-slate-400">al vender las bolsas útiles</div>
-                        </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80">
+                        <div class="text-[11px] text-[#5C6B85]">Rendimiento total</div>
+                        <div id="batch-yield-bags" class="text-base font-bold text-[#0E7490] tabular-nums mt-0.5">0 bolsas</div>
+                        <div id="batch-full-cogs" class="text-[10px] text-[#5C6B85]">Costo lote: $0</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-teal-200">
+                        <div class="text-[11px] text-[#0F766E] font-medium">Utilidad libre del lote</div>
+                        <div id="batch-total-profit" class="text-base font-bold text-[#0F766E] tabular-nums mt-0.5">$0</div>
+                        <div class="text-[10px] text-[#5C6B85]">al vender las bolsas útiles</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- BLOQUE 3: SIMULADOR DE META MENSUAL -->
-                <div class="bg-gradient-to-br from-emerald-950/60 to-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-2.5">
-                    <div class="flex items-center justify-between flex-wrap gap-1">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-300">
-                            🚀 Para lograr tu Meta de Ganancia Mensual
-                        </span>
-                        <span id="goal-profit-label" class="text-xs font-black text-emerald-200 tabular-nums">$0 libre</span>
+            <!-- BLOQUE 3: SIMULADOR DE META -->
+            <div class="bg-teal-50/40 border border-teal-200 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                    <span class="text-xs font-semibold text-[#0F766E]">Proyección para lograr tu meta mensual</span>
+                    <span id="goal-profit-label" class="text-xs font-bold text-[#0F766E] tabular-nums">$0 libre</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-white rounded-lg p-2.5 border border-teal-100">
+                        <div class="text-[11px] text-[#5C6B85]">Pedidos / día</div>
+                        <div id="goal-daily-orders" class="text-lg font-bold text-[#0F766E] tabular-nums">0.0</div>
+                        <div id="goal-monthly-orders" class="text-[10px] text-[#5C6B85]">0 / mes</div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Pedidos / Día</div>
-                            <div id="goal-daily-orders" class="text-lg font-black text-emerald-400 tabular-nums">0.0</div>
-                            <div id="goal-monthly-orders" class="text-[10px] text-slate-400">0 / mes</div>
-                        </div>
-                        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Bolsas / Mes</div>
-                            <div id="goal-bags" class="text-lg font-black text-white tabular-nums">0</div>
-                            <div id="goal-batches" class="text-[10px] text-fuchsia-300">0 bultos/mes</div>
-                        </div>
-                        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Pauta / Día</div>
-                            <div id="goal-daily-ads" class="text-sm sm:text-base font-black text-amber-300 tabular-nums mt-0.5">$0</div>
-                            <div id="goal-monthly-ads" class="text-[10px] text-slate-400">Mes: $0</div>
-                        </div>
-                        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 font-bold">Facturación</div>
-                            <div id="goal-revenue" class="text-sm sm:text-base font-black text-cyan-300 tabular-nums mt-0.5">$0</div>
-                            <div class="text-[10px] text-slate-400">entregada</div>
-                        </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-teal-100">
+                        <div class="text-[11px] text-[#5C6B85]">Bolsas / mes</div>
+                        <div id="goal-bags" class="text-lg font-bold text-[#15213B] tabular-nums">0</div>
+                        <div id="goal-batches" class="text-[10px] text-[#6D28D9]">0 bultos/mes</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-teal-100">
+                        <div class="text-[11px] text-[#5C6B85]">Pauta / día</div>
+                        <div id="goal-daily-ads" class="text-sm font-bold text-[#B45309] tabular-nums mt-0.5">$0</div>
+                        <div id="goal-monthly-ads" class="text-[10px] text-[#5C6B85]">Mes: $0</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-2.5 border border-teal-100">
+                        <div class="text-[11px] text-[#5C6B85]">Facturación</div>
+                        <div id="goal-revenue" class="text-sm font-bold text-[#15213B] tabular-nums mt-0.5">$0</div>
+                        <div class="text-[10px] text-[#5C6B85]">entregada</div>
                     </div>
                 </div>
             </div>
         </section>
     </div>
 
-    <!-- SECCIÓN 6: GANANCIA NETA REAL DE TUS PEDIDOS REGISTRADOS (EN VIVO) -->
-    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+    <!-- SECCIÓN 6: UTILIDAD NETA REAL EN VIVO -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-                <h3 class="text-base sm:text-lg font-black text-white">
-                    📈 6. Utilidad Neta Real de tus Pedidos en el Panel (Hoy vs Histórico)
-                </h3>
-                <p class="text-xs text-slate-400">
-                    Cruza automáticamente los pedidos que han entrado a AVIPET BioLab® contra tus costos reales configurados arriba.
+                <h3 class="text-sm font-bold text-[#15213B]">6. Utilidad neta estimada sobre pedidos registrados</h3>
+                <p class="text-xs text-[#5C6B85] mt-0.5">
+                    Cruce automático de los pedidos de AVIPET BioLab® contra los costos configurados arriba.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <label class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                    <span class="text-slate-400 font-bold">Pauta Hoy ($):</span>
-                    <input type="number" id="fin-adspend-today" min="0" step="5000" placeholder="0 = CPA est." class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-black text-amber-300 text-xs tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="flex items-center gap-1.5 bg-[#F8FAFD] border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[#5C6B85] font-medium">Pauta hoy ($):</span>
+                    <input type="number" id="fin-adspend-today" min="0" step="5000" placeholder="0 = CPA est." class="w-24 bg-white border border-slate-300 rounded-md px-2 py-0.5 text-right font-semibold text-[#15213B] text-xs tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
-                <label class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                    <span class="text-slate-400 font-bold">Pauta Total ($):</span>
-                    <input type="number" id="fin-adspend-total" min="0" step="10000" placeholder="0 = CPA est." class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-black text-amber-300 text-xs tabular-nums" oninput="onFinanceFieldChange()">
+                <label class="flex items-center gap-1.5 bg-[#F8FAFD] border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[#5C6B85] font-medium">Pauta total ($):</span>
+                    <input type="number" id="fin-adspend-total" min="0" step="10000" placeholder="0 = CPA est." class="w-28 bg-white border border-slate-300 rounded-md px-2 py-0.5 text-right font-semibold text-[#15213B] text-xs tabular-nums" oninput="onFinanceFieldChange()">
                 </label>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- HOY -->
-            <div class="bg-slate-950/90 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+            <div class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-black uppercase tracking-wider text-emerald-400">📅 Balance de HOY ({{ $todayDate }})</span>
-                    <span id="live-today-counts" class="text-[11px] font-bold text-slate-400">0 pedidos • 0 bolsas</span>
+                    <span class="text-xs font-bold text-[#15213B]">Balance de hoy ({{ $todayDate }})</span>
+                    <span id="live-today-counts" class="text-[11px] font-medium text-[#5C6B85]">0 pedidos · 0 bolsas</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                    <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400">Recaudo Bruto</div>
-                        <div id="live-today-rev" class="text-base font-black text-white">$0</div>
+                    <div class="bg-white rounded-lg p-3 border border-slate-200/80">
+                        <div class="text-[#5C6B85]">Recaudo bruto</div>
+                        <div id="live-today-rev" class="text-base font-bold text-[#15213B] mt-0.5">$0</div>
                     </div>
-                    <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400">Costos Totales Est.</div>
-                        <div id="live-today-costs" class="text-base font-black text-rose-300">$0</div>
+                    <div class="bg-white rounded-lg p-3 border border-slate-200/80">
+                        <div class="text-[#5C6B85]">Costos totales est.</div>
+                        <div id="live-today-costs" class="text-base font-bold text-[#B91C1C] mt-0.5">$0</div>
                     </div>
                 </div>
-                <div class="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3.5 py-2.5">
+                <div class="flex items-center justify-between bg-white border border-teal-200 rounded-xl px-3.5 py-3">
                     <div>
-                        <div class="text-[11px] font-bold text-emerald-200">Utilidad Neta Estimada Hoy</div>
-                        <div id="live-today-note" class="text-[10px] text-slate-400">Usando CPA estimado y tasa devolución</div>
+                        <div class="text-xs font-semibold text-[#15213B]">Utilidad neta estimada hoy</div>
+                        <div id="live-today-note" class="text-[11px] text-[#5C6B85]">Usando CPA estimado y tasa de devolución</div>
                     </div>
-                    <div id="live-today-profit" class="text-xl font-black text-emerald-400 tabular-nums">$0</div>
+                    <div id="live-today-profit" class="text-xl font-bold text-[#0F766E] tabular-nums">$0</div>
                 </div>
             </div>
 
             <!-- HISTÓRICO -->
-            <div class="bg-slate-950/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+            <div class="bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-black uppercase tracking-wider text-indigo-300">🌐 Balance Histórico Acumulado</span>
-                    <span id="live-all-counts" class="text-[11px] font-bold text-slate-400">0 pedidos • 0 bolsas</span>
+                    <span class="text-xs font-bold text-[#15213B]">Balance histórico acumulado</span>
+                    <span id="live-all-counts" class="text-[11px] font-medium text-[#5C6B85]">0 pedidos · 0 bolsas</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                    <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400">Recaudo Bruto Total</div>
-                        <div id="live-all-rev" class="text-base font-black text-white">$0</div>
+                    <div class="bg-white rounded-lg p-3 border border-slate-200/80">
+                        <div class="text-[#5C6B85]">Recaudo bruto total</div>
+                        <div id="live-all-rev" class="text-base font-bold text-[#15213B] mt-0.5">$0</div>
                     </div>
-                    <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400">Costos Totales Est.</div>
-                        <div id="live-all-costs" class="text-base font-black text-rose-300">$0</div>
+                    <div class="bg-white rounded-lg p-3 border border-slate-200/80">
+                        <div class="text-[#5C6B85]">Costos totales est.</div>
+                        <div id="live-all-costs" class="text-base font-bold text-[#B91C1C] mt-0.5">$0</div>
                     </div>
                 </div>
-                <div class="flex items-center justify-between bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-3.5 py-2.5">
+                <div class="flex items-center justify-between bg-white border border-violet-200 rounded-xl px-3.5 py-3">
                     <div>
-                        <div class="text-[11px] font-bold text-indigo-200">Utilidad Neta Estimada Total</div>
-                        <div id="live-all-note" class="text-[10px] text-slate-400">Usando CPA estimado y tasa devolución</div>
+                        <div class="text-xs font-semibold text-[#15213B]">Utilidad neta estimada total</div>
+                        <div id="live-all-note" class="text-[11px] text-[#5C6B85]">Usando CPA estimado y tasa de devolución</div>
                     </div>
-                    <div id="live-all-profit" class="text-xl font-black text-indigo-300 tabular-nums">$0</div>
+                    <div id="live-all-profit" class="text-xl font-bold text-[#6D28D9] tabular-nums">$0</div>
                 </div>
-                <!-- BARRAS DE PROGRESO HACIA EQUILIBRIO Y RECUPERACIÓN DEL BULTO -->
-                <div class="space-y-2 pt-1">
+                <div class="space-y-2.5 pt-1">
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[11px] font-bold">
-                            <span class="text-fuchsia-300">Avance recuperación del bulto</span>
-                            <span id="prog-batch-text" class="text-white tabular-nums">0%</span>
+                        <div class="flex items-center justify-between text-[11px] font-medium">
+                            <span class="text-[#5C6B85]">Avance recuperación del bulto</span>
+                            <span id="prog-batch-text" class="text-[#15213B] font-semibold tabular-nums">0%</span>
                         </div>
-                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="prog-batch-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="prog-batch-bar" class="h-full bg-[#6D28D9] rounded-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[11px] font-bold">
-                            <span class="text-amber-300">Avance punto de equilibrio mensual</span>
-                            <span id="prog-be-text" class="text-white tabular-nums">0%</span>
+                        <div class="flex items-center justify-between text-[11px] font-medium">
+                            <span class="text-[#5C6B85]">Avance punto de equilibrio mensual</span>
+                            <span id="prog-be-text" class="text-[#15213B] font-semibold tabular-nums">0%</span>
                         </div>
-                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="prog-be-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="prog-be-bar" class="h-full bg-[#0F9F9A] rounded-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
@@ -698,7 +665,7 @@
 
         const savedBadge = document.getElementById('fin-saved-badge');
         if (savedBadge) {
-            savedBadge.textContent = s.updated_at ? '✅ Guardado en servidor' : '📋 Valores base (edita y guarda)';
+            savedBadge.textContent = s.updated_at ? 'Guardado en servidor' : 'Valores base';
         }
     }
 
@@ -707,46 +674,46 @@
         if (!tbody) return;
         const rows = financeState.ingredients || [];
         tbody.innerHTML = rows.map((ing, idx) => `
-            <tr class="hover:bg-slate-800/30 transition">
-                <td class="py-2 pr-2 min-w-[200px]">
+            <tr class="hover:bg-[#F8FAFD] transition">
+                <td class="py-2.5 pl-2 pr-2 min-w-[200px]">
                     <input type="text" value="${escapeHtmlAttr(ing.name)}" placeholder="Nombre ingrediente"
-                        class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-xs"
+                        class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[#15213B] font-semibold text-xs"
                         oninput="updateIngredientField(${idx}, 'name', this.value)">
                     <input type="text" value="${escapeHtmlAttr(ing.supplier || '')}" placeholder="Proveedor (opcional)"
-                        class="w-full mt-1 bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1 text-slate-400 text-[11px]"
+                        class="w-full mt-1 bg-[#F8FAFD] border border-slate-200 rounded-lg px-2 py-1 text-[#5C6B85] text-[11px]"
                         oninput="updateIngredientField(${idx}, 'supplier', this.value)">
                 </td>
-                <td class="py-2 px-1.5">
+                <td class="py-2.5 px-1.5">
                     <input type="number" min="0.01" step="0.05" value="${Number(ing.purchase_kg) || 0}"
-                        class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-right font-bold text-white text-xs tabular-nums"
+                        class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-right font-semibold text-[#15213B] text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'purchase_kg', this.value)">
                 </td>
-                <td class="py-2 px-1.5">
+                <td class="py-2.5 px-1.5">
                     <input type="number" min="0" step="1000" value="${Number(ing.purchase_price) || 0}"
-                        class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-right font-bold text-white text-xs tabular-nums"
+                        class="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-right font-semibold text-[#15213B] text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'purchase_price', this.value)">
                 </td>
-                <td class="py-2 px-1.5">
+                <td class="py-2.5 px-1.5">
                     <input type="number" min="0" step="1000" value="${Number(ing.inbound_shipping) || 0}"
-                        class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-right font-bold text-amber-200 text-xs tabular-nums"
+                        class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-right font-semibold text-[#B45309] text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'inbound_shipping', this.value)">
                 </td>
-                <td id="ing-kg-cost-${idx}" class="py-2 px-2 text-right font-bold text-slate-300 tabular-nums whitespace-nowrap">$0</td>
-                <td class="py-2 px-1.5">
+                <td id="ing-kg-cost-${idx}" class="py-2.5 px-2 text-right font-medium text-[#5C6B85] tabular-nums whitespace-nowrap">$0</td>
+                <td class="py-2.5 px-1.5">
                     <input type="number" min="0" step="0.25" value="${Number(ing.grams_per_bag) || 0}"
-                        class="w-20 bg-slate-950 border border-cyan-500/40 rounded-lg px-2 py-1.5 text-right font-black text-cyan-300 text-xs tabular-nums"
+                        class="w-20 bg-white border border-cyan-300 rounded-lg px-2 py-1.5 text-right font-bold text-[#0E7490] text-xs tabular-nums"
                         oninput="updateIngredientField(${idx}, 'grams_per_bag', this.value)">
                 </td>
-                <td id="ing-bag-cost-${idx}" class="py-2 px-2 text-right font-black text-emerald-300 tabular-nums whitespace-nowrap">$0</td>
-                <td id="ing-yield-${idx}" class="py-2 px-2 text-right text-slate-400 tabular-nums whitespace-nowrap">0 bol.</td>
-                <td class="py-2 pl-2 text-center">
-                    <input type="checkbox" ${ing.is_main_batch ? 'checked' : ''} title="Incluir en inversión del bulto/lote principal"
-                        class="accent-fuchsia-500 cursor-pointer"
+                <td id="ing-bag-cost-${idx}" class="py-2.5 px-2 text-right font-bold text-[#0F766E] tabular-nums whitespace-nowrap">$0</td>
+                <td id="ing-yield-${idx}" class="py-2.5 px-2 text-right text-[#5C6B85] tabular-nums whitespace-nowrap">0 bol.</td>
+                <td class="py-2.5 pl-2 text-center">
+                    <input type="checkbox" ${ing.is_main_batch ? 'checked' : ''} title="Incluir en inversión del lote principal"
+                        class="accent-[#6D28D9] cursor-pointer"
                         onchange="updateIngredientField(${idx}, 'is_main_batch', this.checked)">
                 </td>
-                <td class="py-2 pl-1 text-center">
+                <td class="py-2.5 pl-1 pr-2 text-center">
                     <button type="button" onclick="removeFinanceIngredient(${idx})" title="Quitar ingrediente"
-                        class="text-slate-500 hover:text-rose-400 font-bold px-1.5 py-1 rounded cursor-pointer">✕</button>
+                        class="text-slate-400 hover:text-[#B91C1C] font-semibold px-1.5 py-1 rounded cursor-pointer">×</button>
                 </td>
             </tr>
         `).join('');
@@ -757,19 +724,19 @@
         if (!wrap) return;
         const list = financeState.fixed_costs || [];
         if (list.length === 0) {
-            wrap.innerHTML = '<div class="text-xs text-slate-500 italic bg-slate-950/60 border border-slate-800 rounded-xl p-3">Sin gastos fijos registrados ($0/mes).</div>';
+            wrap.innerHTML = '<div class="text-xs text-[#5C6B85] bg-[#F8FAFD] border border-slate-200 rounded-xl p-3">Sin gastos fijos registrados ($0/mes).</div>';
             return;
         }
         wrap.innerHTML = list.map((fc, idx) => `
-            <div class="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+            <div class="flex items-center gap-2 bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-2">
                 <input type="text" value="${escapeHtmlAttr(fc.name)}" placeholder="Concepto gasto fijo"
-                    class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"
+                    class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#15213B]"
                     oninput="updateFixedCostField(${idx}, 'name', this.value)">
                 <input type="number" min="0" step="10000" value="${Number(fc.monthly_cop) || 0}"
-                    class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right text-xs font-black text-amber-300 tabular-nums"
+                    class="w-32 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-right text-xs font-bold text-[#15213B] tabular-nums"
                     oninput="updateFixedCostField(${idx}, 'monthly_cop', this.value)">
                 <button type="button" onclick="removeFinanceFixedCost(${idx})" title="Eliminar gasto"
-                    class="text-slate-500 hover:text-rose-400 font-bold px-2 py-1 cursor-pointer">✕</button>
+                    class="text-slate-400 hover:text-[#B91C1C] font-semibold px-2 py-1 cursor-pointer">×</button>
             </div>
         `).join('');
     }
@@ -805,7 +772,7 @@
 
     function removeFinanceIngredient(idx) {
         if (!financeState.ingredients || financeState.ingredients.length <= 1) {
-            showPwaBanner('⚠️ Debe quedar al menos 1 ingrediente en la fórmula.');
+            showPwaBanner('Debe quedar al menos un ingrediente en la fórmula.');
             return;
         }
         financeState.ingredients.splice(idx, 1);
@@ -918,7 +885,6 @@
         const s = financeState;
         const ingredients = s.ingredients || [];
 
-        // 1. Materia prima
         let totalGrams = 0;
         let rawIngredientsPerBag = 0;
         let autoBatchInvestment = 0;
@@ -953,19 +919,18 @@
         const gramsBadge = document.getElementById('fin-grams-status');
         if (gramsBadge) {
             if (Math.abs(gramsDiff) < 0.2) {
-                gramsBadge.textContent = `${totalGrams} g / ${targetGrams} g ✅`;
-                gramsBadge.className = 'text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                gramsBadge.textContent = `${totalGrams} g / ${targetGrams} g · Exacto`;
+                gramsBadge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-teal-50 text-[#0F766E] border border-teal-200 tabular-nums';
             } else {
                 const sign = gramsDiff > 0 ? '+' : '';
-                gramsBadge.textContent = `${totalGrams} g / ${targetGrams} g (${sign}${gramsDiff} g ⚠️)`;
-                gramsBadge.className = 'text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/40';
+                gramsBadge.textContent = `${totalGrams} g / ${targetGrams} g (${sign}${gramsDiff} g)`;
+                gramsBadge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 text-[#B45309] border border-amber-200 tabular-nums';
             }
         }
 
         const wasteCost = rawIngredientsPerBag * ((Number(s.waste_pct) || 0) / 100);
         const totalFormulaPerBag = rawIngredientsPerBag + wasteCost;
 
-        // 2. Empaque y mano de obra
         const pkg = s.packaging || {};
         const packagingPerBag = (Number(pkg.doypack_bag) || 0)
             + (Number(pkg.labels) || 0)
@@ -980,7 +945,6 @@
         document.getElementById('sum-formula-total').textContent = fmtCop(totalFormulaPerBag);
         document.getElementById('sum-packaging-badge').textContent = fmtCop(packagingPerBag) + ' / bolsa';
 
-        // 3. Logística y packs
         const logi = s.logistics || {};
         const ship = Number(logi.shipping_per_order) || 0;
         const dpack = Number(logi.dispatch_packaging) || 0;
@@ -1000,7 +964,7 @@
         const totalReturnImpact = returnLogisticsLossPerDelivered + wastedCpaFromReturns;
 
         const packDefs = [
-            { id: '1_bolsa', label: '1 Bolsa (250g)', bags: 1, price: Number(s.prices?.['1_bolsa']) || 69900 },
+            { id: '1_bolsa', label: '1 Bolsa (250 g)', bags: 1, price: Number(s.prices?.['1_bolsa']) || 69900 },
             { id: '2_bolsas', label: 'Pack Dúo (2 Bolsas)', bags: 2, price: Number(s.prices?.['2_bolsas']) || 109900 },
             { id: '3_bolsas', label: 'Pack Trío (3 Bolsas)', bags: 3, price: Number(s.prices?.['3_bolsas']) || 149900 },
         ];
@@ -1036,38 +1000,36 @@
             };
         });
 
-        // Render tabla comparativa
         const packsTbody = document.getElementById('fin-packs-tbody');
         if (packsTbody) {
             packsTbody.innerHTML = packDefs.map((def) => {
                 const st = packStats[def.id];
-                const profColor = st.netProfitDelivered > 0 ? 'text-emerald-400' : 'text-rose-400';
+                const profColor = st.netProfitDelivered > 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]';
                 const badgeColor = st.netMarginPct >= 30
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    ? 'bg-teal-50 text-[#0F766E] border-teal-200'
                     : (st.netMarginPct > 0
-                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30');
+                        ? 'bg-amber-50 text-[#B45309] border-amber-200'
+                        : 'bg-red-50 text-[#B91C1C] border-red-200');
                 return `
-                    <tr class="hover:bg-slate-800/30">
-                        <td class="py-3 pr-3 font-black text-white whitespace-nowrap">${st.label}</td>
-                        <td class="py-3 px-2 text-right font-bold text-slate-200">${fmtCop(st.price)}</td>
-                        <td class="py-3 px-2 text-right text-cyan-300">${fmtCop(st.cogsOrder)}</td>
-                        <td class="py-3 px-2 text-right text-slate-300">${fmtCop(st.shipAndCod)}</td>
-                        <td class="py-3 px-2 text-right text-rose-300">${fmtCop(st.totalReturnImpact)}</td>
-                        <td class="py-3 px-2 text-right text-amber-300">${fmtCop(st.cpa)}</td>
-                        <td class="py-3 px-2 text-right font-black text-sm ${profColor}">${fmtCop(st.netProfitDelivered)}</td>
-                        <td class="py-3 px-2 text-right font-bold ${profColor}">${fmtCop(st.netProfitPerBag)}</td>
+                    <tr class="hover:bg-[#F8FAFD]">
+                        <td class="py-3 pl-2 pr-3 font-semibold text-[#15213B] whitespace-nowrap">${st.label}</td>
+                        <td class="py-3 px-2 text-right font-semibold text-[#15213B]">${fmtCop(st.price)}</td>
+                        <td class="py-3 px-2 text-right text-[#0E7490] font-medium">${fmtCop(st.cogsOrder)}</td>
+                        <td class="py-3 px-2 text-right text-[#5C6B85]">${fmtCop(st.shipAndCod)}</td>
+                        <td class="py-3 px-2 text-right text-[#B91C1C]">${fmtCop(st.totalReturnImpact)}</td>
+                        <td class="py-3 px-2 text-right text-[#6D28D9] font-medium">${fmtCop(st.cpa)}</td>
+                        <td class="py-3 px-2 text-right font-bold text-sm ${profColor}">${fmtCop(st.netProfitDelivered)}</td>
+                        <td class="py-3 px-2 text-right font-semibold ${profColor}">${fmtCop(st.netProfitPerBag)}</td>
                         <td class="py-3 px-2 text-right">
-                            <span class="px-2 py-0.5 rounded-full border font-black text-[11px] ${badgeColor}">${st.netMarginPct.toFixed(1)}%</span>
+                            <span class="px-2 py-0.5 rounded-full border font-semibold text-[11px] ${badgeColor}">${st.netMarginPct.toFixed(1)}%</span>
                         </td>
-                        <td class="py-3 px-2 text-right font-black text-amber-300">${st.maxCpaPlaced > 0 ? fmtCop(st.maxCpaPlaced) : 'Negativo'}</td>
-                        <td class="py-3 pl-2 text-right font-black text-cyan-300">${st.breakEvenRoas ? st.breakEvenRoas.toFixed(2) + 'x' : '∞'}</td>
+                        <td class="py-3 px-2 text-right font-semibold text-[#B45309]">${st.maxCpaPlaced > 0 ? fmtCop(st.maxCpaPlaced) : 'Negativo'}</td>
+                        <td class="py-3 pl-2 pr-2 text-right font-semibold text-[#0E7490]">${st.breakEvenRoas ? st.breakEvenRoas.toFixed(2) + 'x' : '∞'}</td>
                     </tr>
                 `;
             }).join('');
         }
 
-        // 4. Costos fijos y mezcla de ventas
         const totalFixed = (s.fixed_costs || []).reduce((acc, fc) => acc + (Number(fc.monthly_cop) || 0), 0);
         document.getElementById('sum-fixed-badge').textContent = fmtCop(totalFixed) + ' / mes';
 
@@ -1082,11 +1044,11 @@
         const mixBadge = document.getElementById('fin-mix-sum-badge');
         if (mixBadge) {
             mixBadge.textContent = Math.round(mixSum) === 100
-                ? 'Suma: 100% ✅'
-                : `Suma: ${Math.round(mixSum)}% (normalizado auto)`;
+                ? 'Suma: 100%'
+                : `Suma: ${Math.round(mixSum)}% (normalizado)`;
             mixBadge.className = Math.round(mixSum) === 100
-                ? 'text-[11px] font-black text-emerald-300'
-                : 'text-[11px] font-black text-amber-300';
+                ? 'text-[11px] font-semibold text-[#0F766E]'
+                : 'text-[11px] font-semibold text-[#B45309]';
         }
 
         const p1 = packStats['1_bolsa'];
@@ -1100,7 +1062,6 @@
         const blendedMaxCpa = w1 * p1.maxCpaPlaced + w2 * p2.maxCpaPlaced + w3 * p3.maxCpaPlaced;
         const blendedBeRoas = blendedMaxCpa > 0 ? blendedPrice / blendedMaxCpa : null;
 
-        // Lote / bulto principal
         const useAutoBatch = Boolean(s.batch?.use_auto_main_batch ?? true);
         const batchCustomInput = document.getElementById('fin-batch-custom');
         const batchInvestment = (useAutoBatch && autoBatchInvestment > 0)
@@ -1116,7 +1077,6 @@
         const mainBatchBagsYield = autoBatchYields.length > 0 ? Math.min(...autoBatchYields) : 140;
         const targetProfit = Number(s.batch?.target_monthly_profit) || 0;
 
-        // 5. Punto de equilibrio y metas
         const isProfitable = blendedNetDelivered > 0;
         document.getElementById('fin-negative-alert')?.classList.toggle('hidden', isProfitable);
 
@@ -1141,30 +1101,28 @@
         const goalRevenue = goalDelivered * blendedPrice;
         const goalBatches = mainBatchBagsYield > 0 ? (goalBags / mainBatchBagsYield) : 0;
 
-        // Actualizar KPIs superiores
         const cogsPctOf1 = p1.price > 0 ? ((cogsPerBag / p1.price) * 100).toFixed(1) : '0';
         document.getElementById('kpi-cogs-bag').textContent = fmtCop(cogsPerBag);
         document.getElementById('kpi-cogs-sub').textContent = `${cogsPctOf1}% del precio de 1 bolsa (${fmtCop(totalFormulaPerBag)} fórm. + ${fmtCop(packagingPerBag)} emp.)`;
 
         const kpiNet1 = document.getElementById('kpi-net-1bag');
         kpiNet1.textContent = fmtCop(p1.netProfitDelivered);
-        kpiNet1.className = 'text-2xl sm:text-3xl font-black mt-1 tabular-nums ' + (p1.netProfitDelivered >= 0 ? 'text-emerald-400' : 'text-rose-400');
-        document.getElementById('kpi-net-1bag-sub').textContent = `Margen: ${p1.netMarginPct.toFixed(1)}% • CPA máx: ${p1.maxCpaPlaced > 0 ? fmtCop(p1.maxCpaPlaced) : '$0'}`;
+        kpiNet1.className = 'text-2xl font-bold tracking-tight mt-1.5 tabular-nums ' + (p1.netProfitDelivered >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]');
+        document.getElementById('kpi-net-1bag-sub').textContent = `Margen: ${p1.netMarginPct.toFixed(1)}% · CPA máx: ${p1.maxCpaPlaced > 0 ? fmtCop(p1.maxCpaPlaced) : '$0'}`;
 
         const kpiBlend = document.getElementById('kpi-net-blended');
         kpiBlend.textContent = fmtCop(blendedNetDelivered);
-        kpiBlend.className = 'text-2xl sm:text-3xl font-black mt-1 tabular-nums ' + (blendedNetDelivered >= 0 ? 'text-indigo-300' : 'text-rose-400');
-        document.getElementById('kpi-net-blended-sub').textContent = `${fmtCop(blendedNetPerBag)}/bolsa • Ticket prom: ${fmtCop(blendedPrice)}`;
+        kpiBlend.className = 'text-2xl font-bold tracking-tight mt-1.5 tabular-nums ' + (blendedNetDelivered >= 0 ? 'text-[#6D28D9]' : 'text-[#B91C1C]');
+        document.getElementById('kpi-net-blended-sub').textContent = `${fmtCop(blendedNetPerBag)}/bolsa · Ticket prom: ${fmtCop(blendedPrice)}`;
 
         document.getElementById('kpi-be-orders').textContent = isProfitable ? `${bePlaced} ped.` : 'No alcanza';
         document.getElementById('kpi-be-sub').textContent = isProfitable
-            ? `${beBags} bolsas/mes • ${(bePlaced / 30).toFixed(1)} ped/día`
+            ? `${beBags} bolsas/mes · ${(bePlaced / 30).toFixed(1)} ped/día`
             : 'Ajusta CPA o precios';
 
         document.getElementById('kpi-batch-payback').textContent = batchPaybackBagsNet > 0 ? `${batchPaybackBagsNet} bolsas` : '—';
-        document.getElementById('kpi-batch-sub').textContent = `Inversión ${fmtCop(batchInvestment)} • Bruto: ${batchPaybackBagsGross} bol.`;
+        document.getElementById('kpi-batch-sub').textContent = `Inversión ${fmtCop(batchInvestment)} · Bruto: ${batchPaybackBagsGross} bol.`;
 
-        // Actualizar Bloque 5B
         document.getElementById('be-fixed-label').textContent = `Fijos: ${fmtCop(totalFixed)}/mes`;
         document.getElementById('be-placed-orders').textContent = isProfitable ? bePlaced : '—';
         document.getElementById('be-delivered-orders').textContent = isProfitable ? `${beDelivered} entregados` : 'Margen ≤ 0';
@@ -1174,14 +1132,14 @@
         document.getElementById('be-revenue').textContent = isProfitable ? fmtCop(beRevenue) : '—';
         document.getElementById('be-roas').textContent = blendedBeRoas ? `ROAS mín: ${blendedBeRoas.toFixed(2)}x` : 'ROAS: ∞';
 
-        document.getElementById('batch-investment-label').textContent = `Bulto/Lote: ${fmtCop(batchInvestment)}`;
+        document.getElementById('batch-investment-label').textContent = `Lote: ${fmtCop(batchInvestment)}`;
         document.getElementById('batch-payback-net').textContent = batchPaybackBagsNet > 0 ? `${batchPaybackBagsNet} bolsas` : 'No rentable';
-        document.getElementById('batch-payback-gross').textContent = `En venta bruta: ${batchPaybackBagsGross} bolsas`;
+        document.getElementById('batch-payback-gross').textContent = `Venta bruta: ${batchPaybackBagsGross} bolsas`;
         document.getElementById('batch-yield-bags').textContent = `${mainBatchBagsYield} bolsas`;
         document.getElementById('batch-full-cogs').textContent = `Prod. total lote: ${fmtCop(mainBatchBagsYield * cogsPerBag)}`;
         const btpEl = document.getElementById('batch-total-profit');
         btpEl.textContent = fmtCop(batchTotalProfit);
-        btpEl.className = 'text-base font-black tabular-nums mt-0.5 ' + (batchTotalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+        btpEl.className = 'text-base font-bold tabular-nums mt-0.5 ' + (batchTotalProfit >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]');
 
         document.getElementById('goal-profit-label').textContent = `${fmtCop(targetProfit)} libre/mes`;
         document.getElementById('goal-daily-orders').textContent = isProfitable ? (goalPlaced / 30).toFixed(1) : '—';
@@ -1192,7 +1150,6 @@
         document.getElementById('goal-monthly-ads').textContent = isProfitable ? `Mes: ${fmtCop(goalAdsMonthly)}` : '—';
         document.getElementById('goal-revenue').textContent = isProfitable ? fmtCop(goalRevenue) : '—';
 
-        // 6. Cruce en vivo con pedidos reales (Hoy e Histórico)
         const calcRealBucket = (bucket, manualAdSpend) => {
             const ordCount = bucket.orders || 0;
             const c = bucket.counts || {};
@@ -1200,7 +1157,6 @@
             const n2 = c['2_bolsas'] || 0;
             const n3 = c['3_bolsas'] || 0;
 
-            // Recaudo y costos descontando tasa estimada de devoluciones sobre los pedidos registrados
             const deliveredFactor = deliveryRate;
             const grossRevPlaced = bucket.revenue || 0;
             const expectedDeliveredRev = grossRevPlaced * deliveredFactor;
@@ -1227,23 +1183,22 @@
         const todayLive = calcRealBucket(BIOLAB_ORDERS_SUMMARY.today, Number(s.marketing?.ad_spend_today) || 0);
         const allLive = calcRealBucket(BIOLAB_ORDERS_SUMMARY.all, Number(s.marketing?.ad_spend_total) || 0);
 
-        document.getElementById('live-today-counts').textContent = `${todayLive.ordCount} pedidos • ${todayLive.bags} bolsas`;
+        document.getElementById('live-today-counts').textContent = `${todayLive.ordCount} pedidos · ${todayLive.bags} bolsas`;
         document.getElementById('live-today-rev').textContent = fmtCop(todayLive.grossRevPlaced);
         document.getElementById('live-today-costs').textContent = fmtCop(todayLive.totalCosts);
         const ltpEl = document.getElementById('live-today-profit');
         ltpEl.textContent = fmtCop(todayLive.netProfit);
-        ltpEl.className = 'text-xl font-black tabular-nums ' + (todayLive.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
-        document.getElementById('live-today-note').textContent = (todayLive.usedManualAds ? 'Con pauta real ingresada' : 'Con CPA estimado') + ` • descuenta ${Math.round(retRate * 100)}% devol.`;
+        ltpEl.className = 'text-xl font-bold tabular-nums ' + (todayLive.netProfit >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]');
+        document.getElementById('live-today-note').textContent = (todayLive.usedManualAds ? 'Con pauta real ingresada' : 'Con CPA estimado') + ` · descuenta ${Math.round(retRate * 100)}% devol.`;
 
-        document.getElementById('live-all-counts').textContent = `${allLive.ordCount} pedidos • ${allLive.bags} bolsas`;
+        document.getElementById('live-all-counts').textContent = `${allLive.ordCount} pedidos · ${allLive.bags} bolsas`;
         document.getElementById('live-all-rev').textContent = fmtCop(allLive.grossRevPlaced);
         document.getElementById('live-all-costs').textContent = fmtCop(allLive.totalCosts);
         const lapEl = document.getElementById('live-all-profit');
         lapEl.textContent = fmtCop(allLive.netProfit);
-        lapEl.className = 'text-xl font-black tabular-nums ' + (allLive.netProfit >= 0 ? 'text-indigo-300' : 'text-rose-400');
-        document.getElementById('live-all-note').textContent = (allLive.usedManualAds ? 'Con pauta real ingresada' : 'Con CPA estimado') + ` • descuenta ${Math.round(retRate * 100)}% devol.`;
+        lapEl.className = 'text-xl font-bold tabular-nums ' + (allLive.netProfit >= 0 ? 'text-[#6D28D9]' : 'text-[#B91C1C]');
+        document.getElementById('live-all-note').textContent = (allLive.usedManualAds ? 'Con pauta real ingresada' : 'Con CPA estimado') + ` · descuenta ${Math.round(retRate * 100)}% devol.`;
 
-        // Barras de progreso
         const batchPct = batchInvestment > 0 ? Math.max(0, Math.min(100, Math.round((allLive.netProfit / batchInvestment) * 100))) : 0;
         document.getElementById('prog-batch-text').textContent = `${batchPct}% (${fmtCop(Math.max(0, allLive.netProfit))} / ${fmtCop(batchInvestment)})`;
         document.getElementById('prog-batch-bar').style.width = `${batchPct}%`;
@@ -1252,16 +1207,15 @@
         document.getElementById('prog-be-text').textContent = `${bePct}% (${fmtCop(Math.max(0, allLive.netProfit))} / ${fmtCop(totalFixed)})`;
         document.getElementById('prog-be-bar').style.width = `${bePct}%`;
 
-        // Actualizar mini-resúmenes en pestañas Hoy e Histórico (si existen)
         const bannerToday = document.getElementById('today-net-profit-inline');
         if (bannerToday) {
             bannerToday.textContent = fmtCop(todayLive.netProfit);
-            bannerToday.className = 'font-black tabular-nums ' + (todayLive.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+            bannerToday.className = 'font-semibold tabular-nums ' + (todayLive.netProfit >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]');
         }
         const bannerAll = document.getElementById('all-net-profit-inline');
         if (bannerAll) {
             bannerAll.textContent = fmtCop(allLive.netProfit);
-            bannerAll.className = 'font-black tabular-nums ' + (allLive.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+            bannerAll.className = 'font-semibold tabular-nums ' + (allLive.netProfit >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]');
         }
 
         lastFinanceComputed = {
@@ -1284,7 +1238,7 @@
         const btn = document.getElementById('fin-save-btn');
         if (btn) {
             btn.disabled = true;
-            btn.textContent = '⏳ Guardando...';
+            btn.textContent = 'Guardando...';
         }
         try {
             const res = await fetch('/biolab/finance-config', {
@@ -1299,18 +1253,18 @@
                 const savedBadge = document.getElementById('fin-saved-badge');
                 if (savedBadge) {
                     const nowStr = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-                    savedBadge.textContent = `✅ Guardado ${nowStr}`;
+                    savedBadge.textContent = `Guardado ${nowStr}`;
                 }
-                showPwaBanner('✅ ¡Precios de producción y punto de equilibrio guardados en el servidor!');
+                showPwaBanner('Configuración de costos y punto de equilibrio guardada en el servidor.');
             } else {
-                showPwaBanner('⚠️ No se pudo guardar: ' + (data.error || 'error desconocido'));
+                showPwaBanner('No se pudo guardar: ' + (data.error || 'error desconocido'));
             }
         } catch (e) {
-            showPwaBanner('⚠️ Error de red al guardar los precios.');
+            showPwaBanner('Error de red al guardar los precios.');
         } finally {
             if (btn) {
                 btn.disabled = false;
-                btn.textContent = '💾 Guardar Precios en Servidor';
+                btn.textContent = 'Guardar configuración';
             }
         }
     }
@@ -1330,10 +1284,10 @@
                 financeState = data.config;
                 renderFinanceInputsFromState();
                 markFinanceDirty(false);
-                showPwaBanner('↺ Valores base restaurados correctamente.');
+                showPwaBanner('Valores base restaurados correctamente.');
             }
         } catch (e) {
-            showPwaBanner('⚠️ Error restaurando valores base.');
+            showPwaBanner('Error restaurando valores base.');
         }
     }
 
@@ -1344,22 +1298,22 @@
         const p2 = c.packStats['2_bolsas'];
         const p3 = c.packStats['3_bolsas'];
         const text = [
-            '🔬 *AVIPET BioLab® — Resumen Costos & Punto de Equilibrio*',
-            `• Costo Producción / Bolsa (250g): *${fmtCop(c.cogsPerBag)} COP*`,
-            `• 1 Bolsa (${fmtCop(p1.price)}): Ganancia neta *${fmtCop(p1.netProfitDelivered)}* (${p1.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p1.maxCpaPlaced)} | ROAS mín: ${p1.breakEvenRoas ? p1.breakEvenRoas.toFixed(2) + 'x' : '∞'}`,
-            `• Pack Dúo (${fmtCop(p2.price)}): Ganancia neta *${fmtCop(p2.netProfitDelivered)}* (${p2.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p2.maxCpaPlaced)}`,
-            `• Pack Trío (${fmtCop(p3.price)}): Ganancia neta *${fmtCop(p3.netProfitDelivered)}* (${p3.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p3.maxCpaPlaced)}`,
-            `• Gastos Fijos Mensuales: *${fmtCop(c.totalFixed)}*`,
-            `• Punto de Equilibrio Mensual: *${c.bePlaced} pedidos/mes* (${c.beBags} bolsas)`,
-            `• Recuperación Bulto (${fmtCop(c.batchInvestment)}): *${c.batchPaybackBagsNet} bolsas* en ganancia neta real`,
-            `• Para ganar ${fmtCop(c.targetProfit)}/mes: *${c.goalPlaced} pedidos/mes* (${(c.goalPlaced / 30).toFixed(1)}/día • ${c.goalBags} bolsas)`,
+            'AVIPET BioLab® — Resumen Costos y Punto de Equilibrio',
+            `• Costo Producción / Bolsa (250g): ${fmtCop(c.cogsPerBag)} COP`,
+            `• 1 Bolsa (${fmtCop(p1.price)}): Utilidad neta ${fmtCop(p1.netProfitDelivered)} (${p1.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p1.maxCpaPlaced)} | ROAS mín: ${p1.breakEvenRoas ? p1.breakEvenRoas.toFixed(2) + 'x' : '∞'}`,
+            `• Pack Dúo (${fmtCop(p2.price)}): Utilidad neta ${fmtCop(p2.netProfitDelivered)} (${p2.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p2.maxCpaPlaced)}`,
+            `• Pack Trío (${fmtCop(p3.price)}): Utilidad neta ${fmtCop(p3.netProfitDelivered)} (${p3.netMarginPct.toFixed(1)}%) | CPA máx: ${fmtCop(p3.maxCpaPlaced)}`,
+            `• Gastos Fijos Mensuales: ${fmtCop(c.totalFixed)}`,
+            `• Punto de Equilibrio Mensual: ${c.bePlaced} pedidos/mes (${c.beBags} bolsas)`,
+            `• Recuperación Bulto (${fmtCop(c.batchInvestment)}): ${c.batchPaybackBagsNet} bolsas en utilidad neta real`,
+            `• Para ganar ${fmtCop(c.targetProfit)}/mes: ${c.goalPlaced} pedidos/mes (${(c.goalPlaced / 30).toFixed(1)}/día · ${c.goalBags} bolsas)`,
         ].join('\n');
 
         try {
             await navigator.clipboard.writeText(text);
-            showPwaBanner('📋 Resumen copiado al portapapeles. ¡Listo para pegar en WhatsApp o notas!');
+            showPwaBanner('Resumen financiero copiado al portapapeles.');
         } catch (e) {
-            showPwaBanner('⚠️ No se pudo copiar automáticamente en este navegador.');
+            showPwaBanner('No se pudo copiar automáticamente en este navegador.');
         }
     }
 </script>

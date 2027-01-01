@@ -1,299 +1,347 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#FFFFFF">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="BioLab Pedidos">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AVIPET BioLab">
     <link rel="manifest" href="/biolab/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/brand/favicons/favicon-180.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/brand/favicons/favicon-192.png">
-    <title>Panel de Pedidos y Carritos Abandonados — AVIPET BioLab®</title>
+    <link rel="icon" type="image/webp" href="/images/biolab/logo-avipet-biolab.webp?v=3">
+    <title>Operación y Pedidos — AVIPET BioLab®</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background-color: #F4F7FC;
+            color: #15213B;
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
+<body class="min-h-screen bg-[#F4F7FC] text-[#15213B] antialiased">
     @if(!$authorized)
-        <div class="min-h-screen flex items-center justify-center p-4">
-            <form method="GET" action="{{ $panelActionPath ?? '/biolab/pedidos' }}" class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
-                <div class="mx-auto h-14 w-14 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-2xl">
-                    🔬
+        <div class="min-h-screen flex flex-col items-center justify-center p-4">
+            <form method="GET" action="{{ $panelActionPath ?? '/biolab/pedidos' }}" class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
+                <div class="flex flex-col items-center text-center space-y-3">
+                    <img src="/images/biolab/logo-avipet-biolab.webp?v=3" alt="AVIPET BioLab®" class="h-12 w-12 rounded-xl object-cover border border-slate-200">
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-[#15213B]">AVIPET BioLab®</h1>
+                        <p class="text-xs text-[#5C6B85] mt-1">Centro de operación, pedidos y rentabilidad</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-lg font-black text-white">Centro de Pedidos AVIPET BioLab®</h1>
-                    <p class="text-xs text-slate-400 mt-1">Ingresa el PIN de acceso para ver pedidos y recuperar carritos abandonados</p>
+                <div class="space-y-2">
+                    <label for="pin-input" class="block text-xs font-semibold text-[#15213B]">Código de acceso</label>
+                    <input
+                        id="pin-input"
+                        type="password"
+                        name="pin"
+                        placeholder="Ingresa el PIN"
+                        required
+                        autofocus
+                        class="w-full rounded-xl bg-white border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-[#15213B] tracking-widest focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20 focus:border-[#6D28D9]"
+                    >
                 </div>
-                <input
-                    type="password"
-                    name="pin"
-                    placeholder="PIN (ej: 2026)"
-                    required
-                    autofocus
-                    class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-center text-base font-bold text-white focus:outline-none focus:border-emerald-500"
-                >
                 <button
                     type="submit"
-                    class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-lg transition cursor-pointer"
+                    class="w-full py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm transition cursor-pointer"
                 >
-                    🔓 Entrar al Panel en Vivo
+                    Ingresar al panel
                 </button>
             </form>
+            <p class="text-xs text-[#5C6B85] mt-6">AviPetApp · RN NODIA AI S.A.S.</p>
         </div>
     @else
         @php
             $todayRevenue = collect($todayOrders)->sum(fn($o) => (int) ($o['total_cop'] ?? 0));
             $allRevenue = collect($allOrders)->sum(fn($o) => (int) ($o['total_cop'] ?? 0));
             $bundleLabels = [
-                '1_bolsa' => '1 Bolsa (250g) — $69.900 COP',
-                '2_bolsas' => 'Pack Dúo 2 Bolsas (500g) — $109.900 COP',
-                '3_bolsas' => 'Tratamiento 3 Bolsas (750g) — $149.900 COP',
+                '1_bolsa' => '1 Bolsa (250 g) — $69.900',
+                '2_bolsas' => 'Pack Dúo 2 Bolsas (500 g) — $109.900',
+                '3_bolsas' => 'Tratamiento 3 Bolsas (750 g) — $149.900',
             ];
             $sectionsMap = [
-                'hero_gallery' => '1. 📸 Galería Principal y Promesa Arriba (Hero)',
-                'plan_selector' => '2. 📦 Selector de Planes (1, 2 y 3 Bolsas + Botón Comprar)',
-                'demo_gif' => '3. 🎬 GIF Demostrativo en Vivo (3 Pasos de Uso)',
-                'problem_agitation' => '4. 🚨 Historia del Problema (Por qué se rasca / lame las patas)',
-                'formula_ingredients' => '5. 🔬 Doble Matriz Bio-Activa e Ingredientes',
-                'dosage_calculator' => '6. ⚖️ Calculadora Interactiva de Dosis según Peso',
-                'reviews_social' => '7. ⭐ Reseñas y Casos Reales Verificados en Colombia',
-                'faq_guarantee' => '8. 🛡️ Preguntas Frecuentes (FAQ) y Garantía',
-            ];
-            $clicksMap = [
-                'thumb_gallery' => '🖼️ Tocaron las 4 miniaturas de fotos de la galería',
-                'pkg_1_bolsa' => '📦 Seleccionaron Plan 1 Bolsa ($69.900)',
-                'pkg_2_bolsas' => '🔥 Seleccionaron Plan 2 Bolsas ($109.900)',
-                'pkg_3_bolsas' => '🏆 Seleccionaron Plan 3 Bolsas ($149.900)',
-                'cta_open_modal' => '🚚 Tocaron Botón "PEDIR CONTRAENTREGA" (Abrieron Popup)',
+                'hero_gallery' => '1. Galería principal y propuesta de valor',
+                'plan_selector' => '2. Selector de presentaciones (1, 2 y 3 bolsas)',
+                'demo_gif' => '3. Demostración de uso en 3 pasos',
+                'problem_agitation' => '4. Diagnóstico del problema dermatológico',
+                'formula_ingredients' => '5. Doble matriz bio-activa e ingredientes',
+                'dosage_calculator' => '6. Calculadora de dosis por peso',
+                'reviews_social' => '7. Reseñas verificadas en Colombia',
+                'faq_guarantee' => '8. Preguntas frecuentes y garantía',
             ];
             $modalFunnelMap = [
-                'cta_open_modal' => 'Paso 1: Abrieron el Popup de Pedido Contraentrega',
-                'modal_focus_phone' => 'Paso 2: Tocaron la casilla de 📱 WhatsApp / Celular',
-                'modal_focus_name' => 'Paso 3: Tocaron la casilla de 👤 Nombre y Apellido',
-                'modal_focus_dept_city' => 'Paso 4: Seleccionaron 📍 Departamento / Ciudad',
-                'modal_focus_address' => 'Paso 5: Tocaron la casilla de 🏠 Dirección Exacta',
-                'modal_pay_cod' => 'Pago: Eligieron 🚚 Contraentrega',
-                'modal_pay_prepaid' => 'Pago: Eligieron ⚡ Anticipado Nequi / Bre-B',
-                'modal_submit_attempt' => 'Paso 6A: Tocaron "✅ CONFIRMAR PEDIDO"',
-                'modal_click_whatsapp' => 'Paso 6B: Tocaron "💬 Pedir directo por WhatsApp en 1 clic"',
+                'cta_open_modal' => 'Paso 1 · Abrió formulario de pedido',
+                'modal_focus_phone' => 'Paso 2 · Ingresó WhatsApp / celular',
+                'modal_focus_name' => 'Paso 3 · Ingresó nombre y apellido',
+                'modal_focus_dept_city' => 'Paso 4 · Seleccionó ciudad / departamento',
+                'modal_focus_address' => 'Paso 5 · Ingresó dirección de entrega',
+                'modal_pay_cod' => 'Pago · Seleccionó contraentrega',
+                'modal_pay_prepaid' => 'Pago · Seleccionó anticipado Nequi / Bre-B',
+                'modal_submit_attempt' => 'Paso 6A · Confirmó pedido en formulario',
+                'modal_click_whatsapp' => 'Paso 6B · Solicitó atención por WhatsApp',
             ];
         @endphp
 
-        <header class="bg-gradient-to-r from-[#1E1446] via-[#2D1B69] to-slate-900 border-b border-indigo-500/30 sticky top-0 z-30">
-            <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl">🔬</span>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-black text-white leading-tight">
-                            AVIPET BioLab® — Monitor de Pedidos y Carritos en Vivo
-                        </h1>
-                        <p class="text-xs text-indigo-200">
-                            Se actualiza automáticamente cada 25 segundos • Última lectura: {{ now()->timezone('America/Bogota')->format('h:i:s A') }}
-                        </p>
+        <!-- TOP NAVIGATION BAR -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="/images/biolab/logo-avipet-biolab.webp?v=3" alt="AVIPET BioLab®" class="h-9 w-9 rounded-xl object-cover border border-slate-200 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#15213B] truncate">
+                                AVIPET BioLab®
+                            </h1>
+                            <span class="hidden sm:inline-block text-slate-300">/</span>
+                            <span class="hidden sm:inline-block text-xs font-medium text-[#5C6B85]">Operación y Pedidos</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[11px] text-[#5C6B85]">
+                            <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#0F9F9A]"></span>
+                            <span>En vivo · Actualizado {{ now()->timezone('America/Bogota')->format('h:i A') }}</span>
+                        </div>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+
+                <div class="flex items-center gap-2 shrink-0">
                     <button
                         id="pwa-install-btn"
                         type="button"
                         onclick="installPwaApp()"
-                        class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition shadow-lg shadow-indigo-900/30"
+                        class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-medium text-xs transition cursor-pointer"
                     >
-                        📲 Instalar App
+                        <svg class="w-3.5 h-3.5 text-[#5C6B85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Instalar app</span>
                     </button>
                     <button
                         id="push-enable-btn"
                         type="button"
                         onclick="enableBiolabPush()"
-                        class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-lg shadow-amber-900/30"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs transition cursor-pointer"
                     >
-                        🔔 Activar Alertas
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span>Activar alertas</span>
                     </button>
                     <button
                         id="push-test-btn"
                         type="button"
                         onclick="sendTestBiolabPush()"
-                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#5C6B85] hover:text-[#15213B] font-medium text-xs transition cursor-pointer"
                         title="Enviar notificación de prueba"
                     >
-                        ⚡ Probar
+                        Probar
                     </button>
                     <a
                         href="/biolab/pedidos?pin=2026"
-                        class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-medium text-xs transition"
+                        title="Actualizar datos"
                     >
-                        🔄 Actualizar
+                        <svg class="w-3.5 h-3.5 text-[#5C6B85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span class="hidden sm:inline">Actualizar</span>
                     </a>
                     <a
-                        href="/dermo-gut-superboost"
+                        href="/biolab/dermo-gut-superboost"
                         target="_blank"
-                        class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-semibold text-xs transition"
                     >
-                        ↗ Ver Producto
+                        <span>Ver tienda</span>
+                        <svg class="w-3.5 h-3.5 text-[#5C6B85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
                 </div>
             </div>
-            <div id="pwa-status-banner" class="hidden max-w-7xl mx-auto px-4 pb-3">
-                <div class="px-3.5 py-2 rounded-xl bg-slate-800/90 border border-white/10 text-xs text-slate-200 flex items-center justify-between gap-2">
-                    <span id="pwa-status-text"></span>
-                    <button type="button" onclick="document.getElementById('pwa-status-banner').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            <div id="pwa-status-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+                <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#15213B] flex items-center justify-between gap-2">
+                    <span id="pwa-status-text" class="font-medium"></span>
+                    <button type="button" onclick="document.getElementById('pwa-status-banner').classList.add('hidden')" class="text-[#5C6B85] hover:text-[#15213B] font-semibold px-1 cursor-pointer">Cerrar</button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-            <!-- TAB CONTROLLER (HOY vs HISTÓRICO vs COSTOS & EQUILIBRIO) -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-2.5 rounded-2xl shadow-lg">
-                <div class="flex flex-wrap items-center gap-2">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+            <!-- TAB BAR -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="inline-flex flex-wrap items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <button
                         type="button"
                         onclick="switchTab('today')"
                         id="tab-btn-today"
-                        class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg cursor-pointer"
+                        class="px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#15213B] text-white cursor-pointer"
                     >
-                        <span>📅 Hoy ({{ $todayDate }} — Últimas 24h)</span>
-                        <span class="bg-emerald-950/70 text-emerald-200 text-xs px-2 py-0.5 rounded-full font-bold">
-                            {{ count($todayOrders) }} pedidos
+                        <span>Hoy ({{ $todayDate }})</span>
+                        <span class="bg-white/15 text-white text-[11px] px-1.5 py-0.5 rounded-md font-semibold tabular-nums">
+                            {{ count($todayOrders) }}
                         </span>
                     </button>
                     <button
                         type="button"
                         onclick="switchTab('all')"
                         id="tab-btn-all"
-                        class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                        class="px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer"
                     >
-                        <span>🌐 Histórico Total</span>
-                        <span class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-bold">
-                            {{ count($allOrders) }} pedidos
+                        <span>Histórico total</span>
+                        <span class="bg-slate-100 text-[#5C6B85] text-[11px] px-1.5 py-0.5 rounded-md font-semibold tabular-nums">
+                            {{ count($allOrders) }}
                         </span>
                     </button>
                     <button
                         type="button"
                         onclick="switchTab('costos')"
                         id="tab-btn-costos"
-                        class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-amber-300 hover:text-white border border-amber-500/30 cursor-pointer"
+                        class="px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer"
                     >
-                        <span>💰 Costos &amp; Equilibrio</span>
+                        <span>Costos y equilibrio</span>
                     </button>
                 </div>
-                <div class="text-xs text-slate-400 font-semibold px-2">
-                    <span id="tab-indicator-text">Mostrando métricas y pedidos de las últimas 24 horas</span>
-                </div>
+                <p id="tab-indicator-text" class="text-xs text-[#5C6B85] font-medium">
+                    Resumen operativo de las últimas 24 horas
+                </p>
             </div>
 
             <!-- VIEW: TODAY (DEFAULT) -->
             <div id="view-today" class="space-y-6">
                 <!-- KPI SUMMARY TODAY -->
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                            👀 Visitantes Medidos Hoy
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1 flex items-baseline gap-2">
-                            <span>{{ $todayHeatmap['total_sessions'] ?? 0 }}</span>
-                            <span class="text-xs font-bold text-emerald-400">
-                                ({{ $todayHeatmap['active_now'] ?? 0 }} activos)
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#5C6B85]">Visitantes hoy</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded-full tabular-nums">
+                                {{ $todayHeatmap['active_now'] ?? 0 }} activos
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Scroll promedio hoy: <strong class="text-cyan-300">{{ $todayHeatmap['avg_scroll_pct'] ?? 0 }}%</strong>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
+                            {{ $todayHeatmap['total_sessions'] ?? 0 }}
+                        </div>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Profundidad de lectura: <strong class="text-[#15213B] tabular-nums">{{ $todayHeatmap['avg_scroll_pct'] ?? 0 }}%</strong>
                         </p>
                     </div>
 
-                    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
-                            🔥 Carritos de Hoy (Con WhatsApp)
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#5C6B85]">Carritos iniciados hoy</span>
+                            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                        </div>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
                             {{ count($todayLeads) }}
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Clientes que entraron hoy y dejaron su celular.
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Clientes con WhatsApp por recuperar
                         </p>
                     </div>
 
-                    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                            ✅ Pedidos Confirmados Hoy
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#5C6B85]">Pedidos confirmados hoy</span>
+                            <span class="h-2 w-2 rounded-full bg-[#0F9F9A]"></span>
+                        </div>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
                             {{ count($todayOrders) }}
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Órdenes completas listas para despachar.
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Órdenes listas para despacho
                         </p>
                     </div>
 
-                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
-                            💰 Recaudo Contraentrega Hoy
-                        </span>
-                        <div class="text-3xl font-black text-emerald-400 mt-1">
-                            ${{ number_format($todayRevenue, 0, ',', '.') }} COP
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#5C6B85]">Recaudo bruto hoy</span>
+                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer">Ver costos</button>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2">
-                            <span>Ganancia neta est.: <strong id="today-net-profit-inline" class="text-emerald-400 font-black">$0</strong></span>
-                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">Costos →</button>
+                        <div class="text-2xl sm:text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
+                            ${{ number_format($todayRevenue, 0, ',', '.') }} <span class="text-xs font-semibold text-[#5C6B85]">COP</span>
+                        </div>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Utilidad neta est.: <strong id="today-net-profit-inline" class="text-[#0F766E] font-semibold tabular-nums">$0</strong>
                         </p>
                     </div>
                 </div>
 
                 <!-- CHANNEL ATTRIBUTION TODAY -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-xs font-black uppercase tracking-wider text-slate-300">
-                            📊 Ventas y Carritos por Canal (Hoy — Google vs Meta)
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm font-bold text-[#15213B]">Atribución por canal (Hoy)</h2>
+                            <p class="text-xs text-[#5C6B85] mt-0.5">Clasificación automática entre Google Shopping Gratis, SEO, Google Ads y Meta Ads</p>
+                        </div>
+                        <span class="text-[11px] font-medium text-[#5C6B85] bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
+                            Detección automática · srsltid / gclid / fbclid
                         </span>
-                        <span class="text-[11px] text-slate-400">Detecta automático <code class="text-emerald-300">srsltid</code>, <code class="text-sky-300">gclid</code>, SEO y Meta</span>
                     </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-emerald-300">🛍️ Google Shopping Gratis</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_shopping_free']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                                <span>Google Shopping Gratis</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($todayChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $todayChannels['google_shopping_free']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $todayChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
                         </div>
-                        <div class="bg-slate-950/90 border border-teal-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-teal-300">🔍 Google SEO &amp; Blog</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_seo']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-[#0E7490]"></span>
+                                <span>Google SEO y Guías</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($todayChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $todayChannels['google_seo']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $todayChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
                         </div>
-                        <div class="bg-slate-950/90 border border-sky-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-sky-300">💰 Google Ads</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['google_ads']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $todayChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-sky-600"></span>
+                                <span>Google Ads</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($todayChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $todayChannels['google_ads']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $todayChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
                         </div>
-                        <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-indigo-300">📣 Meta Ads / Directo</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $todayChannels['meta_direct']['orders'] ?? 0 }} pedidos · ${{ number_format($todayChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $todayChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-[#6D28D9]"></span>
+                                <span>Meta Ads / Directo</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($todayChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $todayChannels['meta_direct']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $todayChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- HEATMAP TODAY -->
-                <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
                         <div>
-                            <h2 class="text-lg sm:text-xl font-black text-cyan-300 flex items-center gap-2">
-                                <span>🌡️ Mapa de Calor de HOY ({{ $todayDate }})</span>
-                            </h2>
-                            <p class="text-xs text-slate-400">
-                                Mide hasta qué sección bajaron las visitas de hoy y en qué casillas interactuaron.
-                            </p>
+                            <h2 class="text-sm font-bold text-[#15213B]">Comportamiento y embudo de compra ({{ $todayDate }})</h2>
+                            <p class="text-xs text-[#5C6B85] mt-0.5">Lectura por sección de la página de producto e interacción dentro del checkout</p>
                         </div>
-                        <span class="text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-full">
-                            🔥 Sesiones hoy: {{ $todayHeatmap['total_sessions'] ?? 0 }}
+                        <span class="text-xs font-semibold text-[#0E7490] bg-cyan-50 border border-cyan-200/80 px-2.5 py-1 rounded-lg tabular-nums">
+                            {{ $todayHeatmap['total_sessions'] ?? 0 }} sesiones hoy
                         </span>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="space-y-3">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-white">
-                                📜 1. Scroll por Sección (Hoy)
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                                Alcance por sección
                             </h3>
-                            <div class="space-y-2.5">
+                            <div class="space-y-3">
                                 @php
                                     $todayTot = max(1, $todayHeatmap['total_sessions'] ?? 1);
                                 @endphp
@@ -302,31 +350,31 @@
                                         $cnt = $todayHeatmap['sections'][$secKey] ?? 0;
                                         $pct = round(($cnt / $todayTot) * 100);
                                     @endphp
-                                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-                                        <div class="flex items-center justify-between text-xs font-bold">
-                                            <span class="text-slate-200">{{ $secTitle }}</span>
-                                            <span class="text-amber-300 font-black">{{ $cnt }} visit. ({{ $pct }}%)</span>
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="font-medium text-[#15213B]">{{ $secTitle }}</span>
+                                            <span class="font-semibold text-[#5C6B85] tabular-nums">{{ $cnt }} <span class="text-[#15213B]">({{ $pct }}%)</span></span>
                                         </div>
-                                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                                            <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full" style="width: {{ $pct }}%"></div>
+                                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-[#6D28D9] rounded-full transition-all" style="width: {{ $pct }}%"></div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="space-y-4">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">
-                                🛒 2. Embudo Dentro del Formulario (Hoy)
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                                Embudo dentro del formulario
                             </h3>
-                            <div class="space-y-2">
+                            <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden bg-[#F8FAFD]">
                                 @foreach($modalFunnelMap as $fKey => $fTitle)
                                     @php
                                         $fCnt = $todayHeatmap['clicks'][$fKey] ?? 0;
                                     @endphp
-                                    <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                                        <span class="font-semibold text-slate-200">{{ $fTitle }}</span>
-                                        <span class="font-black text-amber-400">{{ $fCnt }} usuarios</span>
+                                    <div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-medium text-[#15213B]">{{ $fTitle }}</span>
+                                        <span class="font-semibold text-[#15213B] tabular-nums">{{ $fCnt }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -336,12 +384,15 @@
 
                 <!-- SECTION 1: TODAY LEADS -->
                 <section class="space-y-3">
-                    <h2 class="text-lg font-black text-amber-400 flex items-center gap-2">
-                        <span>🔥 Carritos Abandonados de Hoy ({{ count($todayLeads) }})</span>
-                    </h2>
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-[#15213B]">
+                            Carritos iniciados hoy
+                            <span class="ml-1.5 text-xs font-semibold text-[#B45309] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full tabular-nums">{{ count($todayLeads) }}</span>
+                        </h2>
+                    </div>
                     @if(count($todayLeads) === 0)
-                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 text-sm">
-                            No hay carritos abandonados sin cerrar hoy. ¡Todos los que iniciaron completaron su compra o no han dejado números pendientes!
+                        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-[#5C6B85] text-sm">
+                            No hay carritos pendientes por recuperar hoy.
                         </div>
                     @else
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -354,12 +405,15 @@
 
                 <!-- SECTION 2: TODAY ORDERS -->
                 <section class="space-y-3">
-                    <h2 class="text-lg font-black text-emerald-400 flex items-center gap-2">
-                        <span>✅ Pedidos Confirmados de Hoy ({{ count($todayOrders) }})</span>
-                    </h2>
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-[#15213B]">
+                            Pedidos confirmados hoy
+                            <span class="ml-1.5 text-xs font-semibold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full tabular-nums">{{ count($todayOrders) }}</span>
+                        </h2>
+                    </div>
                     @if(count($todayOrders) === 0)
-                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 text-sm">
-                            Aún no se registran pedidos completados hoy. En cuanto entre uno se verá aquí en vivo.
+                        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-[#5C6B85] text-sm">
+                            Aún no se registran pedidos confirmados hoy. Cuando ingrese una orden aparecerá aquí automáticamente.
                         </div>
                     @else
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -374,99 +428,121 @@
             <!-- VIEW: ALL-TIME (HIDDEN BY DEFAULT) -->
             <div id="view-all" class="space-y-6 hidden">
                 <!-- KPI SUMMARY ALL -->
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                            👀 Visitantes Medidos (Total Histórico)
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1 flex items-baseline gap-2">
-                            <span>{{ $allHeatmap['total_sessions'] ?? 0 }}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <span class="text-xs font-medium text-[#5C6B85]">Visitantes acumulados</span>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
+                            {{ $allHeatmap['total_sessions'] ?? 0 }}
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Scroll promedio histórico: <strong class="text-cyan-300">{{ $allHeatmap['avg_scroll_pct'] ?? 0 }}%</strong>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Lectura promedio: <strong class="text-[#15213B] tabular-nums">{{ $allHeatmap['avg_scroll_pct'] ?? 0 }}%</strong>
                         </p>
                     </div>
 
-                    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
-                            🔥 Carritos Totales (Con WhatsApp)
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <span class="text-xs font-medium text-[#5C6B85]">Carritos registrados</span>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
                             {{ count($allLeads) }}
                         </div>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">Base recuperable por WhatsApp</p>
                     </div>
 
-                    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                            ✅ Pedidos Confirmados Totales
-                        </span>
-                        <div class="text-3xl font-black text-white mt-1">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <span class="text-xs font-medium text-[#5C6B85]">Pedidos confirmados totales</span>
+                        <div class="text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
                             {{ count($allOrders) }}
                         </div>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">Histórico consolidado</p>
                     </div>
 
-                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
-                            💰 Recaudo Contraentrega Total
-                        </span>
-                        <div class="text-3xl font-black text-emerald-400 mt-1">
-                            ${{ number_format($allRevenue, 0, ',', '.') }} COP
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#5C6B85]">Recaudo bruto total</span>
+                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer">Ver costos</button>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2">
-                            <span>Ganancia neta est.: <strong id="all-net-profit-inline" class="text-emerald-400 font-black">$0</strong></span>
-                            <button type="button" onclick="switchTab('costos')" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">Costos →</button>
+                        <div class="text-2xl sm:text-3xl font-bold tracking-tight text-[#15213B] mt-2 tabular-nums">
+                            ${{ number_format($allRevenue, 0, ',', '.') }} <span class="text-xs font-semibold text-[#5C6B85]">COP</span>
+                        </div>
+                        <p class="text-xs text-[#5C6B85] mt-1.5">
+                            Utilidad neta est.: <strong id="all-net-profit-inline" class="text-[#0F766E] font-semibold tabular-nums">$0</strong>
                         </p>
                     </div>
                 </div>
 
                 <!-- CHANNEL ATTRIBUTION ALL -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-xs font-black uppercase tracking-wider text-slate-300">
-                            📊 Ventas y Carritos por Canal (Histórico — Google vs Meta)
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-emerald-300">🛍️ Google Shopping Gratis</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_shopping_free']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
-                        </div>
-                        <div class="bg-slate-950/90 border border-teal-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-teal-300">🔍 Google SEO &amp; Blog</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_seo']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
-                        </div>
-                        <div class="bg-slate-950/90 border border-sky-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-sky-300">💰 Google Ads</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['google_ads']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $allChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
-                        </div>
-                        <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3">
-                            <p class="font-extrabold text-indigo-300">📣 Meta Ads / Directo</p>
-                            <p class="text-lg font-black text-white mt-0.5">{{ $allChannels['meta_direct']['orders'] ?? 0 }} pedidos · ${{ number_format($allChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $allChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm font-bold text-[#15213B]">Atribución por canal (Histórico total)</h2>
+                            <p class="text-xs text-[#5C6B85] mt-0.5">Distribución acumulada de pedidos, recaudo y carritos iniciados</p>
                         </div>
                     </div>
-                </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                                <span>Google Shopping Gratis</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($allChannels['google_shopping_free']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $allChannels['google_shopping_free']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $allChannels['google_shopping_free']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-[#0E7490]"></span>
+                                <span>Google SEO y Guías</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($allChannels['google_seo']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $allChannels['google_seo']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $allChannels['google_seo']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-sky-600"></span>
+                                <span>Google Ads</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($allChannels['google_ads']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $allChannels['google_ads']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $allChannels['google_ads']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+
+                        <div class="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3.5">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-[#15213B]">
+                                <span class="h-2 w-2 rounded-full bg-[#6D28D9]"></span>
+                                <span>Meta Ads / Directo</span>
+                            </div>
+                            <div class="mt-2 flex items-baseline justify-between gap-2 tabular-nums">
+                                <span class="text-lg font-bold text-[#15213B]">${{ number_format($allChannels['meta_direct']['revenue'] ?? 0, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5C6B85]">{{ $allChannels['meta_direct']['orders'] ?? 0 }} ped.</span>
+                            </div>
+                            <p class="text-[11px] text-[#5C6B85] mt-1 tabular-nums">{{ $allChannels['meta_direct']['leads'] ?? 0 }} carritos iniciados</p>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- HEATMAP ALL -->
-                <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                        <h2 class="text-lg sm:text-xl font-black text-cyan-300 flex items-center gap-2">
-                            <span>🌡️ Mapa de Calor Histórico Acumulado</span>
-                        </h2>
-                        <span class="text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-full">
-                            Total sesiones: {{ $allHeatmap['total_sessions'] ?? 0 }}
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <h2 class="text-sm font-bold text-[#15213B]">Comportamiento y embudo acumulado</h2>
+                        <span class="text-xs font-semibold text-[#0E7490] bg-cyan-50 border border-cyan-200/80 px-2.5 py-1 rounded-lg tabular-nums">
+                            {{ $allHeatmap['total_sessions'] ?? 0 }} sesiones totales
                         </span>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="space-y-3">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-white">
-                                📜 Scroll por Sección (Histórico)
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                                Alcance por sección (histórico)
                             </h3>
-                            <div class="space-y-2.5">
+                            <div class="space-y-3">
                                 @php
                                     $allTot = max(1, $allHeatmap['total_sessions'] ?? 1);
                                 @endphp
@@ -475,31 +551,31 @@
                                         $cnt = $allHeatmap['sections'][$secKey] ?? 0;
                                         $pct = round(($cnt / $allTot) * 100);
                                     @endphp
-                                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-                                        <div class="flex items-center justify-between text-xs font-bold">
-                                            <span class="text-slate-200">{{ $secTitle }}</span>
-                                            <span class="text-amber-300 font-black">{{ $cnt }} visit. ({{ $pct }}%)</span>
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="font-medium text-[#15213B]">{{ $secTitle }}</span>
+                                            <span class="font-semibold text-[#5C6B85] tabular-nums">{{ $cnt }} <span class="text-[#15213B]">({{ $pct }}%)</span></span>
                                         </div>
-                                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                                            <div class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 rounded-full" style="width: {{ $pct }}%"></div>
+                                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-[#0E7490] rounded-full transition-all" style="width: {{ $pct }}%"></div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="space-y-4">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">
-                                🛒 Embudo Dentro del Formulario (Histórico)
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C6B85]">
+                                Embudo dentro del formulario (histórico)
                             </h3>
-                            <div class="space-y-2">
+                            <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden bg-[#F8FAFD]">
                                 @foreach($modalFunnelMap as $fKey => $fTitle)
                                     @php
                                         $fCnt = $allHeatmap['clicks'][$fKey] ?? 0;
                                     @endphp
-                                    <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                                        <span class="font-semibold text-slate-200">{{ $fTitle }}</span>
-                                        <span class="font-black text-amber-400">{{ $fCnt }} usuarios</span>
+                                    <div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-medium text-[#15213B]">{{ $fTitle }}</span>
+                                        <span class="font-semibold text-[#15213B] tabular-nums">{{ $fCnt }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -509,8 +585,9 @@
 
                 <!-- SECTION: ALL LEADS -->
                 <section class="space-y-3">
-                    <h2 class="text-lg font-black text-amber-400 flex items-center gap-2">
-                        <span>🔥 Todos los Carritos Abandonados ({{ count($allLeads) }})</span>
+                    <h2 class="text-sm font-bold text-[#15213B]">
+                        Todos los carritos iniciados
+                        <span class="ml-1.5 text-xs font-semibold text-[#B45309] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full tabular-nums">{{ count($allLeads) }}</span>
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach($allLeads as $lead)
@@ -521,8 +598,9 @@
 
                 <!-- SECTION: ALL ORDERS -->
                 <section class="space-y-3">
-                    <h2 class="text-lg font-black text-emerald-400 flex items-center gap-2">
-                        <span>✅ Todos los Pedidos Confirmados ({{ count($allOrders) }})</span>
+                    <h2 class="text-sm font-bold text-[#15213B]">
+                        Todos los pedidos confirmados
+                        <span class="ml-1.5 text-xs font-semibold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full tabular-nums">{{ count($allOrders) }}</span>
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach($allOrders as $order)
@@ -534,6 +612,14 @@
 
             @include('partials.biolab_finance_panel')
         </main>
+
+        <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-8 border-t border-slate-200/80 mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C6B85]">
+            <div class="flex items-center gap-2">
+                <img src="/brand/svg/avipetapp-isotipo-fondo-claro.svg" alt="AviPetApp" class="h-4 w-4">
+                <span><strong class="text-[#15213B]">AVIPET BioLab®</strong> · División de biotecnología nutricional de AviPetApp</span>
+            </div>
+            <span>RN NODIA AI S.A.S. · Colombia</span>
+        </footer>
 
         <script>
             let currentActiveTab = 'today';
@@ -547,10 +633,9 @@
                 const btnCostos = document.getElementById('tab-btn-costos');
                 const indicator = document.getElementById('tab-indicator-text');
 
-                const inactiveCls = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
-                const activeCls = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg cursor-pointer';
-                const inactiveCostosCls = 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-800 text-amber-300 hover:text-white border border-amber-500/30 cursor-pointer';
-                const activeCostosCls = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-lg cursor-pointer';
+                const inactiveCls = 'px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm transition flex items-center gap-2 text-[#5C6B85] hover:text-[#15213B] hover:bg-slate-50 cursor-pointer';
+                const activeCls = 'px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#15213B] text-white cursor-pointer';
+                const activeCostosCls = 'px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm transition flex items-center gap-2 bg-[#6D28D9] text-white cursor-pointer';
 
                 todayView?.classList.add('hidden');
                 allView?.classList.add('hidden');
@@ -558,24 +643,24 @@
 
                 if (btnToday) btnToday.className = inactiveCls;
                 if (btnAll) btnAll.className = inactiveCls;
-                if (btnCostos) btnCostos.className = inactiveCostosCls;
+                if (btnCostos) btnCostos.className = inactiveCls;
 
                 currentActiveTab = mode;
 
                 if (mode === 'today') {
                     todayView?.classList.remove('hidden');
                     if (btnToday) btnToday.className = activeCls;
-                    if (indicator) indicator.textContent = 'Mostrando métricas y pedidos de las últimas 24 horas';
+                    if (indicator) indicator.textContent = 'Resumen operativo de las últimas 24 horas';
                     localStorage.setItem('biolab_panel_tab', 'today');
                 } else if (mode === 'all') {
                     allView?.classList.remove('hidden');
                     if (btnAll) btnAll.className = activeCls;
-                    if (indicator) indicator.textContent = 'Mostrando histórico acumulado completo de todas las campañas';
+                    if (indicator) indicator.textContent = 'Histórico consolidado de todas las campañas y canales';
                     localStorage.setItem('biolab_panel_tab', 'all');
                 } else {
                     costosView?.classList.remove('hidden');
                     if (btnCostos) btnCostos.className = activeCostosCls;
-                    if (indicator) indicator.textContent = 'Calculadora de costos de producción, ganancia neta y punto de equilibrio';
+                    if (indicator) indicator.textContent = 'Estructura de costos de producción, márgenes y punto de equilibrio';
                     localStorage.setItem('biolab_panel_tab', 'costos');
                 }
             }
@@ -600,7 +685,6 @@
             }
 
             function playAlertChime() {
-                // Sonido clásico "Cha-Ching" estilo caja registradora Shopify
                 try {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return;
@@ -610,7 +694,6 @@
                     }
                     const now = ctx.currentTime;
 
-                    // 1. "Cha-" (deslizamiento metálico de caja + moneda)
                     const bufferSize = Math.floor(ctx.sampleRate * 0.08);
                     const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
                     const output = noiseBuffer.getChannelData(0);
@@ -631,7 +714,6 @@
                     noiseGain.connect(ctx.destination);
                     noise.start(now);
 
-                    // Pre-toque metálico corto (B5 -> E6)
                     const coin = ctx.createOscillator();
                     const coinGain = ctx.createGain();
                     coin.type = 'triangle';
@@ -644,14 +726,13 @@
                     coin.start(now);
                     coin.stop(now + 0.095);
 
-                    // 2. "-CHING!" (campana brillante de caja registradora)
                     const bellStart = now + 0.105;
                     const partials = [
-                        { freq: 1318.51, gain: 0.24, dur: 0.85 }, // E6 fundamental
-                        { freq: 1975.53, gain: 0.14, dur: 0.75 }, // B6 quinta brillante
-                        { freq: 2637.02, gain: 0.16, dur: 0.65 }, // E7 octava
-                        { freq: 3322.44, gain: 0.09, dur: 0.50 }, // G#7 brillo metálico
-                        { freq: 4186.01, gain: 0.05, dur: 0.35 }, // C8 shimmer
+                        { freq: 1318.51, gain: 0.24, dur: 0.85 },
+                        { freq: 1975.53, gain: 0.14, dur: 0.75 },
+                        { freq: 2637.02, gain: 0.16, dur: 0.65 },
+                        { freq: 3322.44, gain: 0.09, dur: 0.50 },
+                        { freq: 4186.01, gain: 0.05, dur: 0.35 },
                     ];
                     partials.forEach((p) => {
                         const osc = ctx.createOscillator();
@@ -687,11 +768,11 @@
                 const btn = document.getElementById('push-enable-btn');
                 if (!btn) return;
                 if (active) {
-                    btn.textContent = '✅ Alertas Activas';
-                    btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-xs transition';
+                    btn.textContent = 'Alertas activas';
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] font-semibold text-xs transition cursor-pointer';
                 } else {
-                    btn.textContent = '🔔 Activar Alertas';
-                    btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-lg shadow-amber-900/30';
+                    btn.textContent = 'Activar alertas';
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs transition cursor-pointer';
                 }
             }
 
@@ -718,19 +799,19 @@
                 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
                 if (isIos && !isStandalone) {
-                    showPwaBanner('📱 En iPhone: toca el botón Compartir (cuadro con flecha ↑) → "Agregar a inicio", abre la app desde tu pantalla y luego toca "🔔 Activar Alertas".');
+                    showPwaBanner('En iPhone: abre Compartir → "Agregar a inicio", abre la app desde tu pantalla y vuelve a pulsar "Activar alertas".');
                     return;
                 }
 
                 if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-                    showPwaBanner('⚠️ Este navegador no soporta Push en segundo plano. Mantén el panel abierto para recibir alertas con sonido cada 15s.');
+                    showPwaBanner('Este navegador no soporta notificaciones en segundo plano. Mantén el panel abierto para recibir alertas con sonido.');
                     return;
                 }
 
                 try {
                     const permission = await Notification.requestPermission();
                     if (permission !== 'granted') {
-                        showPwaBanner('🔕 Permiso de notificaciones denegado. Actívalo en Ajustes del navegador/sitio para recibir alertas.');
+                        showPwaBanner('Permiso de notificaciones denegado. Habilítalo en la configuración del navegador para recibir alertas.');
                         updatePushButtonUI(false);
                         return;
                     }
@@ -738,19 +819,19 @@
                     const ok = await syncPushSubscription(reg);
                     updatePushButtonUI(ok);
                     if (ok) {
-                        showPwaBanner('✅ ¡Alertas Push activadas! Recibirás notificación por cada pedido y carrito abandonado incluso con la app cerrada.');
+                        showPwaBanner('Alertas activadas. Recibirás notificaciones en tiempo real por cada pedido o carrito iniciado.');
                     } else {
-                        showPwaBanner('⚠️ No se pudo registrar el dispositivo en el servidor. Intenta recargar.');
+                        showPwaBanner('No se pudo registrar el dispositivo en el servidor. Intenta recargar la página.');
                     }
                 } catch (err) {
-                    showPwaBanner('⚠️ Error activando alertas: ' + (err && err.message ? err.message : 'desconocido'));
+                    showPwaBanner('Error activando alertas: ' + (err && err.message ? err.message : 'desconocido'));
                 }
             }
 
             async function promoteLeadToOrder(phone, btn) {
                 if (btn) {
                     btn.disabled = true;
-                    btn.textContent = '⏳ Convirtiendo y enviando a Meta CAPI...';
+                    btn.textContent = 'Convirtiendo y reportando a Meta CAPI...';
                 }
                 try {
                     const res = await fetch('/biolab/lead/promote', {
@@ -761,28 +842,28 @@
                     const data = await res.json();
                     if (data.ok) {
                         playAlertChime();
-                        showPwaBanner('✅ Carrito convertido en orden ' + data.order_code + ' y enviado a Meta CAPI.');
+                        showPwaBanner('Carrito convertido en orden ' + data.order_code + ' y reportado a Meta CAPI.');
                         setTimeout(() => window.location.reload(), 1000);
                     } else {
                         if (btn) {
                             btn.disabled = false;
-                            btn.textContent = '⚠️ Reintentar conversión';
+                            btn.textContent = 'Reintentar conversión';
                         }
-                        showPwaBanner('⚠️ Error convirtiendo carrito: ' + (data.error || 'desconocido'));
+                        showPwaBanner('No se pudo convertir el carrito: ' + (data.error || 'error desconocido'));
                     }
                 } catch (e) {
                     if (btn) {
                         btn.disabled = false;
-                        btn.textContent = '⚠️ Reintentar conversión';
+                        btn.textContent = 'Reintentar conversión';
                     }
-                    showPwaBanner('⚠️ Error de red convirtiendo carrito.');
+                    showPwaBanner('Error de red al convertir el carrito.');
                 }
             }
 
             async function resendOrderToMetaCapi(orderCode, btn) {
                 if (btn) {
                     btn.disabled = true;
-                    btn.textContent = '⏳ Enviando a Meta CAPI...';
+                    btn.textContent = 'Enviando a Meta CAPI...';
                 }
                 try {
                     const res = await fetch('/biolab/capi-resend', {
@@ -792,21 +873,21 @@
                     });
                     const data = await res.json();
                     if (data.ok) {
-                        if (btn) btn.textContent = '✅ Compra reportada a Meta (HTTP ' + data.status + ')';
-                        showPwaBanner('✅ Orden ' + orderCode + ' enviada a Meta CAPI (events_received: ' + (data.meta_response?.events_received ?? 1) + ').');
+                        if (btn) btn.textContent = 'Reportado a Meta CAPI (HTTP ' + data.status + ')';
+                        showPwaBanner('Orden ' + orderCode + ' enviada a Meta CAPI (eventos recibidos: ' + (data.meta_response?.events_received ?? 1) + ').');
                     } else {
                         if (btn) {
                             btn.disabled = false;
-                            btn.textContent = '⚠️ Reintentar envío a Meta CAPI';
+                            btn.textContent = 'Reintentar envío a Meta CAPI';
                         }
-                        showPwaBanner('⚠️ Error Meta CAPI (' + orderCode + '): ' + (data.error || JSON.stringify(data.meta_response || {})));
+                        showPwaBanner('Error en Meta CAPI (' + orderCode + '): ' + (data.error || JSON.stringify(data.meta_response || {})));
                     }
                 } catch (e) {
                     if (btn) {
                         btn.disabled = false;
-                        btn.textContent = '⚠️ Reintentar envío a Meta CAPI';
+                        btn.textContent = 'Reintentar envío a Meta CAPI';
                     }
-                    showPwaBanner('⚠️ Error de red enviando a Meta CAPI.');
+                    showPwaBanner('Error de red al enviar a Meta CAPI.');
                 }
             }
 
@@ -814,7 +895,7 @@
                 const originalText = btn ? btn.textContent : '';
                 if (btn) {
                     btn.disabled = true;
-                    btn.textContent = type === 'lead' ? '⏳ Consultando Huella Dropi...' : '⏳ Cotizando en Dropi MCP...';
+                    btn.textContent = type === 'lead' ? 'Consultando historial Dropi...' : 'Cotizando despacho en Dropi...';
                 }
                 try {
                     const payload = type === 'lead'
@@ -828,10 +909,10 @@
                     const data = await res.json();
                     if (data.ok) {
                         playAlertChime();
-                        if (btn) btn.textContent = '✅ Enviado a Telegram (@SalvaOrdenMcpBot)';
+                        if (btn) btn.textContent = 'Enviado a Telegram';
                         showPwaBanner(type === 'lead'
-                            ? '🔍 Huella Dropi del lead enviada a tu Telegram (@SalvaOrdenMcpBot).'
-                            : '🤖 Análisis + cotización real de ' + ref + ' enviados a tu Telegram (@SalvaOrdenMcpBot) para montar en 1 clic.');
+                            ? 'Historial Dropi del lead enviado a Telegram (@SalvaOrdenMcpBot).'
+                            : 'Análisis y cotización de ' + ref + ' enviados a Telegram (@SalvaOrdenMcpBot).');
                         setTimeout(() => {
                             if (btn) {
                                 btn.disabled = false;
@@ -841,16 +922,16 @@
                     } else {
                         if (btn) {
                             btn.disabled = false;
-                            btn.textContent = '⚠️ Reintentar envío a Telegram';
+                            btn.textContent = 'Reintentar envío a Telegram';
                         }
-                        showPwaBanner('⚠️ Error enviando a n8n: ' + (data.error || ('HTTP ' + data.status)));
+                        showPwaBanner('Error enviando a n8n: ' + (data.error || ('HTTP ' + data.status)));
                     }
                 } catch (e) {
                     if (btn) {
                         btn.disabled = false;
-                        btn.textContent = '⚠️ Reintentar envío a Telegram';
+                        btn.textContent = 'Reintentar envío a Telegram';
                     }
-                    showPwaBanner('⚠️ Error de red enviando a SalvaOrden PRO (n8n).');
+                    showPwaBanner('Error de red al conectar con SalvaOrden.');
                 }
             }
 
@@ -864,12 +945,12 @@
                     });
                     const data = await res.json();
                     if (data.ok && data.result && data.result.sent > 0) {
-                        showPwaBanner('⚡ Notificación de prueba enviada a ' + data.result.sent + ' dispositivo(s).');
+                        showPwaBanner('Notificación de prueba enviada a ' + data.result.sent + ' dispositivo(s).');
                     } else {
-                        showPwaBanner('⚠️ Aún no hay dispositivos suscritos. Toca primero "🔔 Activar Alertas".');
+                        showPwaBanner('No hay dispositivos suscritos todavía. Pulsa primero "Activar alertas".');
                     }
                 } catch (e) {
-                    showPwaBanner('⚠️ Error enviando prueba.');
+                    showPwaBanner('Error al enviar notificación de prueba.');
                 }
             }
 
@@ -880,14 +961,18 @@
                     deferredInstallPrompt = null;
                     document.getElementById('pwa-install-btn')?.classList.add('hidden');
                 } else {
-                    showPwaBanner('📲 En Android Chrome: menú ⋮ → "Instalar aplicación". En iPhone Safari: Compartir ↑ → "Agregar a inicio".');
+                    showPwaBanner('En Android Chrome: menú → "Instalar aplicación". En iPhone Safari: Compartir → "Agregar a inicio".');
                 }
             }
 
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
-                document.getElementById('pwa-install-btn')?.classList.remove('hidden');
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) {
+                    installBtn.classList.remove('hidden');
+                    installBtn.classList.add('inline-flex');
+                }
             });
 
             async function pollBiolabUpdates() {
@@ -911,7 +996,7 @@
                         knownTopLeadKey = newTopLeadKey;
                         playAlertChime();
                         if (currentActiveTab === 'costos' || (typeof hasUnsavedFinanceChanges !== 'undefined' && hasUnsavedFinanceChanges)) {
-                            showPwaBanner('🛒 ¡Entró un nuevo pedido o carrito! Guarda tus precios si hiciste cambios y toca "🔄 Actualizar" para verlo.');
+                            showPwaBanner('Ingresó un nuevo pedido o carrito. Guarda tus cambios de costos si corresponde y pulsa "Actualizar".');
                         } else {
                             setTimeout(() => window.location.reload(), 900);
                         }
@@ -926,7 +1011,6 @@
                 }
             });
 
-            // Restore last active tab, init finance panel & initialize PWA Service Worker on load
             document.addEventListener('DOMContentLoaded', async function() {
                 if (typeof renderFinanceInputsFromState === 'function') {
                     renderFinanceInputsFromState();
@@ -947,7 +1031,11 @@
                 const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
                 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
                 if (isIos && !isStandalone) {
-                    document.getElementById('pwa-install-btn')?.classList.remove('hidden');
+                    const installBtn = document.getElementById('pwa-install-btn');
+                    if (installBtn) {
+                        installBtn.classList.remove('hidden');
+                        installBtn.classList.add('inline-flex');
+                    }
                 }
 
                 if ('serviceWorker' in navigator) {

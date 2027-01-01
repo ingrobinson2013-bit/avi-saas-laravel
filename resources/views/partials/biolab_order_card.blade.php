@@ -50,93 +50,112 @@
     $channelMeta = \App\Http\Controllers\BioLabController::trafficChannelMeta($channelKey);
 @endphp
 
-<div class="bg-slate-900 border-2 border-emerald-500/40 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
-    <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-black px-2.5 py-0.5 rounded-full">
-                    ✅ ORDEN #{{ $orderCode }}
+<article class="bg-white border border-slate-200 border-l-4 border-l-[#0F9F9A] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <div class="space-y-3">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-[#0F766E] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-md tabular-nums">
+                    #{{ $orderCode }}
                 </span>
                 @if($isPrepaid)
-                    <span class="bg-violet-500/25 text-violet-200 border border-violet-400/40 text-[10px] font-black px-2 py-0.5 rounded-full">
-                        ⚡ ANTICIPADO (-{{ $prepaidDiscountFmt }}) • SIN RECAUDO
+                    <span class="text-[11px] font-semibold text-[#6D28D9] bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-md">
+                        Anticipado (-{{ $prepaidDiscountFmt }}) · Sin recaudo
+                    </span>
+                @else
+                    <span class="text-[11px] font-medium text-[#5C6B85] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                        Contraentrega
                     </span>
                 @endif
             </div>
-            <span class="text-xs text-slate-400 font-semibold">
-                🕒 {{ $createdAt }}
-            </span>
+            <span class="text-xs text-[#5C6B85] tabular-nums">{{ $createdAt }}</span>
         </div>
-        <div class="text-base font-black text-white">
-            👤 {{ $name }} — <span class="text-emerald-400">📱 {{ $phone }}</span>
-        </div>
-        <div class="text-xs text-slate-300 space-y-1 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-            <div>📦 <strong>Kit:</strong> {{ $bundleTitle }}</div>
-            @if($isPrepaid)
-                <div>⚡ <strong>Total a transferir (Nequi/Bre-B):</strong> <span class="text-violet-300 font-black">{{ $formattedTotal }}</span></div>
-            @else
-                <div>💰 <strong>Cobrar en casa:</strong> <span class="text-emerald-400 font-black">{{ $formattedTotal }}</span></div>
-            @endif
-            <div>📍 <strong>Ciudad:</strong> {{ $order['city'] ?? '' }} ({{ $order['department'] ?? '' }})</div>
-            <div>🏠 <strong>Dirección:</strong> {{ $order['address'] ?? '' }} {{ !empty($order['neighborhood']) ? '— ' . $order['neighborhood'] : '' }}</div>
-            <div>🐾 <strong>Mascota:</strong> {{ $order['pet_type'] ?? 'Perro' }}</div>
 
-            <!-- ORIGIN ATTRIBUTION -->
-            <div class="pt-2 mt-2 border-t border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span class="{{ $channelMeta['badge_class'] }} px-2 py-0.5 rounded-md font-extrabold">
-                    {{ $channelMeta['emoji'] }} {{ $channelMeta['label'] }}
+        <!-- Customer -->
+        <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <h3 class="text-base font-bold text-[#15213B]">{{ $name }}</h3>
+            <span class="text-sm font-semibold text-[#0E7490] tabular-nums">{{ $phone }}</span>
+        </div>
+
+        <!-- Details -->
+        <dl class="text-xs bg-[#F8FAFD] border border-slate-200/80 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-baseline justify-between gap-2">
+                <dt class="text-[#5C6B85]">Presentación</dt>
+                <dd class="font-semibold text-[#15213B] text-right">{{ $bundleTitle }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+                <dt class="text-[#5C6B85]">{{ $isPrepaid ? 'Total a transferir' : 'Total contraentrega' }}</dt>
+                <dd class="font-bold text-sm {{ $isPrepaid ? 'text-[#6D28D9]' : 'text-[#0F766E]' }} tabular-nums">{{ $formattedTotal }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+                <dt class="text-[#5C6B85]">Ciudad</dt>
+                <dd class="font-medium text-[#15213B] text-right">{{ $order['city'] ?? '' }} ({{ $order['department'] ?? '' }})</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+                <dt class="text-[#5C6B85] shrink-0">Dirección</dt>
+                <dd class="font-medium text-[#15213B] text-right">{{ $order['address'] ?? '' }} {{ !empty($order['neighborhood']) ? '— ' . $order['neighborhood'] : '' }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+                <dt class="text-[#5C6B85]">Mascota</dt>
+                <dd class="font-medium text-[#15213B]">{{ $order['pet_type'] ?? 'Perro' }}</dd>
+            </div>
+
+            <!-- Attribution -->
+            <div class="pt-2.5 mt-2.5 border-t border-slate-200/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-semibold {{ $channelMeta['badge_class'] }}">
+                    <span class="h-1.5 w-1.5 rounded-full {{ $channelMeta['dot_class'] ?? 'bg-slate-400' }}"></span>
+                    <span>{{ $channelMeta['label'] }}</span>
                 </span>
                 @if($adParam)
-                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-md font-bold">
-                        🎯 Anuncio: <strong>{{ $adParam }}</strong>
+                    <span class="bg-slate-100 text-[#15213B] border border-slate-200 px-2 py-0.5 rounded-md font-medium">
+                        Anuncio: {{ $adParam }}
                     </span>
                 @elseif($srcParam && !in_array($channelKey, ['google_shopping_free', 'google_organic', 'google_ads', 'seo_blog_interno'], true))
-                    <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-bold">
-                        📢 Fuente: <strong>{{ $srcParam }}</strong>
+                    <span class="bg-slate-100 text-[#5C6B85] border border-slate-200 px-2 py-0.5 rounded-md font-medium">
+                        {{ $srcParam }}
                     </span>
                 @endif
                 @if($adsetParam)
-                    <span class="bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded-md font-medium">
-                        📂 {{ $adsetParam }}
-                    </span>
+                    <span class="text-[#5C6B85]">· {{ $adsetParam }}</span>
                 @endif
                 @if($campParam)
-                    <span class="text-slate-400 font-medium">
-                        • {{ $campParam }}
-                    </span>
+                    <span class="text-[#5C6B85]">· {{ $campParam }}</span>
                 @endif
             </div>
-        </div>
+        </dl>
     </div>
 
+    <!-- Actions -->
     <div class="space-y-2">
         <a
             href="{{ $waConfirmUrl }}"
             target="_blank"
             rel="noreferrer"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm text-center shadow-lg transition flex items-center justify-center gap-2"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#0F9F9A] hover:bg-[#0D8984] text-white font-semibold text-xs sm:text-sm text-center transition flex items-center justify-center gap-2"
         >
-            <span>📲 CONFIRMAR DESPACHO Y ENVIAR GUÍA PDF POR WHATSAPP →</span>
+            <span>Confirmar despacho por WhatsApp</span>
         </a>
-        @if(($order['capi_status'] ?? null) === 200)
-            <div class="w-full py-1.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-[11px] text-center">
-                ✅ Enviado automático a Meta CAPI (HTTP 200)
-            </div>
-        @else
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            @if(($order['capi_status'] ?? null) === 200)
+                <div class="py-2 px-3 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] font-semibold text-[11px] text-center">
+                    Meta CAPI confirmado
+                </div>
+            @else
+                <button
+                    type="button"
+                    onclick="resendOrderToMetaCapi('{{ $orderCode }}', this)"
+                    class="py-2 px-3 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-medium text-[11px] text-center transition cursor-pointer"
+                >
+                    Reportar a Meta CAPI
+                </button>
+            @endif
             <button
                 type="button"
-                onclick="resendOrderToMetaCapi('{{ $orderCode }}', this)"
-                class="w-full py-2 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-400/30 text-indigo-200 font-bold text-[11px] text-center transition"
+                onclick="sendToDropiTelegram('order', '{{ $orderCode }}', this)"
+                class="py-2 px-3 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#15213B] font-medium text-[11px] text-center transition cursor-pointer"
             >
-                📤 Reportar Compra a Meta CAPI
+                Evaluar en Dropi (Telegram)
             </button>
-        @endif
-        <button
-            type="button"
-            onclick="sendToDropiTelegram('order', '{{ $orderCode }}', this)"
-            class="w-full py-2 px-3 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/40 text-violet-200 font-bold text-[11px] text-center transition"
-        >
-            🤖 Evaluar Huella + Montar en Dropi (Telegram)
-        </button>
+        </div>
     </div>
-</div>
+</article>

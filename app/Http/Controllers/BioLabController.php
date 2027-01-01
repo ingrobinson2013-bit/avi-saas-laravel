@@ -72,32 +72,38 @@ class BioLabController extends Controller
             'google_shopping_free' => [
                 'label' => 'Google Shopping Gratis',
                 'emoji' => '🛍️',
-                'badge_class' => 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40',
+                'dot_class' => 'bg-emerald-600',
+                'badge_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
             ],
             'google_ads' => [
                 'label' => 'Google Ads',
                 'emoji' => '💰',
-                'badge_class' => 'bg-sky-500/20 text-sky-200 border border-sky-400/40',
+                'dot_class' => 'bg-sky-600',
+                'badge_class' => 'bg-sky-50 text-sky-800 border border-sky-200',
             ],
             'google_organic' => [
                 'label' => 'Google Orgánico (SEO)',
                 'emoji' => '🔍',
-                'badge_class' => 'bg-teal-500/20 text-teal-200 border border-teal-400/40',
+                'dot_class' => 'bg-[#0E7490]',
+                'badge_class' => 'bg-cyan-50 text-[#0E7490] border border-cyan-200',
             ],
             'seo_blog_interno' => [
-                'label' => 'Blog / Guías SEO AviPetApp',
+                'label' => 'Guías SEO AviPetApp',
                 'emoji' => '🐾',
-                'badge_class' => 'bg-violet-500/20 text-violet-200 border border-violet-400/40',
+                'dot_class' => 'bg-[#6D28D9]',
+                'badge_class' => 'bg-violet-50 text-[#6D28D9] border border-violet-200',
             ],
             'meta_ads' => [
                 'label' => 'Meta Ads (FB / IG)',
                 'emoji' => '📣',
-                'badge_class' => 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40',
+                'dot_class' => 'bg-indigo-600',
+                'badge_class' => 'bg-indigo-50 text-indigo-800 border border-indigo-200',
             ],
             default => [
                 'label' => 'Directo / WhatsApp',
                 'emoji' => '🌐',
-                'badge_class' => 'bg-slate-800 text-slate-300 border border-slate-700',
+                'dot_class' => 'bg-slate-400',
+                'badge_class' => 'bg-slate-100 text-[#5C6B85] border border-slate-200',
             ],
         };
     }
